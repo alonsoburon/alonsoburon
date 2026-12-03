@@ -49,14 +49,14 @@ Data Engineering Lead at Datawalt. Built and lead a team of 5 and designed *Warp
 // ─── Experience ──────────────────────────────────────
 #section("Experience")
 
-#role("Data Engineering Lead", "Datawalt", "Oct 2024 — Present")
+#role("Data Engineering Lead", "Datawalt", "May 2025 — Present")
 - Designed and lead *Warp*: 150 enterprise integrations (SAP B1, HANA, Softland, Odoo) replacing Fivetran and centralizing data in BigQuery and ClickHouse through real-time and batch pipelines.
 - Built Datawalt's first data engineering team, now 5 people, focused on scalability, reliability and connector development.
 - Designed idempotent loads, staging swaps and safe backfills, with pipeline health and data freshness monitoring.
 - Developed bidirectional connectors for SAP, QAD and Dynamics 365; maintain per-client isolation on GCP and deployments through GitHub Actions with self-hosted runners.
 - Stack: Python · Go · SQL · Dagster · dbt · dlt · BigQuery · ClickHouse · DuckDB · GCP · Docker.
 
-#role("BI Developer", "Datawalt", "2023 — Oct 2024")
+#role("BI Developer", "Datawalt", "May 2024 — May 2025")
 - Built dozens of star schemas integrating HR, CRM, ERP and sell-out data, and Power BI semantic models for finance, mining and operations clients (Bagó, Enaex, Janssen, Canontex).
 - Created parameterized Power BI / DAX templates for SAP B1 financial reporting and a unified HR model (Talana, GeoVictoria, Buk), reusable across clients.
 - Optimized BigQuery costs using INFORMATION_SCHEMA and materialized staging tables.
@@ -88,7 +88,7 @@ Data Engineering Lead at Datawalt. Built and lead a team of 5 and designed *Warp
   text(weight: "bold")[Warehouses],   [BigQuery · ClickHouse · DuckDB · Snowflake · SAP HANA · Apache Iceberg · Delta],
   text(weight: "bold")[Orchestration], [Dagster · Prefect · dbt · dlt · DolphinScheduler · Kafka],
   text(weight: "bold")[Languages],     [Python · Go · SQL · TypeScript · Node.js],
-  text(weight: "bold")[Infra],         [GCP · Docker · GitHub Actions · CI/CD · Linux · Tailscale],
+  text(weight: "bold")[Infra],         [GCP · Kubernetes · Docker · GitHub Actions · CI/CD · Linux · Tailscale],
   text(weight: "bold")[AI / Agents],   [Claude Code · Agent Skills · MCP · Multi-agent orchestration · LLMOps/observability],
   text(weight: "bold")[BI],            [Power BI · DAX · Deneb (Vega) · Plotly · D3.js],
   text(weight: "bold")[Spoken languages], [Spanish: native · English: expert proficiency],

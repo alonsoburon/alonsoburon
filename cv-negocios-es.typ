@@ -49,7 +49,7 @@ Consultor de soluciones de negocio con experiencia acompañando a cerca de 20 em
 // ─── Experiencia ─────────────────────────────────────
 #section("Experiencia")
 
-#role("Líder de Ingeniería de Datos", "Datawalt", "Oct 2024 — Actualidad")
+#role("Líder de Ingeniería de Datos", "Datawalt", "May 2025 — Actualidad")
 - Lidero un equipo de 5 personas y traduzco prioridades de clientes y del negocio en soluciones de datos escalables.
 - Diseñé *Warp*, plataforma que conecta más de 150 sistemas empresariales y permite a Datawalt atender a más de 500 empresas.
 - Acompañé a cerca de 20 clientes de minería, manufactura, retail, farmacéutica, industria textil y vitivinícola, convirtiendo problemas operativos en planes de mejora y monitoreo.
@@ -57,7 +57,7 @@ Consultor de soluciones de negocio con experiencia acompañando a cerca de 20 em
 - En Labococh, relacioné ventas, planes de producción y compras para anticipar quiebres de stock y reducir compras duplicadas de materiales sustituibles; entregué indicadores para apoyar acciones correctivas e incentivos a los equipos de compra y venta.
 - En Curacaribs, modelé inventario y costos a través de etapas de producción: desde el peso y costo de insumos crudos, pasando por mermas y valorización tras la cocción, hasta su uso en recetas y platos terminados.
 
-#role("BI Developer", "Datawalt", "2023 — Oct 2024")
+#role("BI Developer", "Datawalt", "May 2024 — May 2025")
 - Levanté necesidades de áreas de finanzas, ventas, recursos humanos y operaciones y las convertí en modelos de información e indicadores para la toma de decisiones.
 - Desarrollé reportes financieros para SAP Business One y modelos comunes de RR. HH. para clientes con distintas plataformas y procesos.
 - Trabajé con equipos de Bagó, Enaex, Janssen y Canontex, adaptando soluciones de analítica a cada operación.

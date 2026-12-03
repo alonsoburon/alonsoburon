@@ -24,8 +24,8 @@ export const roles: ExperienceRole[] = [
     titleEs: 'Líder de Ingeniería de Datos',
     org: 'Datawalt',
     orgUrl: 'https://datawalt.cl',
-    dates: 'Oct 2024 — Present',
-    datesEs: 'Oct 2024 — Presente',
+    dates: 'May 2025 — Present',
+    datesEs: 'May 2025 — Presente',
     bullets: [
       'Architect and own Warp, an in-house EtLT platform replacing Fivetran for 150 enterprise sources (SAP B1, HANA, Softland, Odoo), moving ~160,000 tables daily into BigQuery and ClickHouse.',
       'Lead a small data engineering team; promoted for reframing scope from delivery to platform scalability.',
@@ -44,8 +44,8 @@ export const roles: ExperienceRole[] = [
     titleEs: 'Ingeniero de Datos',
     org: 'Datawalt',
     orgUrl: 'https://datawalt.cl',
-    dates: '2023 — Oct 2024',
-    datesEs: '2023 — Oct 2024',
+    dates: 'May 2024 — May 2025',
+    datesEs: 'May 2024 — May 2025',
     bullets: [
       'Delivered enterprise ELT pipelines and Power BI semantic models for finance, sales and operations clients (Bag, Enaex, Janssen, Canontex).',
       'Owned SAP B1 / HANA extraction patterns, star-schema modeling, and DAX/Deneb (Vega) visualizations.',
@@ -96,7 +96,7 @@ export const stackRows: StackRow[] = [
   {
     key: 'infra',
     keyEs: 'infra',
-    items: 'GCP · Docker · GitHub Actions · CI/CD · Linux · Tailscale',
+    items: 'GCP · Kubernetes · Docker · GitHub Actions · CI/CD · Linux · Tailscale',
   },
   {
     key: 'ai / agents',
