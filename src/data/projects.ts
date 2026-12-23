@@ -43,9 +43,10 @@ export const projects: Project[] = [
     period: '2024-10 → now',
     role: 'Data Engineering Lead',
     description:
-      'In-house EtLT platform that replaced Fivetran across 150 enterprise sources (SAP B1, HANA, Softland, Odoo), moving ~160,000 tables daily into BigQuery and ClickHouse.',
+      'In-house EtLT platform that replaced Fivetran across 150 enterprise sources (SAP B1, HANA, Softland, Odoo), ingesting ~1.4 TB (~2.1B rows) and processing >130 TB daily across BigQuery and ClickHouse.',
     achievements: [
-      'Replaced Fivetran across 150 enterprise systems (~160,000 tables daily)',
+      'Replaced Fivetran across 150 enterprise systems (~160,000 tables)',
+      '~1.4 TB ingested (~2.1B rows) and >130 TB processed daily (~740k queries/day)',
       'Idempotent loads, staging swap, health tables and tiered freshness',
     ],
     tech: ['Python', 'BigQuery', 'ClickHouse', 'SAP HANA', 'GCP'],
@@ -54,9 +55,10 @@ export const projects: Project[] = [
     periodEs: '2024-10 → ahora',
     roleEs: 'Líder de Ingeniería de Datos',
     descriptionEs:
-      'Plataforma EtLT interna que reemplazó a Fivetran en 150 fuentes empresariales (SAP B1, HANA, Softland, Odoo), moviendo ~160.000 tablas diarias hacia BigQuery y ClickHouse.',
+      'Plataforma EtLT interna que reemplazó a Fivetran en 150 fuentes empresariales (SAP B1, HANA, Softland, Odoo), cargando ~1,4 TB (~2.100M de filas) y procesando más de 130 TB al día en BigQuery y ClickHouse.',
     achievementsEs: [
-      'Reemplazo de Fivetran en 150 sistemas empresariales (~160.000 tablas diarias)',
+      'Reemplazo de Fivetran en 150 sistemas empresariales (~160.000 tablas)',
+      '~1,4 TB cargados (~2.100M de filas) y >130 TB procesados al día (~740 mil consultas/día)',
       'Cargas idempotentes, staging swap, tablas de salud y frescura por niveles',
     ],
   },

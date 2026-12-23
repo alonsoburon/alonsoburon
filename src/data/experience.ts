@@ -27,13 +27,13 @@ export const roles: ExperienceRole[] = [
     dates: 'May 2025 — Present',
     datesEs: 'May 2025 — Presente',
     bullets: [
-      'Architect and own Warp, an in-house EtLT platform replacing Fivetran for 150 enterprise sources (SAP B1, HANA, Softland, Odoo), moving ~160,000 tables daily into BigQuery and ClickHouse.',
+      'Architect and own Warp, an in-house EtLT platform replacing Fivetran for 150 enterprise sources (SAP B1, HANA, Softland, Odoo), ingesting ~1.4 TB (~2.1B rows) and processing >130 TB daily across BigQuery and ClickHouse (~160,000 tables).',
       'Lead a small data engineering team; promoted for reframing scope from delivery to platform scalability.',
       'Designed the pipeline reliability patterns behind Warp: idempotent loads, staging swap, health tables, tiered freshness and backfill safety.',
       'Built parametrized Power BI / DAX reporting templates and a unified HR star-schema (Talana, GeoVictoria, Buk) for multi-client deployment.',
     ],
     bulletsEs: [
-      'Arquitecto y responsable de Warp, una plataforma EtLT interna que reemplaza a Fivetran para más de 150 fuentes empresariales (SAP B1, HANA, Softland, Odoo), moviendo ~160.000 tablas diarias hacia BigQuery y ClickHouse.',
+      'Arquitecto y responsable de Warp, una plataforma EtLT interna que reemplaza a Fivetran para más de 150 fuentes empresariales (SAP B1, HANA, Softland, Odoo), cargando ~1,4 TB (~2.100M de filas) y procesando más de 130 TB al día en BigQuery y ClickHouse (~160.000 tablas).',
       'Lidero un equipo pequeño de ingeniería de datos; pasé de entregar proyectos puntuales a diseñar la plataforma común.',
       'Diseñé los patrones de confiabilidad que soportan los pipelines de Warp: cargas idempotentes, staging swap, tablas de salud, frescura por niveles y seguridad de backfills.',
       'Construí plantillas parametrizadas de Power BI / DAX y un esquema estrella unificado de RRHH (Talana, GeoVictoria, Buk) para despliegue multi-cliente.',
