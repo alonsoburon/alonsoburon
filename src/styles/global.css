@@ -1,7 +1,57 @@
-/* Minimal readable stylesheet — no-CSS aesthetic with dark mode. */
+/* Minimal readable stylesheet — 90s internet aesthetic with dark, amber & netscape themes. */
 
 :root {
   color-scheme: dark;
+  --bg: #121212;
+  --fg: #e4e4e4;
+  --muted: #999;
+  --link: #7ab8ff;
+  --visited: #c59bff;
+  --border: #333;
+  --code-bg: #1d1d1d;
+  --pre-bg: #181818;
+  --th-bg: #1a1a1a;
+  --quote-border: #555;
+  --quote-fg: #bbb;
+  --pos: #8fd18f;
+  --neg: #f08080;
+  --neu: #c8c8c8;
+}
+
+:root[data-theme="amber"] {
+  color-scheme: dark;
+  --bg: #0f0a00;
+  --fg: #ffb000;
+  --muted: #b87a00;
+  --link: #ffd266;
+  --visited: #cc8400;
+  --border: #4d3300;
+  --code-bg: #1a1200;
+  --pre-bg: #160f00;
+  --th-bg: #1c1300;
+  --quote-border: #805500;
+  --quote-fg: #d99600;
+  --pos: #ffd266;
+  --neg: #ff6b35;
+  --neu: #cc8e00;
+}
+
+:root[data-theme="netscape"] {
+  color-scheme: light;
+  --bg: #f6f6ef;
+  --fg: #111111;
+  --muted: #555555;
+  --link: #0000ee;
+  --visited: #551a8b;
+  --border: #b8b8b0;
+  --code-bg: #e8e8df;
+  --pre-bg: #efefe7;
+  --th-bg: #e6e6dc;
+  --quote-border: #888;
+  --quote-fg: #333;
+  --pos: #1b6b1b;
+  --neg: #a61c1c;
+  --neu: #444;
 }
 
 *, *::before, *::after {
@@ -17,10 +67,15 @@ body {
   max-width: 44rem;
   margin: 2rem auto;
   padding: 0 1.25rem 3rem;
-  background: #121212;
-  color: #e4e4e4;
+  background: var(--bg);
+  color: var(--fg);
   line-height: 1.6;
   overflow-wrap: break-word;
+}
+
+:root[data-theme="amber"] body {
+  font-family: ui-monospace, "Cascadia Mono", "Liberation Mono", Menlo, monospace;
+  font-size: 0.95rem;
 }
 
 h1, h2, h3, h4 {
@@ -36,16 +91,16 @@ h2 {
 }
 
 a {
-  color: #7ab8ff;
+  color: var(--link);
 }
 
 a:visited {
-  color: #c59bff;
+  color: var(--visited);
 }
 
 hr {
   border: 0;
-  border-top: 1px solid #333;
+  border-top: 1px solid var(--border);
   margin: 1.5rem 0;
 }
 
@@ -63,13 +118,32 @@ header .nav-links {
   gap: 0.25rem 0.9rem;
 }
 
-header .lang-switch {
+header .nav-tools {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75rem;
   white-space: nowrap;
 }
 
 .meta {
-  color: #999;
+  color: var(--muted);
   font-size: 0.9rem;
+}
+
+.plain-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.plain-btn[aria-pressed="true"] {
+  color: var(--fg);
+  font-weight: bold;
+  text-decoration: none;
 }
 
 dl {
@@ -87,18 +161,28 @@ dd {
 
 code {
   font-size: 0.9em;
-  background: #1d1d1d;
+  background: var(--code-bg);
   padding: 0.1em 0.3em;
   overflow-wrap: anywhere;
 }
 
 pre {
-  background: #181818 !important;
-  border: 1px solid #333;
+  background: var(--pre-bg) !important;
+  border: 1px solid var(--border);
   padding: 0.85rem 1rem;
   overflow-x: auto;
   line-height: 1.5;
   font-size: 0.875rem;
+}
+
+:root[data-theme="netscape"] pre,
+:root[data-theme="netscape"] pre span {
+  color: #111 !important;
+}
+
+:root[data-theme="amber"] pre,
+:root[data-theme="amber"] pre span {
+  color: var(--fg) !important;
 }
 
 pre code {
@@ -110,8 +194,8 @@ pre code {
 blockquote {
   margin: 1.25rem 0;
   padding-left: 1rem;
-  border-left: 2px solid #555;
-  color: #bbb;
+  border-left: 2px solid var(--quote-border);
+  color: var(--quote-fg);
 }
 
 img {
@@ -131,13 +215,13 @@ table {
 }
 
 th, td {
-  border: 1px solid #333;
+  border: 1px solid var(--border);
   padding: 0.4rem 0.6rem;
   text-align: left;
 }
 
 th {
-  background: #1a1a1a;
+  background: var(--th-bg);
 }
 
 /* Project filters & screenshots */
@@ -155,13 +239,15 @@ th {
   gap: 0.4rem;
 }
 
-.filters button {
+.filters button,
+.sim-box button {
   font: inherit;
   font-size: 0.9rem;
   cursor: pointer;
 }
 
-.filters button[aria-pressed="true"] {
+.filters button[aria-pressed="true"],
+.sim-box button[aria-pressed="true"] {
   font-weight: bold;
   text-decoration: underline;
 }
@@ -176,16 +262,55 @@ th {
 .shots img {
   max-height: 280px;
   width: auto;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
+}
+
+/* Chapter navigation & interactive ASCII simulator */
+.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.sim-box {
+  border: 1px solid var(--border);
+  padding: 0.9rem 1rem;
+  margin: 1.5rem 0;
+  background: var(--pre-bg);
+}
+
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+}
+
+.sim-screen {
+  margin: 0.6rem 0 0;
+  border: 1px solid var(--border);
+  background: var(--bg) !important;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+footer .foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
 }
 
 /* Legacy inline tone classes used in early blog posts */
 .text-positive,
 .text-positive-light,
-.text-positive-dark { color: #8fd18f !important; }
+.text-positive-dark { color: var(--pos) !important; }
 .text-negative,
 .text-negative-light,
-.text-negative-dark { color: #f08080 !important; }
+.text-negative-dark { color: var(--neg) !important; }
 .text-neutral,
 .text-neutral-light,
-.text-neutral-dark { color: #c8c8c8 !important; }
+.text-neutral-dark { color: var(--neu) !important; }

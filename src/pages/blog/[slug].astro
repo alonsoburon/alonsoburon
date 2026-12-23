@@ -1,16 +1,32 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import StagingSwapSim from '../../components/StagingSwapSim.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post },
-  }));
+  const num = (slug: string) => {
+    const m = slug.match(/^(\d+)/);
+    return m ? parseInt(m[1], 10) : 0;
+  };
+  const ordered = [...posts].sort((a, b) => num(a.slug) - num(b.slug));
+
+  return ordered.map((post, i) => {
+    const n = num(post.slug);
+    const chapter = n >= 3 && n <= 12 ? n - 2 : null;
+    return {
+      params: { slug: post.slug },
+      props: {
+        post,
+        chapter,
+        prev: i > 0 ? ordered[i - 1] : null,
+        next: i < ordered.length - 1 ? ordered[i + 1] : null,
+      },
+    };
+  });
 }
 
-const { post } = Astro.props;
+const { post, chapter, prev, next } = Astro.props;
 const { Content } = await post.render();
 
 const path = `~/blog/${post.slug}.md`;
@@ -34,18 +50,37 @@ const readMin = Math.max(1, Math.round(wordCount / 220));
     wordCount,
   }}
 >
-  <p class="meta"><a href="/blog">← Writing</a></p>
+  <p class="meta">
+    <a href="/blog">← Writing</a>
+    {chapter && ` · ECL Field Guide — Chapter ${chapter} of 10`}
+  </p>
 
   <h1>{post.data.title}</h1>
 
   <p class="meta">
     {post.data.date} · {readMin} min read
     {post.data.tags && post.data.tags.length > 0 && ` · ${post.data.tags.map((t: string) => `#${t}`).join(' ')}`}
+    {' · '}
+    <a href={`/blog/${post.slug}.md`}>raw .md</a>
   </p>
+
+  {post.slug === '0008_staging_swap' && <StagingSwapSim />}
 
   <article class="post-body">
     <Content />
   </article>
 
-  <p><a href="/blog">← Back to all posts</a></p>
+  <hr />
+
+  <nav class="chapter-nav" aria-label="Post navigation">
+    <span>
+      {prev && <a href={`/blog/${prev.slug}`}>← {prev.data.title}</a>}
+    </span>
+    <span>
+      <a href="/blog">Index</a>
+    </span>
+    <span>
+      {next && <a href={`/blog/${next.slug}`}>{next.data.title} →</a>}
+    </span>
+  </nav>
 </Layout>

@@ -1,4 +1,5 @@
 ---
+import { execSync } from "node:child_process";
 import "../styles/global.css";
 import StructuredData from "../components/StructuredData.astro";
 import LangSwitch from "../components/LangSwitch.astro";
@@ -51,6 +52,11 @@ const {
 const description = Astro.props.description ?? metaDescription[lang];
 const t = useUi(lang);
 
+let gitRev = 'dev';
+try {
+  gitRev = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+} catch {}
+
 // Every locale keeps a trailing slash on its home and drops it everywhere
 // else, so the canonical URL always matches the URL that is actually linked.
 let cleanPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -83,13 +89,10 @@ const NAV = [
 
 const other: Lang = lang === 'en' ? 'es' : 'en';
 
-// The article slug drives its own social card; every other page maps to a
-// locale card. Both are emitted as PNGs by the endpoints under src/pages/og.
 const slug = kind === 'blog' ? path.match(/blog\/(.+)\.md$/)?.[1] : undefined;
 const ogImage = new URL(ogImagePath(active, lang, slug), SITE).href;
 const ogImageAlt = title.includes(identity.name) ? title : `${title} — ${identity.name}`;
 
-// Config handed to the inline detection script below.
 const detect = {
   lang,
   page: active,
@@ -107,7 +110,7 @@ const detect = {
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#121212" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -115,8 +118,19 @@ const detect = {
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
 
-    {/* Language routing. Runs before paint so a returning visitor with a
-        stored choice never sees the wrong language flash. */}
+    {/* Theme restore before paint (dark default, amber CRT, or netscape) */}
+    <script is:inline>
+      (function () {
+        try {
+          var th = localStorage.getItem('ab-theme');
+          if (th === 'amber' || th === 'netscape') {
+            document.documentElement.setAttribute('data-theme', th);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    {/* Language routing before paint */}
     <script is:inline define:vars={{ cfg: detect }}>
       (function () {
         var s = cfg.storage;
@@ -281,7 +295,16 @@ const detect = {
             )
           ))}
         </span>
-        <LangSwitch lang={lang} page={active} translated={translated} />
+        <span class="nav-tools">
+          <button
+            type="button"
+            id="bgsound-btn"
+            class="plain-btn"
+            aria-pressed="false"
+            title="Play generative Web Audio canon seeded by this page (no audio files)"
+          >[♪]</button>
+          <LangSwitch lang={lang} page={active} translated={translated} />
+        </span>
       </nav>
       <hr />
     </header>
@@ -292,9 +315,138 @@ const detect = {
 
     <footer>
       <hr />
-      <p class="meta">
-        {t.foot.copy} · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
+      <div class="foot-row meta">
+        <span>
+          {t.foot.copy} · <a href="/man.txt">man.txt</a> · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
+        </span>
+        <span>
+          <button type="button" class="plain-btn" data-set-theme="dark" aria-pressed="true">dark</button>
+          {' | '}
+          <button type="button" class="plain-btn" data-set-theme="amber" aria-pressed="false">amber</button>
+          {' | '}
+          <button type="button" class="plain-btn" data-set-theme="netscape" aria-pressed="false">netscape</button>
+        </span>
+      </div>
+      <p class="meta" style="margin-top:0.35rem">
+        0 trackers · 0 external fonts · rev <code>{gitRev}</code>
       </p>
     </footer>
+
+    <script is:inline>
+      (function () {
+        // ── Theme switcher (dark | amber | netscape) ──
+        var themeButtons = document.querySelectorAll('[data-set-theme]');
+        function syncTheme(th) {
+          if (th === 'amber' || th === 'netscape') {
+            document.documentElement.setAttribute('data-theme', th);
+          } else {
+            document.documentElement.removeAttribute('data-theme');
+            th = 'dark';
+          }
+          themeButtons.forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-set-theme') === th ? 'true' : 'false');
+          });
+        }
+        var saved = null;
+        try { saved = localStorage.getItem('ab-theme'); } catch (e) {}
+        syncTheme(saved || 'dark');
+        themeButtons.forEach(function (b) {
+          b.addEventListener('click', function () {
+            var next = b.getAttribute('data-set-theme');
+            try { localStorage.setItem('ab-theme', next); } catch (e) {}
+            syncTheme(next);
+          });
+        });
+
+        // ── Generative Web Audio counterpoint ([♪]), seeded by URL path ──
+        var btn = document.getElementById('bgsound-btn');
+        if (!btn) return;
+        var ctx = null;
+        var master = null;
+        var timer = null;
+        var playing = false;
+
+        // Deterministic PRNG from pathname so each page has its own quiet motif.
+        var seed = 0;
+        var p = location.pathname || '/';
+        for (var i = 0; i < p.length; i++) {
+          seed = ((seed << 5) - seed + p.charCodeAt(i)) | 0;
+        }
+        seed = Math.abs(seed) || 42;
+        function rand() {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        }
+
+        // D Dorian scale frequencies (Hz), warm mid-low register.
+        var scale = [146.83, 164.81, 174.61, 196.00, 220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00, 440.00];
+        var motif = [];
+        var idx = Math.floor(rand() * 5) + 3;
+        for (var k = 0; k < 8; k++) {
+          motif.push(scale[idx]);
+          var delta = [-2, -1, 1, 2][Math.floor(rand() * 4)];
+          idx = Math.max(2, Math.min(scale.length - 1, idx + delta));
+        }
+
+        function playNote(freq, start, dur, vol, type) {
+          if (!ctx || !master) return;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = type || 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(vol, start + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(start);
+          osc.stop(start + dur + 0.05);
+        }
+
+        var step = 0;
+        function tick() {
+          if (!playing || !ctx) return;
+          var now = ctx.currentTime + 0.05;
+          // Voice 1: subject
+          var f1 = motif[step % motif.length];
+          playNote(f1, now, 1.35, 0.14, 'triangle');
+          // Voice 2: canon two beats behind, an octave lower
+          if (step >= 2) {
+            var f2 = motif[(step - 2) % motif.length] * 0.5;
+            playNote(f2, now + 0.08, 1.6, 0.12, 'sine');
+          }
+          // Pedal tone every 4 beats
+          if (step % 4 === 0) {
+            playNote(scale[0] * 0.5, now, 2.8, 0.09, 'sine');
+          }
+          step++;
+        }
+
+        btn.addEventListener('click', function () {
+          if (!playing) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!ctx) {
+              ctx = new AC();
+              master = ctx.createGain();
+              master.gain.value = 0.5;
+              master.connect(ctx.destination);
+            }
+            if (ctx.state === 'suspended') ctx.resume();
+            playing = true;
+            btn.setAttribute('aria-pressed', 'true');
+            btn.textContent = '[■]';
+            tick();
+            timer = setInterval(tick, 900);
+          } else {
+            playing = false;
+            clearInterval(timer);
+            timer = null;
+            btn.setAttribute('aria-pressed', 'false');
+            btn.textContent = '[♪]';
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

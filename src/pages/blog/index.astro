@@ -3,21 +3,61 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
 const posts = await getCollection('blog');
-const sorted = posts.sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-);
+
+function postNum(slug: string) {
+  const m = slug.match(/^(\d+)/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+// Chapters 0003..0012 form the production pipeline handbook (ECL series),
+// read best in order. Everything else is standalone essays.
+const handbook = posts
+  .filter((p) => {
+    const n = postNum(p.slug);
+    return n >= 3 && n <= 12;
+  })
+  .sort((a, b) => postNum(a.slug) - postNum(b.slug));
+
+const essays = posts
+  .filter((p) => {
+    const n = postNum(p.slug);
+    return n < 3 || n > 12;
+  })
+  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 ---
 
 <Layout title="Writing — Alonso Burón" path="~/blog/" active="blog" lang="en" translated={false}>
   <h1>Writing</h1>
   <p>
-    Notes on data engineering, distributed systems, and the occasional detour
-    through music theory and career.
+    Notes on data engineering, production pipelines, and the occasional detour
+    through music and career. Written in English.
   </p>
-  <p class="meta">{sorted.length} posts</p>
 
+  <h2>Production Pipeline Field Guide (ECL Series)</h2>
+  <p class="meta">
+    {handbook.length} chapters on moving real, ugly enterprise data reliably — read in order or jump to a pattern.
+  </p>
+  <ol>
+    {handbook.map((post) => (
+      <li>
+        <p>
+          <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+          {' '}
+          <span class="meta">({post.data.date})</span>
+          {post.data.description && (
+            <>
+              <br />
+              <span class="meta">{post.data.description}</span>
+            </>
+          )}
+        </p>
+      </li>
+    ))}
+  </ol>
+
+  <h2>Essays &amp; Career</h2>
   <ul>
-    {sorted.map((post) => (
+    {essays.map((post) => (
       <li>
         <p>
           <span class="meta">{post.data.date}</span>
