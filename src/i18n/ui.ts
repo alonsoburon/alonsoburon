@@ -29,30 +29,19 @@ export const ui = {
     /* ── home / cv ──────────────────────────────────── */
     home: {
       title: 'Alonso Burón — Lead Data Engineer in Santiago, Chile',
-      ledeRole: 'Lead Data Engineer at',
-      ledeAfterLink: ", classically trained composer and FOSS enthusiast. Developing a Fivetran alternative that's",
-      ledeCode: '>100x cheaper',
-      ledeTail: '.',
-
-      currently: 'Currently',
-      currentlySince: 'since 2024',
-      k: {
-        role: 'Role',
-        company: 'Company',
-        since: 'Since',
-        building: 'Building',
-        favoriteRdb: 'Favorite databases',
-      },
-      v: {
-        role: 'Data Engineering Lead',
-        building: 'Automations, reliable architecture, and truly fast data pipelines',
-        favoriteRdb: 'PostgreSQL for row-based, ClickHouse for columnar',
-      },
+      introBeforeLink: 'Lead Data Engineer at',
+      introAfterLink:
+        ' in Santiago, Chile. I lead the team behind Warp, an in-house EtLT platform that replaced Fivetran across 150 enterprise systems (SAP B1, HANA, Softland, Odoo), moving ~160,000 tables daily into BigQuery and ClickHouse at',
+      introCode: '>100x lower cost',
+      introEnd: '.',
+      bio: 'Classically trained composer turned data engineer. Outside of work I build local-first apps and agent tooling (MCP servers, Agent Skills). Employed full-time, occasionally open to consulting.',
+      cvPdf: 'CV (PDF)',
+      contactLink: 'Contact',
 
       projectsTitle: 'Selected projects',
       projectsAll: 'All projects',
 
-      recentWriting: 'Recent writing',
+      selectedWriting: 'Selected writing',
       allWriting: 'All posts',
     },
 
@@ -60,6 +49,7 @@ export const ui = {
     experience: {
       title: 'Experience — Alonso Burón',
       heading: 'Experience',
+      downloadCv: 'Download CV (PDF)',
       stack: 'Stack',
     },
 
@@ -105,7 +95,7 @@ export const ui = {
 
   es: {
     /* ── chrome ─────────────────────────────────────── */
-    nav: { cv: 'Inicio', experience: 'Experiencia', projects: 'Proyectos', blog: 'Blog', contact: 'Contacto' },
+    nav: { cv: 'Inicio', experience: 'Experiencia', projects: 'Proyectos', blog: 'Blog (EN)', contact: 'Contacto' },
     path: { cv: '~/cv.md', experience: '~/experiencia.md', projects: '~/proyectos.md', blog: '~/blog/', contact: '~/contacto.yml' },
     lang: {
       label: 'idioma:',
@@ -120,30 +110,19 @@ export const ui = {
     /* ── inicio / cv ────────────────────────────────── */
     home: {
       title: 'Alonso Burón — Líder de Ingeniería de Datos en Santiago, Chile',
-      ledeRole: 'Líder de Ingeniería de Datos en',
-      ledeAfterLink: ', compositor de formación clásica y entusiasta del FOSS. Desarrollando una alternativa a Fivetran que es',
-      ledeCode: '>100x más barata',
-      ledeTail: '.',
-
-      currently: 'Actualmente',
-      currentlySince: 'desde 2024',
-      k: {
-        role: 'Rol',
-        company: 'Empresa',
-        since: 'Desde',
-        building: 'Construyendo',
-        favoriteRdb: 'Bases de datos favoritas',
-      },
-      v: {
-        role: 'Líder de Ingeniería de Datos',
-        building: 'Automatizaciones, arquitectura confiable y pipelines de datos realmente rápidos',
-        favoriteRdb: 'PostgreSQL para filas, ClickHouse para columnas',
-      },
+      introBeforeLink: 'Líder de Ingeniería de Datos en',
+      introAfterLink:
+        ', en Santiago, Chile. Lidero el equipo detrás de Warp, una plataforma EtLT interna que reemplazó a Fivetran en 150 sistemas empresariales (SAP B1, HANA, Softland, Odoo), moviendo ~160.000 tablas diarias hacia BigQuery y ClickHouse a un costo',
+      introCode: '>100x menor',
+      introEnd: '.',
+      bio: 'Compositor de formación clásica convertido en ingeniero de datos. Fuera del trabajo construyo herramientas local-first y tooling para agentes (servidores MCP, Agent Skills). Trabajo tiempo completo y tomo consultorías puntuales.',
+      cvPdf: 'CV (PDF)',
+      contactLink: 'Contacto',
 
       projectsTitle: 'Proyectos destacados',
       projectsAll: 'Todos los proyectos',
 
-      recentWriting: 'Escritos recientes',
+      selectedWriting: 'Escritos destacados (EN)',
       allWriting: 'Todos los artículos',
     },
 
@@ -151,6 +130,7 @@ export const ui = {
     experience: {
       title: 'Experiencia — Alonso Burón',
       heading: 'Experiencia',
+      downloadCv: 'Descargar CV (PDF)',
       stack: 'Stack',
     },
 

@@ -43,20 +43,21 @@ export const projects: Project[] = [
     period: '2024-10 → now',
     role: 'Data Engineering Lead',
     description:
-      'Enterprise EtLT platform unifying on-site and cloud systems for multiple production clients across Chile.',
+      'In-house EtLT platform that replaced Fivetran across 150 enterprise sources (SAP B1, HANA, Softland, Odoo), moving ~160,000 tables daily into BigQuery and ClickHouse.',
     achievements: [
-      'Unification of 150 data systems',
-      'Simplified incremental loading',
+      'Replaced Fivetran across 150 enterprise systems (~160,000 tables daily)',
+      'Idempotent loads, staging swap, health tables and tiered freshness',
     ],
+    tech: ['Python', 'BigQuery', 'ClickHouse', 'SAP HANA', 'GCP'],
     publishedAt: new Date('2024-10-01'),
     featured: true,
     periodEs: '2024-10 → ahora',
     roleEs: 'Líder de Ingeniería de Datos',
     descriptionEs:
-      'Plataforma EtLT empresarial que unifica sistemas on-premise y en la nube para varios clientes en producción a lo largo de Chile.',
+      'Plataforma EtLT interna que reemplazó a Fivetran en 150 fuentes empresariales (SAP B1, HANA, Softland, Odoo), moviendo ~160.000 tablas diarias hacia BigQuery y ClickHouse.',
     achievementsEs: [
-      'Unificación de más de 150 sistemas de datos',
-      'Carga incremental simplificada',
+      'Reemplazo de Fivetran en 150 sistemas empresariales (~160.000 tablas diarias)',
+      'Cargas idempotentes, staging swap, tablas de salud y frescura por niveles',
     ],
   },
   {
@@ -74,7 +75,7 @@ export const projects: Project[] = [
     publishedAt: new Date('2025-03-01'),
     roleEs: 'Ingeniero de Datos',
     descriptionEs:
-      'Homogeneización de datos de varias plataformas de RRHH (Talana, GeoVictoria, Buk y otras) en un solo esquema estrella para reportería.',
+      'Consolidación de datos de varias plataformas de RRHH (Talana, GeoVictoria, Buk y otras) en un solo esquema estrella para reportería.',
     achievementsEs: [
       'Integración de múltiples APIs REST',
       'Vistas gold a medida por área',
@@ -204,7 +205,7 @@ export const projects: Project[] = [
     period: '2026-09 → now',
     role: 'solo',
     description:
-      'Shared household chores: an offline-first Android client over Firebase Auth + Firestore, with security rules as the only boundary between homes.',
+      'Shared household chores: an offline-first Android client over Firebase Auth + Firestore (replaces my earlier PWA), with security rules as the only boundary between homes.',
     achievements: [
       'Offline-first Android',
       'Firestore rules as tenant boundary',
@@ -223,7 +224,7 @@ export const projects: Project[] = [
     publishedAt: new Date('2026-09-20'),
     periodEs: '2026-09 → ahora',
     descriptionEs:
-      'Tareas domésticas compartidas: cliente Android offline-first sobre Firebase Auth + Firestore, con reglas de seguridad como única frontera entre hogares.',
+      'Tareas domésticas compartidas: cliente Android offline-first sobre Firebase Auth + Firestore (reemplaza mi PWA anterior), con reglas de seguridad como única frontera entre hogares.',
     achievementsEs: [
       'Android offline-first',
       'Reglas Firestore como frontera entre hogares',
@@ -360,6 +361,7 @@ export const projects: Project[] = [
     title: 'toca',
     period: '2026-01',
     role: 'solo',
+    hidden: true,
     description:
       'Tody-style household-chores PWA — local-first, offline-friendly.',
     descriptionEs:
@@ -390,6 +392,7 @@ export const projects: Project[] = [
     title: 'Real-time E-commerce Analytics',
     period: 'Portfolio · 2025-10',
     role: 'solo',
+    hidden: true,
     description:
       'Real-time streaming analytics with Kafka, anomaly detection, and an interactive Streamlit dashboard.',
     achievements: ['Real-time processing', 'Anomaly detection'],
@@ -407,6 +410,7 @@ export const projects: Project[] = [
     title: 'NYC Taxi Analytics Pipeline',
     period: 'Portfolio · 2025-10',
     role: 'solo',
+    hidden: true,
     description:
       'Medallion-architecture batch ELT with Dagster, dlt, dbt, DuckDB and Plotly storytelling on top.',
     achievements: ['Medallion architecture', 'Dynamic viz'],
@@ -440,6 +444,7 @@ export const projects: Project[] = [
     title: 'Habit Tracker',
     period: '2024-08',
     role: 'solo · school',
+    hidden: true,
     description:
       'Habit tracker built for IU International Hochschule coursework.',
     achievements: [],

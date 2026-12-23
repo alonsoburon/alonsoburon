@@ -34,7 +34,7 @@ export const roles: ExperienceRole[] = [
     ],
     bulletsEs: [
       'Arquitecto y responsable de Warp, una plataforma EtLT interna que reemplaza a Fivetran para más de 150 fuentes empresariales (SAP B1, HANA, Softland, Odoo), moviendo ~160.000 tablas diarias hacia BigQuery y ClickHouse.',
-      'Lidero un equipo pequeño de ingeniería de datos; ascendí por reencuadrar el alcance desde la entrega individual hacia la escalabilidad de la plataforma.',
+      'Lidero un equipo pequeño de ingeniería de datos; pasé de entregar proyectos puntuales a diseñar la plataforma común.',
       'Diseñé los patrones de confiabilidad que soportan los pipelines de Warp: cargas idempotentes, staging swap, tablas de salud, frescura por niveles y seguridad de backfills.',
       'Construí plantillas parametrizadas de Power BI / DAX y un esquema estrella unificado de RRHH (Talana, GeoVictoria, Buk) para despliegue multi-cliente.',
     ],
@@ -47,11 +47,11 @@ export const roles: ExperienceRole[] = [
     dates: 'May 2024 — May 2025',
     datesEs: 'May 2024 — May 2025',
     bullets: [
-      'Delivered enterprise ELT pipelines and Power BI semantic models for finance, sales and operations clients (Bag, Enaex, Janssen, Canontex).',
+      'Delivered enterprise ELT pipelines and Power BI semantic models for finance, sales and operations clients (Bagó, Enaex, Janssen, Canontex).',
       'Owned SAP B1 / HANA extraction patterns, star-schema modeling, and DAX/Deneb (Vega) visualizations.',
     ],
     bulletsEs: [
-      'Entregué pipelines ELT empresariales y modelos semánticos de Power BI para clientes de finanzas, ventas y operaciones (Bag, Enaex, Janssen, Canontex).',
+      'Entregué pipelines ELT empresariales y modelos semánticos de Power BI para clientes de finanzas, ventas y operaciones (Bagó, Enaex, Janssen, Canontex).',
       'Fui responsable de los patrones de extracción de SAP B1 / HANA, el modelado en esquema estrella y las visualizaciones en DAX/Deneb (Vega).',
     ],
   },

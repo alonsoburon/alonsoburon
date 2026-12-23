@@ -18,10 +18,18 @@ const featured = projects
   .filter((p) => p.featured && p.publishedAt && !p.hidden)
   .sort((a, b) => b.publishedAt!.getTime() - a.publishedAt!.getTime());
 
+const SELECTED_SLUGS = [
+  '0013_what_s_left_for_the_human_data_engineer',
+  '0004_the_el_myth',
+  '0011_health_table',
+  '0001_from-music-student-to-data-lead',
+];
+
 const posts = await getCollection('blog');
-const recent = posts
-  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
-  .slice(0, 3);
+const bySlug = new Map(posts.map((p) => [p.slug, p]));
+const selectedPosts = SELECTED_SLUGS
+  .map((slug) => bySlug.get(slug))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
 function shortDate(d: string) {
   return d.slice(0, 7);
@@ -31,22 +39,15 @@ function shortDate(d: string) {
 <h1>Alonso Burón</h1>
 
 <p>
-  {t.ledeRole}{' '}
-  <a href="https://datawalt.cl" target="_blank" rel="noopener">Datawalt</a>{t.ledeAfterLink}{' '}
-  <code>{t.ledeCode}</code>{t.ledeTail}
+  {t.introBeforeLink}{' '}
+  <a href="https://datawalt.cl" target="_blank" rel="noopener">Datawalt</a>{t.introAfterLink}{' '}
+  <code>{t.introCode}</code>{t.introEnd}
 </p>
 
-<h2>{t.currently}</h2>
-<dl>
-  <dt>{t.k.role}</dt>
-  <dd>{t.v.role} — Datawalt ({t.currentlySince})</dd>
-
-  <dt>{t.k.building}</dt>
-  <dd>{t.v.building}</dd>
-
-  <dt>{t.k.favoriteRdb}</dt>
-  <dd>{t.v.favoriteRdb}</dd>
-</dl>
+<p>
+  {t.bio}{' '}
+  <a href={lang === 'es' ? '/cv-es.pdf' : '/cv.pdf'}>{t.cvPdf}</a> · <a href={routes.contact[lang]}>{t.contactLink}</a>
+</p>
 
 <h2>{t.projectsTitle}</h2>
 <ul>
@@ -80,9 +81,9 @@ function shortDate(d: string) {
 </ul>
 <p><a href={routes.projects[lang]}>{t.projectsAll} →</a></p>
 
-<h2>{t.recentWriting}</h2>
+<h2>{t.selectedWriting}</h2>
 <ul>
-  {recent.map((post) => (
+  {selectedPosts.map((post) => (
     <li>
       <span class="meta">{shortDate(post.data.date)}</span>
       {' — '}

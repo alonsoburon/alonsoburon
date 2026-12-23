@@ -16,6 +16,7 @@ const L = (en: string, es: string) => (lang === 'es' ? es : en);
 ---
 
 <h1>{t.heading}</h1>
+<p><a href={lang === 'es' ? '/cv-es.pdf' : '/cv.pdf'}>{t.downloadCv}</a></p>
 
 {roles.filter((r) => !r.hidden).map((r) => {
   const bullets = lang === 'es' ? r.bulletsEs : r.bullets;
