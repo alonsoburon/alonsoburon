@@ -359,15 +359,16 @@ const detect = {
           });
         });
 
-        // ── Generative Web Audio canon ([♪]), seeded by URL path ──
+        // ── 6-voice generative Web Audio ricercare / mensuration canon ([♪]) ──
         var btn = document.getElementById('bgsound-btn');
         if (!btn) return;
         var ctx = null;
         var master = null;
+        var wet = null;
         var timer = null;
         var playing = false;
 
-        // Deterministic PRNG from pathname so each page gets its own subject.
+        // Deterministic PRNG from pathname so each page has its own 6-voice piece.
         var seed = 0;
         var p = location.pathname || '/';
         for (var i = 0; i < p.length; i++) {
@@ -379,30 +380,109 @@ const detect = {
           return seed / 4294967296;
         }
 
-        // D Dorian scale across two audible octaves (G3..A5) so both voices
-        // speak clearly on laptop speakers and headphones alike.
-        var scale = [
-          196.00, 220.00, 246.94, 261.63, 293.66, 329.63, 349.23,
-          392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880.00
+        // D Dorian across 4 octaves (D2..A5) so all 6 voices sit in clear registers.
+        var DORIAN_SEMITONES = [0, 2, 3, 5, 7, 9, 10]; // D E F G A B C
+        var BASE_D2 = 73.416;
+        function degToHz(deg, transposeSemis) {
+          var oct = Math.floor(deg / 7);
+          var idx = ((deg % 7) + 7) % 7;
+          var semis = oct * 12 + DORIAN_SEMITONES[idx] + (transposeSemis || 0);
+          return BASE_D2 * Math.pow(2, semis / 12);
+        }
+
+        // 64-step subject (8 full bars of 4/4 in eighth notes) with 4 distinct phrases:
+        // antecedent, sequence, arch climax, cadential descent. Rests let 6 voices breathe.
+        var rhythm = [
+          // Phrase 1 (bars 1-2): opening statement
+          4, 0, 0, 0,  2, 0, 1, 1,  2, 0, 2, 0,  3, 0, 0, 1,
+          // Phrase 2 (bars 3-4): stepwise development + breath
+          1, 1, 2, 0,  1, 1, 1, 1,  4, 0, 0, 0,  0, 0, 2, 0,
+          // Phrase 3 (bars 5-6): rising arch / climax
+          2, 0, 1, 1,  2, 0, 2, 0,  1, 1, 1, 1,  3, 0, 0, 1,
+          // Phrase 4 (bars 7-8): cadential descent + rest
+          2, 0, 2, 0,  2, 0, 1, 1,  4, 0, 0, 0,  0, 0, 0, 0
         ];
 
-        // Build a 16-step subject (eighth-note grid) with rhythmic variety
-        // (held notes + moving passages + rests) so dux & comes interlock.
-        // Each entry is { deg, dur } or null (rest / tie).
-        var rhythm = [2, 0, 1, 1, 2, 0, 1, 1, 3, 0, 0, 1, 2, 0, 1, 0];
         var subject = [];
-        var deg = 7 + Math.floor(rand() * 3); // starts around D4..F4
+        // Center subject around D4..A5 (degrees 14..25)
+        var deg = 14 + Math.floor(rand() * 3); // D4, E4, or F4
         for (var k = 0; k < rhythm.length; k++) {
-          if (rhythm[k] === 0) {
+          var dur = rhythm[k];
+          if (dur === 0) {
             subject.push(null);
             continue;
           }
-          subject.push({ deg: deg, dur: rhythm[k] });
-          var move = [-2, -1, 1, 2][Math.floor(rand() * 4)];
-          deg = Math.max(5, Math.min(scale.length - 1, deg + move));
+          // Shape contour by phrase: rise in phrase 3, settle toward D4/A4 in phrase 4
+          var targetCenter = k < 16 ? 17 : k < 32 ? 19 : k < 48 ? 22 : 16;
+          var pull = deg < targetCenter ? 1 : deg > targetCenter ? -1 : 0;
+          var stepChoices = [-2, -1, 1, 2, pull, pull];
+          subject.push({ deg: deg, dur: dur });
+          deg = Math.max(14, Math.min(25, deg + stepChoices[Math.floor(rand() * stepChoices.length)]));
         }
-        // Resolve the final note toward tonic/fifth for a clear phrase cadence.
-        subject[14] = { deg: 8, dur: 1 };
+        // Clean phrase-end resolution
+        subject[56] = { deg: 14, dur: 4 };
+
+        // 6 voices: staggered entries, distinct registers, timbres, stereo pan,
+        // and mensuration speeds (1x, 2x augmentation, 4x bass cantus firmus).
+        var VOICES = [
+          // Soprano (dux)
+          { delay: 0,  shift: 0,   speed: 1, invert: false, retro: false, wave: 'triangle', cutoff: 2600, vol: 0.13, pan: -0.65 },
+          // Mezzo (comes at the lower 4th)
+          { delay: 8,  shift: -3,  speed: 1, invert: false, retro: false, wave: 'triangle', cutoff: 1950, vol: 0.12, pan:  0.60 },
+          // Alto (inverted imitation an octave below)
+          { delay: 16, shift: -7,  speed: 1, invert: true,  retro: false, wave: 'sawtooth', cutoff: 1300, vol: 0.10, pan: -0.35 },
+          // Tenor (2x augmentation — half-speed mensuration canon)
+          { delay: 24, shift: -9,  speed: 2, invert: false, retro: false, wave: 'sawtooth', cutoff: 950,  vol: 0.11, pan:  0.35 },
+          // Baritone (lower octave + 5th, retrograde in sections)
+          { delay: 32, shift: -11, speed: 1, invert: false, retro: true,  wave: 'triangle', cutoff: 820,  vol: 0.11, pan: -0.15 },
+          // Bass (4x augmentation — slow cathedral cantus firmus)
+          { delay: 40, shift: -14, speed: 4, invert: false, retro: false, wave: 'sawtooth', cutoff: 440,  vol: 0.14, pan:  0.10 }
+        ];
+
+        // Long-form tonal plan across 4 sections (256 steps = ~1 min per full tour,
+        // and with 4x bass augmentation the full cycle spans ~4 minutes).
+        var SECTIONS = [
+          { transpose: 0,  flipInvert: false, flipRetro: false }, // D Dorian (Exposition)
+          { transpose: -5, flipInvert: true,  flipRetro: false }, // A Dorian (Development)
+          { transpose: 5,  flipInvert: false, flipRetro: true  }, // G Dorian (Retrograde)
+          { transpose: 0,  flipInvert: false, flipRetro: false }  // D Dorian (Return)
+        ];
+
+        function initAudio() {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          if (!ctx) {
+            ctx = new AC();
+            var comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -16;
+            comp.ratio.value = 4;
+
+            master = ctx.createGain();
+            master.gain.value = 0.65;
+
+            // Subtle room tail via dual feedback delay so 6 voices blend cleanly
+            var delay = ctx.createDelay(1.0);
+            delay.delayTime.value = 0.27;
+            var fb = ctx.createGain();
+            fb.gain.value = 0.34;
+            var damp = ctx.createBiquadFilter();
+            damp.type = 'lowpass';
+            damp.frequency.value = 1400;
+            wet = ctx.createGain();
+            wet.gain.value = 0.24;
+
+            master.connect(comp);
+            master.connect(delay);
+            delay.connect(damp);
+            damp.connect(fb);
+            fb.connect(delay);
+            damp.connect(wet);
+            wet.connect(comp);
+            comp.connect(ctx.destination);
+          }
+          if (ctx.state === 'suspended') ctx.resume();
+          return true;
+        }
 
         function playVoice(freq, start, durSec, vol, wave, cutoff, panVal) {
           if (!ctx || !master) return;
@@ -413,10 +493,11 @@ const detect = {
           osc.frequency.setValueAtTime(freq, start);
           flt.type = 'lowpass';
           flt.frequency.setValueAtTime(cutoff, start);
-          flt.frequency.exponentialRampToValueAtTime(cutoff * 0.45, start + durSec);
+          flt.frequency.exponentialRampToValueAtTime(Math.max(180, cutoff * 0.42), start + durSec);
 
+          var attack = Math.min(0.045, durSec * 0.15);
           gain.gain.setValueAtTime(0.0001, start);
-          gain.gain.linearRampToValueAtTime(vol, start + 0.025);
+          gain.gain.linearRampToValueAtTime(vol, start + attack);
           gain.gain.exponentialRampToValueAtTime(0.0001, start + durSec);
 
           osc.connect(flt);
@@ -430,38 +511,35 @@ const detect = {
             gain.connect(master);
           }
           osc.start(start);
-          osc.stop(start + durSec + 0.05);
+          osc.stop(start + durSec + 0.06);
         }
 
         var step = 0;
-        var STEP_MS = 230;
-        var DELAY_STEPS = 6; // comes enters 6 eighth-notes later (syncopated imitation)
+        var STEP_MS = 220;
 
         function tick() {
           if (!playing || !ctx) return;
           var now = ctx.currentTime + 0.03;
-          var cycle = Math.floor(step / subject.length);
-          var invert = (cycle % 2 === 1);
+          var section = SECTIONS[Math.floor(step / subject.length) % SECTIONS.length];
 
-          // Dux (Voice 1): bright plucked triangle, panned left
-          var n1 = subject[step % subject.length];
-          if (n1) {
-            var d1 = invert ? Math.max(5, Math.min(scale.length - 1, 18 - n1.deg)) : n1.deg;
-            playVoice(scale[d1], now, (n1.dur * STEP_MS) / 1000 * 1.15, 0.16, 'triangle', 2200, -0.4);
-          }
+          for (var v = 0; v < VOICES.length; v++) {
+            var voice = VOICES[v];
+            if (step < voice.delay) continue;
+            var local = step - voice.delay;
+            if (local % voice.speed !== 0) continue;
 
-          // Comes (Voice 2): warm filtered sawtooth at the lower fifth (-4 scale degrees),
-          // entering 6 steps behind and panned right so both voices are unmistakably distinct.
-          if (step >= DELAY_STEPS) {
-            var s2 = step - DELAY_STEPS;
-            var cycle2 = Math.floor(s2 / subject.length);
-            var invert2 = (cycle2 % 2 === 1);
-            var n2 = subject[s2 % subject.length];
-            if (n2) {
-              var baseDeg = invert2 ? Math.max(5, Math.min(scale.length - 1, 18 - n2.deg)) : n2.deg;
-              var d2 = Math.max(0, baseDeg - 4);
-              playVoice(scale[d2], now, (n2.dur * STEP_MS) / 1000 * 1.25, 0.14, 'sawtooth', 950, 0.4);
-            }
+            var pos = Math.floor(local / voice.speed) % subject.length;
+            var useRetro = voice.retro !== section.flipRetro && step >= subject.length;
+            var idx = useRetro ? (subject.length - 1 - pos) : pos;
+            var note = subject[idx];
+            if (!note) continue;
+
+            var useInv = voice.invert !== section.flipInvert;
+            var d = useInv ? (38 - note.deg) : note.deg;
+            d = d + voice.shift;
+            var freq = degToHz(d, section.transpose);
+            var durSec = (note.dur * voice.speed * STEP_MS) / 1000 * 1.18;
+            playVoice(freq, now, durSec, voice.vol, voice.wave, voice.cutoff, voice.pan);
           }
 
           step++;
@@ -469,15 +547,7 @@ const detect = {
 
         btn.addEventListener('click', function () {
           if (!playing) {
-            var AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return;
-            if (!ctx) {
-              ctx = new AC();
-              master = ctx.createGain();
-              master.gain.value = 0.55;
-              master.connect(ctx.destination);
-            }
-            if (ctx.state === 'suspended') ctx.resume();
+            if (!initAudio()) return;
             step = 0;
             playing = true;
             btn.setAttribute('aria-pressed', 'true');
