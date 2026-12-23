@@ -44,7 +44,7 @@
 #v(0.3em)
 
 // ─── Summary ─────────────────────────────────────────
-Data Engineering Lead at Datawalt. Built and lead a team of 5 and designed *Warp*, a data integration platform serving over 500 companies, ingesting ~1.4 TB and processing >130 TB daily. I combine data architecture, business analytics and agentic systems to turn client needs into production solutions, with a focus on scalability, reliability and data contracts.
+Data Engineering Lead at Datawalt. Built and lead a team of 5 and designed *Warp*, a data integration platform serving over 500 companies and processing >130 TB daily. I combine data architecture, business analytics and agentic systems to turn client needs into production solutions, with a focus on scalability, reliability and data contracts.
 
 // ─── Experience ──────────────────────────────────────
 #section("Experience")

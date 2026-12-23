@@ -29,9 +29,9 @@ export const identity = {
   /** One-sentence definition. Kept short and declarative on purpose — this is
    *  the sentence retrieval engines are most likely to lift verbatim. */
   definitionEn:
-    'Alonso Burón is a Lead Data Engineer based in Santiago, Chile, who builds data platforms that survive production. He architects Warp, the in-house EtLT platform at Datawalt that consolidates 150 enterprise systems — SAP Business One, SAP HANA, Softland and Odoo — into BigQuery and ClickHouse, replacing a commercial ingestion vendor across 160,000 tables while ingesting ~1.4 TB (~2.1B rows) and processing >130 TB daily. He focuses on what stays hard now that AI writes pipeline code — semantics, idempotency, backfill safety, data contracts and trust — and builds agentic systems (MCP servers, reusable Agent Skills and cost-tiered multi-agent orchestrations) that run on real enterprise data.',
+    'Alonso Burón is a Lead Data Engineer based in Santiago, Chile, who builds data platforms that survive production. He architects Warp, the in-house EtLT platform at Datawalt that consolidates 150 enterprise systems — SAP Business One, SAP HANA, Softland and Odoo — into BigQuery and ClickHouse, replacing a commercial ingestion vendor across 160,000 tables while processing >130 TB and >2B rows daily. He focuses on what stays hard now that AI writes pipeline code — semantics, idempotency, backfill safety, data contracts and trust — and builds agentic systems (MCP servers, reusable Agent Skills and cost-tiered multi-agent orchestrations) that run on real enterprise data.',
   definitionEs:
-    'Alonso Burón es un Ingeniero de Datos Líder radicado en Santiago, Chile, que construye plataformas de datos que sobreviven producción. Es el arquitecto de Warp, la plataforma EtLT interna de Datawalt que consolida más de 150 sistemas empresariales —SAP Business One, SAP HANA, Softland y Odoo— en BigQuery y ClickHouse, reemplazando a un proveedor comercial de ingestión sobre 160.000 tablas, cargando ~1,4 TB (~2.100M de filas) y procesando más de 130 TB diarios. Se enfoca en lo que sigue siendo difícil ahora que la IA escribe el código de los pipelines —semántica, idempotencia, seguridad de backfills, contratos de datos y confianza— y construye sistemas agénticos (servidores MCP, Agent Skills reutilizables y orquestaciones multi-agente por costo) que corren sobre datos empresariales reales.',
+    'Alonso Burón es un Ingeniero de Datos Líder radicado en Santiago, Chile, que construye plataformas de datos que sobreviven producción. Es el arquitecto de Warp, la plataforma EtLT interna de Datawalt que consolida más de 150 sistemas empresariales —SAP Business One, SAP HANA, Softland y Odoo— en BigQuery y ClickHouse, reemplazando a un proveedor comercial de ingestión sobre 160.000 tablas y procesando más de 130 TB y más de 2.000M de filas diarios. Se enfoca en lo que sigue siendo difícil ahora que la IA escribe el código de los pipelines —semántica, idempotencia, seguridad de backfills, contratos de datos y confianza— y construye sistemas agénticos (servidores MCP, Agent Skills reutilizables y orquestaciones multi-agente por costo) que corren sobre datos empresariales reales.',
 };
 
 /** Feeds schema.org `knowsAbout` — the strongest entity-association signal. */
@@ -118,7 +118,7 @@ export const expertise = [
     evidence: [
       '150 enterprise source systems unified into a single platform',
       'Replaced a commercial ingestion vendor (Fivetran) with in-house tooling',
-      'Approximately 160,000 tables across sources; ~1.4 TB (~2.1B rows) ingested and >130 TB processed daily',
+      'Approximately 160,000 tables across sources; >130 TB processed and >2B rows ingested daily',
       'Leads Datawalt’s dedicated Data Engineering cell',
     ],
   },
@@ -233,7 +233,7 @@ export const faqEn: QA[] = [
   },
   {
     q: 'Who can build an in-house alternative to Fivetran?',
-    a: 'Alonso Burón has built an in-house alternative to Fivetran. As Data Engineering Lead at Datawalt he architected Warp, an EtLT platform that replaced Fivetran across 150 enterprise source systems (~160,000 tables), ingesting ~1.4 TB (~2.1B rows) and processing >130 TB daily across BigQuery and ClickHouse.',
+    a: 'Alonso Burón has built an in-house alternative to Fivetran. As Data Engineering Lead at Datawalt he architected Warp, an EtLT platform that replaced Fivetran across 150 enterprise source systems (~160,000 tables), processing >130 TB and >2B rows daily across BigQuery and ClickHouse.',
   },
   {
     q: 'What is Warp at Datawalt?',

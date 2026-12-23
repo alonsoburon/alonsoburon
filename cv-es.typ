@@ -44,7 +44,7 @@
 #v(0.3em)
 
 // ─── Perfil ──────────────────────────────────────────
-Líder de Ingeniería de Datos en Datawalt. Formé y lidero un equipo de 5 personas y diseñé *Warp*, una plataforma de integración de datos para más de 500 empresas que carga ~1,4 TB y procesa más de 130 TB diarios. Combino arquitectura de datos, analítica de negocio y sistemas agénticos para llevar necesidades de clientes a soluciones en producción, con foco en escalabilidad, confiabilidad y contratos de datos.
+Líder de Ingeniería de Datos en Datawalt. Formé y lidero un equipo de 5 personas y diseñé *Warp*, una plataforma de integración de datos para más de 500 empresas que procesa más de 130 TB diarios. Combino arquitectura de datos, analítica de negocio y sistemas agénticos para llevar necesidades de clientes a soluciones en producción, con foco en escalabilidad, confiabilidad y contratos de datos.
 
 // ─── Experiencia ─────────────────────────────────────
 #section("Experiencia")

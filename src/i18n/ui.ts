@@ -31,7 +31,7 @@ export const ui = {
       title: 'Alonso Burón — Lead Data Engineer in Santiago, Chile',
       introBeforeLink: 'Lead Data Engineer at',
       introAfterLink:
-        ' in Santiago, Chile. I lead the team behind Warp, an in-house EtLT platform that replaced Fivetran across 150 enterprise systems (SAP B1, HANA, Softland, Odoo) — ingesting ~1.4 TB (~2.1B rows) and processing >130 TB daily across BigQuery and ClickHouse at',
+        ' in Santiago, Chile. I lead the team behind Warp, an in-house EtLT platform that replaced Fivetran across 150 enterprise systems (SAP B1, HANA, Softland, Odoo) — processing >130 TB and >2 billion rows daily across BigQuery and ClickHouse at',
       introCode: '>100x lower cost',
       introEnd: '.',
       bio: 'Classically trained composer turned data engineer. Outside of work I build local-first apps and agent tooling (MCP servers, Agent Skills). Employed full-time, occasionally open to consulting.',
@@ -112,7 +112,7 @@ export const ui = {
       title: 'Alonso Burón — Líder de Ingeniería de Datos en Santiago, Chile',
       introBeforeLink: 'Líder de Ingeniería de Datos en',
       introAfterLink:
-        ', en Santiago, Chile. Lidero el equipo detrás de Warp, una plataforma EtLT interna que reemplazó a Fivetran en 150 sistemas empresariales (SAP B1, HANA, Softland, Odoo), cargando ~1,4 TB (~2.100M de filas) y procesando más de 130 TB al día en BigQuery y ClickHouse a un costo',
+        ', en Santiago, Chile. Lidero el equipo detrás de Warp, una plataforma EtLT interna que reemplazó a Fivetran en 150 sistemas empresariales (SAP B1, HANA, Softland, Odoo), procesando más de 130 TB y más de 2.000 millones de filas al día en BigQuery y ClickHouse a un costo',
       introCode: '>100x menor',
       introEnd: '.',
       bio: 'Compositor de formación clásica convertido en ingeniero de datos. Fuera del trabajo construyo herramientas local-first y tooling para agentes (servidores MCP, Agent Skills). Trabajo tiempo completo y tomo consultorías puntuales.',
