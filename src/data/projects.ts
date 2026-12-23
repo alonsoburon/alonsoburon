@@ -344,17 +344,21 @@ export const projects: Project[] = [
   {
     category: 'fun',
     source: 'foss',
-    title: 'libro_el',
+    title: 'ECL Patterns (libro_el)',
     period: '2026-03 → now',
-    role: 'solo',
+    role: 'author',
     description:
-      'Personal book / long-form writing project typeset in Typst.',
+      'Free 72-chapter book on production data pipelines (Extract, Conform, Load), typeset in Typst — readable online or downloadable as PDF.',
     periodEs: '2026-03 → ahora',
+    roleEs: 'autor',
     descriptionEs:
-      'Libro personal de escritura extensa, compuesto tipográficamente en Typst.',
-    achievements: [],
-    tech: ['Typst'],
+      'Libro gratuito de 72 capítulos sobre pipelines de datos en producción (Extract, Conform, Load), compuesto en Typst — legible online o descargable en PDF.',
+    achievements: ['72 chapters · free online & PDF', '810 cross-linked patterns'],
+    achievementsEs: ['72 capítulos · gratis online y PDF', '810 enlaces cruzados entre patrones'],
+    tech: ['Typst', 'Markdown', 'SQL'],
     githubUrl: 'https://github.com/alonsoburon/libro_el',
+    homepage: 'https://alonsoburon.cl/book',
+    featured: true,
     publishedAt: new Date('2026-03-16'),
   },
   {

@@ -6,5 +6,6 @@
  */
 export function ogImagePath(active: string, lang: string, slug?: string): string {
   if (active === 'blog') return slug ? `/og/blog/${slug}.png` : '/og/blog.png';
+  if (active === 'book') return '/og/blog.png';
   return `/og/${active}-${lang}.png`;
 }

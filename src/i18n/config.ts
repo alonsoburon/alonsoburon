@@ -11,8 +11,8 @@ export type Lang = (typeof LOCALES)[number];
 
 export const DEFAULT_LANG: Lang = 'en';
 
-/** Page keys shared by both locales. `blog` is deliberately untranslated. */
-export type PageKey = 'cv' | 'experience' | 'projects' | 'blog' | 'contact';
+/** Page keys shared by both locales. `blog` and `book` are deliberately untranslated. */
+export type PageKey = 'cv' | 'experience' | 'projects' | 'blog' | 'book' | 'contact';
 
 /**
  * The URL of every page in every locale. English sits at the root; Spanish
@@ -24,6 +24,7 @@ export const routes: Record<PageKey, Record<Lang, string>> = {
   experience: { en: '/experience',  es: '/es/experiencia' },
   projects:   { en: '/projects',    es: '/es/proyectos' },
   blog:       { en: '/blog',        es: '/blog' },
+  book:       { en: '/book',        es: '/book' },
   contact:    { en: '/contact',     es: '/es/contacto' },
 };
 

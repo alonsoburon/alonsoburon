@@ -10,6 +10,18 @@ const blog = defineCollection({
   }),
 });
 
+const book = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    part: z.string(),
+    partTitle: z.string(),
+    order: z.number(),
+    description: z.string().optional(),
+  }),
+});
+
 export const collections = {
   blog,
+  book,
 };

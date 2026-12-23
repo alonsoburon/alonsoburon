@@ -41,12 +41,12 @@ function shortDate(d: string) {
 <p>
   {t.introBeforeLink}{' '}
   <a href="https://datawalt.cl" target="_blank" rel="noopener">Datawalt</a>{t.introAfterLink}{' '}
-  <code>{t.introCode}</code>{t.introEnd}
+  {t.introCode}{t.introEnd}
 </p>
 
 <p>
   {t.bio}{' '}
-  <a href={lang === 'es' ? '/cv-es.pdf' : '/cv.pdf'}>{t.cvPdf}</a> · <a href={routes.contact[lang]}>{t.contactLink}</a>
+  <a href={routes.book[lang]}>{t.bookLink}</a> · <a href={lang === 'es' ? '/cv-es.pdf' : '/cv.pdf'}>{t.cvPdf}</a> · <a href={routes.contact[lang]}>{t.contactLink}</a>
 </p>
 
 <h2>{t.projectsTitle}</h2>

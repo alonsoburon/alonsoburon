@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+const chapters = (await getCollection('book')).sort((a, b) => a.data.order - b.data.order);
+
+// Group chapters by part in order.
+const parts: { part: string; title: string; items: typeof chapters }[] = [];
+for (const ch of chapters) {
+  let group = parts.find((g) => g.part === ch.data.part);
+  if (!group) {
+    group = { part: ch.data.part, title: ch.data.partTitle, items: [] };
+    parts.push(group);
+  }
+  group.items.push(ch);
+}
+---
+
+<Layout
+  title="ECL Patterns (Free Book) — Alonso Burón"
+  description="ECL Patterns: a practical, free 72-chapter guide to moving data between transactional sources and analytical destinations without losing your mind."
+  path="~/book/"
+  active="book"
+  lang="en"
+  translated={false}
+>
+  <h1>ECL Patterns</h1>
+  <p>
+    <em>A practical guide to moving data between systems without losing your mind.</em>
+  </p>
+  <p>
+    {chapters.length} chapters on Extract, Conform, and Load — war stories, SQL patterns,
+    failure recovery, and cost control from running 150+ enterprise pipelines in production.
+    Free to read here or download as a typeset PDF.
+  </p>
+  <p>
+    <strong><a href="/ecl-patterns.pdf">Download PDF (free, 4.2 MB)</a></strong>
+    {' · '}
+    <a href={`/book/${chapters[0].slug}`}>Start reading →</a>
+    {' · '}
+    <a href="https://github.com/alonsoburon/libro_el" target="_blank" rel="noopener">Source on GitHub</a>
+  </p>
+
+  <hr />
+
+  {parts.map((group) => (
+    <section>
+      <h2>{group.title}</h2>
+      <ol>
+        {group.items.map((ch) => (
+          <li>
+            <a href={`/book/${ch.slug}`}>{ch.data.title}</a>
+            {ch.data.description && (
+              <>
+                {' — '}
+                <span class="meta">{ch.data.description}</span>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</Layout>

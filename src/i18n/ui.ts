@@ -13,9 +13,9 @@ import type { Lang } from './config';
 export const ui = {
   en: {
     /* ── chrome ─────────────────────────────────────── */
-    nav: { cv: 'Home', experience: 'Experience', projects: 'Projects', blog: 'Writing', contact: 'Contact' },
+    nav: { cv: 'Home', experience: 'Experience', projects: 'Projects', blog: 'Writing', book: 'Book', contact: 'Contact' },
     /** Breadcrumb text. Segments double as URL slugs — see Layout.astro. */
-    path: { cv: '~/cv.md', experience: '~/experience.md', projects: '~/projects.md', blog: '~/blog/', contact: '~/contact.yml' },
+    path: { cv: '~/cv.md', experience: '~/experience.md', projects: '~/projects.md', blog: '~/blog/', book: '~/book/', contact: '~/contact.yml' },
     lang: {
       label: 'lang:',
       en: 'EN',
@@ -36,6 +36,7 @@ export const ui = {
       introEnd: '.',
       bio: 'Classically trained composer turned data engineer. Outside of work I build local-first apps and agent tooling (MCP servers, Agent Skills). Employed full-time, occasionally open to consulting.',
       cvPdf: 'CV (PDF)',
+      bookLink: 'Free book: ECL Patterns',
       contactLink: 'Contact',
 
       projectsTitle: 'Selected projects',
@@ -95,8 +96,8 @@ export const ui = {
 
   es: {
     /* ── chrome ─────────────────────────────────────── */
-    nav: { cv: 'Inicio', experience: 'Experiencia', projects: 'Proyectos', blog: 'Blog (EN)', contact: 'Contacto' },
-    path: { cv: '~/cv.md', experience: '~/experiencia.md', projects: '~/proyectos.md', blog: '~/blog/', contact: '~/contacto.yml' },
+    nav: { cv: 'Inicio', experience: 'Experiencia', projects: 'Proyectos', blog: 'Blog (EN)', book: 'Libro (EN)', contact: 'Contacto' },
+    path: { cv: '~/cv.md', experience: '~/experiencia.md', projects: '~/proyectos.md', blog: '~/blog/', book: '~/book/', contact: '~/contacto.yml' },
     lang: {
       label: 'idioma:',
       en: 'EN',
@@ -117,6 +118,7 @@ export const ui = {
       introEnd: '.',
       bio: 'Compositor de formación clásica convertido en ingeniero de datos. Fuera del trabajo construyo herramientas local-first y tooling para agentes (servidores MCP, Agent Skills). Trabajo tiempo completo y tomo consultorías puntuales.',
       cvPdf: 'CV (PDF)',
+      bookLink: 'Libro gratis: ECL Patterns (EN)',
       contactLink: 'Contacto',
 
       projectsTitle: 'Proyectos destacados',
