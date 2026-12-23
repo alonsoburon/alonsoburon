@@ -1,5 +1,4 @@
 ---
-import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import StructuredData from "../components/StructuredData.astro";
 import LangSwitch from "../components/LangSwitch.astro";
@@ -58,26 +57,20 @@ let cleanPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 if (cleanPath === '/es') cleanPath = '/es/';
 const canonical = new URL(cleanPath, SITE).href;
 
-// Build navigable breadcrumbs from a path like "~/blog/0009_metadata_columns.md".
-// Each segment except "~" gets an href that walks up the URL tree, prefixed
-// with the locale so "~/proyectos.md" resolves to /es/proyectos.
+// Breadcrumbs expressed as absolute URLs for schema.org.
 const localeBase = lang === 'es' ? '/es' : '';
 const segments = path.replace(/^~\/?/, '').split('/').filter(Boolean);
-const crumbs = segments.map((seg, i) => {
-  const slugs = segments.slice(0, i + 1).map((s) => s.replace(/\.(md|yml)$/, ''));
-  // Special case: "cv.md" maps to the locale root.
-  const isRoot = i === 0 && (seg === 'cv.md' || seg === 'cv');
-  const href = isRoot ? home[lang] : `${localeBase}/${slugs.join('/')}`;
-  return { label: seg, href, isLast: i === segments.length - 1 };
-});
-
-// Same trail as the visible topbar, expressed as absolute URLs for schema.org.
 const schemaCrumbs = [
   { name: 'Home', url: new URL(home[lang], SITE).href },
-  ...crumbs.map((c) => ({
-    name: c.label.replace(/\.(md|yml)$/, ''),
-    url: new URL(c.href, SITE).href,
-  })),
+  ...segments.map((seg, i) => {
+    const slugs = segments.slice(0, i + 1).map((s) => s.replace(/\.(md|yml)$/, ''));
+    const isRoot = i === 0 && (seg === 'cv.md' || seg === 'cv');
+    const href = isRoot ? home[lang] : `${localeBase}/${slugs.join('/')}`;
+    return {
+      name: seg.replace(/\.(md|yml)$/, ''),
+      url: new URL(href, SITE).href,
+    };
+  }),
 ];
 
 const NAV = [
@@ -113,23 +106,21 @@ const detect = {
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#22262a" />
+    <meta name="theme-color" content="#121212" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
 
-    {/* ── Language routing. Runs before paint so a returning visitor with a
-           stored choice never sees the wrong language flash. ───────────── */}
+    {/* Language routing. Runs before paint so a returning visitor with a
+        stored choice never sees the wrong language flash. */}
     <script is:inline define:vars={{ cfg: detect }}>
       (function () {
         var s = cfg.storage;
 
-        // A click on the flag is an explicit choice. It outranks the IP guess
-        // on every later visit, so record it before the router navigates.
         if (!window.__abLangBound) {
           window.__abLangBound = true;
           document.addEventListener(
@@ -146,10 +137,8 @@ const detect = {
           );
         }
 
-        /** Sends the visitor to this same page in `target`, if that exists. */
         function go(target) {
           if (target === cfg.lang) return;
-          // The blog is English-only: there is nowhere to send them.
           if (!cfg.translated) return;
           var dest = cfg.routes[cfg.page][target];
           if (!dest || dest === location.pathname) return;
@@ -163,7 +152,6 @@ const detect = {
           return cfg.spanish.indexOf(cc) > -1 ? 'es' : 'en';
         }
 
-        /** Last resort when the IP lookup is blocked or fails. */
         function fromBrowser() {
           var l =
             (navigator.languages && navigator.languages[0]) || navigator.language || '';
@@ -187,7 +175,6 @@ const detect = {
           } catch (err) {}
         }
 
-        // 1. ?lang=es — an explicit override, shareable in a link.
         var q = new URLSearchParams(location.search).get('lang');
         if (q === 'en' || q === 'es') {
           try {
@@ -197,7 +184,6 @@ const detect = {
           return;
         }
 
-        // 2. A stored choice. Synchronous: no flash, no network.
         var stored = null;
         try {
           stored = localStorage.getItem(s.choice);
@@ -207,16 +193,12 @@ const detect = {
           return;
         }
 
-        // 3. A cached country verdict. Also synchronous.
         var cached = readGeo();
         if (cached) {
           go(pick(cached));
           return;
         }
 
-        // 4. First visit: resolve the country from the IP address. The site is
-        //    a static build with no server of its own, so the lookup has to
-        //    happen here. It runs once per browser, then step 3 takes over.
         fetch('https://api.country.is/', { mode: 'cors', cache: 'no-store' })
           .then(function (r) {
             return r.ok ? r.json() : null;
@@ -233,7 +215,7 @@ const detect = {
       })();
     </script>
 
-    {/* ── Machine-readable layer. No visual effect. ───────────────── */}
+    {/* Machine-readable layer */}
     <link rel="canonical" href={canonical} />
     {translated && (
       <>
@@ -261,7 +243,7 @@ const detect = {
       <>
         <meta property="article:author" content={identity.name} />
         <meta property="article:published_time" content={post.date} />
-        {post.tags?.map((t) => <meta property="article:tag" content={t} />)}
+        {post.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
       </>
     )}
     <meta name="twitter:card" content="summary_large_image" />
@@ -272,7 +254,6 @@ const detect = {
 
     <link rel="alternate" type="application/rss+xml" title={`${identity.name} — Writing`} href={`${SITE}/rss.xml`} />
     <link rel="sitemap" type="application/xml" href={`${SITE}/sitemap.xml`} />
-    {/* Plain-text mirror of this site, for LLM ingestion. */}
     <link rel="alternate" type="text/plain" title="llms.txt" href={`${SITE}/llms.txt`} />
     {kind === 'blog' && (
       <link rel="alternate" type="text/markdown" title="Markdown source" href={`${canonical}.md`} />
@@ -287,82 +268,33 @@ const detect = {
       post={post}
       breadcrumbs={schemaCrumbs}
     />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap"
-      rel="stylesheet"
-    />
-    <ClientRouter />
   </head>
   <body>
-    <div id="app">
-      <header id="topbar">
-        <span class="path">
-          <a href={home[lang]} class="crumb crumb-root">~</a>
-          {crumbs.map((c) => (
-            <>
-              <span class="crumb-sep">/</span>
-              {c.isLast ? (
-                <span class="crumb crumb-current">{c.label}</span>
-              ) : (
-                <a href={c.href} class="crumb">{c.label}</a>
-              )}
-            </>
+    <header>
+      <nav aria-label="Main navigation">
+        <span class="nav-links">
+          {NAV.map(({ key, name, href }) => (
+            key === active ? (
+              <strong aria-current="page">{name}</strong>
+            ) : (
+              <a href={href}>{name}</a>
+            )
           ))}
         </span>
-        <nav>
-          {NAV.map(({ key, name, href }) => (
-            <span class="nav-item">
-              <span class="br">[</span>
-              <a href={href} class={key === active ? 'active' : ''}>{name}</a>
-              <span class="br">]</span>
-              {/* The (url) half is dropped on narrow screens — see global.css. */}
-              <span class="nav-url">
-                <span class="br">(</span>
-                <span class="url">{href}</span>
-                <span class="br">)</span>
-              </span>
-            </span>
-          ))}
-        </nav>
         <LangSwitch lang={lang} page={active} translated={translated} />
-      </header>
+      </nav>
+      <hr />
+    </header>
 
-      <main>
-        <slot />
-      </main>
+    <main>
+      <slot />
+    </main>
 
-      <footer id="foot">
-        <span class="rendered">● {t.foot.rendered}</span>
-        <span>shiki · github-dark</span>
-        <span>{t.foot.transitions}</span>
-        <span class="copy">{t.foot.copy}</span>
-      </footer>
-    </div>
-
-    <script>
-      // Show the "more columns to the right" fade only while a wide table
-      // actually has somewhere left to scroll.
-      let ports: HTMLElement[] = [];
-
-      function sync(port: HTMLElement) {
-        const remaining = port.scrollWidth - port.clientWidth - port.scrollLeft;
-        port.parentElement?.classList.toggle('can-scroll', remaining > 4);
-      }
-
-      function initTableScroll() {
-        ports = Array.from(document.querySelectorAll<HTMLElement>('.table-scroll'));
-        ports.forEach((port) => {
-          sync(port);
-          port.addEventListener('scroll', () => sync(port), { passive: true });
-        });
-      }
-
-      document.addEventListener('astro:page-load', initTableScroll);
-      // Rotating the phone can make a table fit — or stop fitting.
-      window.addEventListener('resize', () => ports.forEach(sync), { passive: true });
-    </script>
+    <footer>
+      <hr />
+      <p class="meta">
+        {t.foot.copy} · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
+      </p>
+    </footer>
   </body>
 </html>

@@ -1,1034 +1,191 @@
-/* ──────────────────────────────────────────────────────────
-   global.css — site-wide tokens, typography, components.
-   Imported once from src/layouts/Layout.astro.
-   ────────────────────────────────────────────────────────── */
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Minimal readable stylesheet — no-CSS aesthetic with dark mode. */
 
 :root {
-  --bg:        #1d2021;
-  --surface:   #22262a;
-  --elev:      #16191a;
-  --border:    #32302f;
-  --border-hi: #3f3a36;
-  --text:      #ebdbb2;
-  --text-2:    #d5c4a1;
-  --text-3:    #bdae93;
-  --muted:     #a89984;
-  --dim:       #7c6f64;
-  --accent:    #fe8019;
-  --accent-2:  #fabd2f;
-  --link:      #8ec07c;
-  --link-hi:   #a4d6a8;
-  --kw:        #fb4934;
-  --str:       #b8bb26;
-  --num:       #d3869b;
-  --fn:        #fabd2f;
-  --cmt:       #7c6f64;
-
-  --display: "Fraunces", "GT Sectra", Georgia, serif;
-  --serif:   "Source Serif 4", "Iowan Old Style", Georgia, serif;
-  --sans:    "Inter", ui-sans-serif, system-ui, sans-serif;
-  --mono:    "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
 }
 
-@keyframes blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 html {
-  color-scheme: dark;
-  /* Stop iOS Safari inflating body text when the phone rotates. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Anchor jumps must clear the sticky topbar. */
-  scroll-padding-top: 64px;
 }
 
-html, body {
-  height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  line-height: 1.55;
-}
-
-::selection { background: var(--accent); color: var(--bg); }
-
-a, button {
-  -webkit-tap-highlight-color: rgba(254, 128, 25, 0.18);
-}
-a:focus-visible,
-button:focus-visible,
-.table-scroll:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-#app {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  /* dvh tracks the collapsing mobile URL bar; vh above is the fallback. */
-  min-height: 100dvh;
-}
-
-/* ── TopBar ─────────────────────────────────────────── */
-#topbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 28px;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--muted);
-  background: var(--surface);
-  flex-shrink: 0;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-/* min-width:0 lets the trail shrink below its intrinsic width so a long
-   post slug ellipsises instead of shoving the nav off-screen. */
-#topbar .path {
-  color: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  white-space: nowrap;
-}
-#topbar .crumb {
-  color: var(--accent);
-  text-decoration: none;
-  padding: 2px 4px;
-  border-radius: 3px;
-  transition: background 0.12s, color 0.12s;
-}
-#topbar a.crumb:hover { background: var(--elev); color: var(--accent-2); }
-#topbar .crumb-root { color: var(--accent-2); }
-#topbar .crumb-current {
-  color: var(--text-2);
-  cursor: default;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#topbar .crumb-sep { color: var(--dim); padding: 0 1px; flex-shrink: 0; }
-#topbar a.crumb { flex-shrink: 0; }
-
-#topbar nav {
-  margin-left: auto;
-  display: flex;
-  gap: 18px;
-  flex-shrink: 0;
-}
-
-.nav-item { display: inline-flex; align-items: baseline; }
-/* display:contents keeps the (url) parts as direct flex children of
-   .nav-item, so the markup's whitespace collapses the way it did when
-   they were siblings — no stray gaps in "[cv](/)". */
-.nav-url { display: contents; }
-.nav-item .br  { color: var(--cmt); }
-.nav-item .url { color: var(--link); font-size: 0.78em; }
-.nav-item a {
-  color: var(--muted);
-  text-decoration: none;
-}
-.nav-item a.active {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
-}
-.nav-item a:hover { color: var(--text-2); }
-.nav-item a.active:hover { color: var(--accent); }
-
-/* ── Language switch ────────────────────────────────── */
-/* Sits at the far right of the top bar, after the nav. Both languages are
-   always visible so the visitor can see what the alternative is. */
-.lang-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  font-family: var(--mono);
-}
-.lang-label { flex-shrink: 0; }
-.lang-box {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-.lang-box .br { color: var(--cmt); }
-.lang-sep { color: var(--dim); }
-.lang-opt {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 5px;
-  border-radius: 3px;
-  color: var(--muted);
-  text-decoration: none;
-  transition: background 0.12s, color 0.12s;
-}
-.lang-opt.current {
-  color: var(--accent);
-  cursor: default;
-}
-/* The inactive language reads as secondary until it is hovered. */
-.lang-opt:not(.current) .flag { opacity: 0.55; transition: opacity 0.12s; }
-a.lang-opt:hover { background: var(--elev); color: var(--text-2); }
-a.lang-opt:hover .flag { opacity: 1; }
-
-/* ── Main + content widths ──────────────────────────── */
-main { flex: 1; }
-
-.content {
-  padding: 36px 56px 28px;
-  max-width: 1280px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-.content-wide {
-  padding: 36px 56px 28px;
-  max-width: 1500px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-.content-narrow {
-  padding: 44px 56px 28px;
-  max-width: 1080px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-/* Blog post back link — clearer affordance than a single
-   "← cd ../blog" line. Pill style with arrow + cmd + label. */
-.post-back {
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px dashed var(--border);
-}
-.back-link {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--elev);
-  text-decoration: none;
-  transition: border-color 0.12s, background 0.12s;
-}
-.back-link:hover { border-color: var(--border-hi); background: var(--surface); }
-.back-arrow {
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 16px;
-}
-.back-cmd {
-  font-family: var(--mono);
-  font-size: 13px;
-}
-.back-label {
-  font-family: var(--serif);
-  font-size: 14px;
-  color: var(--text-2);
-}
-
-/* Centered single-column reading container for blog posts.
-   960px outer with 64px padding gives ~80ch line length at
-   21px serif — still readable, less wasteful of horizontal
-   real estate than the classic 65ch column.                   */
-.content-reading {
-  padding: 56px 72px 40px;
-  max-width: 960px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-/* ── StatusFoot ─────────────────────────────────────── */
-#foot {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  padding: 6px 28px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  color: var(--muted);
-  display: flex;
-  gap: 14px;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-}
-#foot .rendered { color: var(--str); }
-#foot .copy { margin-left: auto; }
-
-/* ── Syntax helpers ─────────────────────────────────── */
-.sx        { font-family: var(--mono); font-size: 0.78em; }
-.c-cmt     { color: var(--cmt); }
-.c-kw      { color: var(--kw); }
-.c-link    { color: var(--link); }
-.c-fn      { color: var(--fn); }
-.c-str     { color: var(--str); }
-.c-num     { color: var(--num); }
-.c-accent  { color: var(--accent); }
-.c-accent2 { color: var(--accent-2); }
-.c-muted   { color: var(--muted); }
-.c-dim     { color: var(--dim); }
-.c-text    { color: var(--text); }
-.c-text2   { color: var(--text-2); }
-.c-text3   { color: var(--text-3); }
-
-.cursor {
-  display: inline-block;
-  width: 0.09ch;
-  height: 0.75em;
-  background: var(--accent);
-  margin-left: 2px;
-  vertical-align: -0.1em;
-  animation: blink 1.05s steps(1) infinite;
-}
-
-/* ── Heading rows (markdown-style anchors) ──────────── */
-/* The row inherits its heading's font-size so the em-based
-   anchor + cursor scale up next to the title.            */
-.h-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-/* Let the heading text shrink and wrap inside the row instead of hitting
-   its min-content width and pushing itself onto a line below the anchor. */
-.h-row > .h1,
-.h-row > .h1-inner,
-.h-row > .h1-blog,
-.h-row > .h2,
-.h-row > .h2-post,
-.h-row > .h3 { min-width: 0; }
-
-.h-row:has(> .h1)       { font-size: 56px; }
-.h-row:has(> .h1-inner) { font-size: 44px; }
-.h-row:has(> .h1-blog)  { font-size: 40px; }
-.h-row:has(> .h2)       { font-size: 30px; }
-.h-row:has(> .h2-post)  { font-size: 26px; }
-.h-row:has(> .h3)       { font-size: 22px; }
-
-.anchor {
-  font-family: var(--mono);
-  font-size: 0.45em;
-  color: var(--kw);
-  flex-shrink: 0;
-}
-/* Pin the inline marginalia comment to a small fixed size
-   so it doesn't balloon when the row scales for an h1.    */
-.inline-comment {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--cmt);
-}
-
-.h1 {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 56px;
-  line-height: 1.0;
-  color: var(--text);
-  letter-spacing: -1.2px;
-  font-variation-settings: "opsz" 120, "SOFT" 50;
-}
-.h1 .key {
-  font-style: italic;
-  color: var(--accent);
-  font-variation-settings: "opsz" 144, "SOFT" 100;
-}
-
-.h1-inner {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 44px;
-  line-height: 1.05;
-  color: var(--text);
-  letter-spacing: -1px;
-  font-variation-settings: "opsz" 100;
-}
-.h1-inner .key { font-style: italic; color: var(--accent); }
-
-.h1-blog {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 40px;
-  line-height: 1.05;
-  color: var(--text);
-  letter-spacing: -0.8px;
-  font-variation-settings: "opsz" 96;
-}
-.h1-blog .key { font-style: italic; color: var(--accent); }
-
-.h2 {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 30px;
-  color: var(--text);
-  letter-spacing: -0.6px;
-  font-variation-settings: "opsz" 80;
-  line-height: 1.15;
-}
-.h2 .key { font-style: italic; color: var(--accent); }
-
-.h2-post {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 26px;
-  color: var(--text);
-  letter-spacing: -0.4px;
-  font-variation-settings: "opsz" 72;
-  line-height: 1.2;
-}
-.h2-post .key { font-style: italic; color: var(--accent); }
-
-.h3 {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 22px;
-  color: var(--text);
-  letter-spacing: -0.4px;
-  font-variation-settings: "opsz" 60;
-}
-
-.section { margin-top: 28px; }
-
-/* ── Body typography ────────────────────────────────── */
-.lede {
-  margin-top: 8px;
-  font-family: var(--serif);
-  font-size: 20px;
-  line-height: 1.55;
-  color: var(--text);
-  max-width: 70ch;
-}
-.body {
-  margin-top: 8px;
-  font-family: var(--serif);
-  font-size: 19px;
+body {
+  max-width: 44rem;
+  margin: 2rem auto;
+  padding: 0 1.25rem 3rem;
+  background: #121212;
+  color: #e4e4e4;
   line-height: 1.6;
-  color: var(--text);
-}
-.body-2 {
-  margin-top: 14px;
-  font-family: var(--serif);
-  font-size: 19px;
-  line-height: 1.6;
-  color: var(--text-2);
-}
-
-/* The prose here is peppered with literal markdown syntax and bare URLs,
-   which have no natural break points on a 320px column. */
-.lede, .body, .body-2, .card-desc, .post-body, .breadcrumb, .stack-list {
   overflow-wrap: break-word;
 }
-.lede .sx, .breadcrumb .sx, .card-desc code { overflow-wrap: anywhere; }
 
-a.md-link {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: #3f5a4a;
+h1, h2, h3, h4 {
+  line-height: 1.25;
 }
-a.md-link:hover { color: var(--link-hi); }
 
-/* Inline code (markdown `code`) — sized in em so it scales
-   with whatever heading or paragraph it's nested inside.    */
-:not(pre) > code {
-  font-family: var(--mono);
-  font-size: 0.85em;
-  color: var(--accent-2);
-  background: var(--elev);
-  padding: 0.05em 0.4em;
-  border-radius: 3px;
-  vertical-align: 0.04em;
-  /* Dotted identifiers like information_schema.TABLES.TABLE_ROWS have no
-     break opportunity and used to run straight off the viewport. */
+h1 {
+  margin-top: 1.5rem;
+}
+
+h2 {
+  margin-top: 2rem;
+}
+
+a {
+  color: #7ab8ff;
+}
+
+a:visited {
+  color: #c59bff;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #333;
+  margin: 1.5rem 0;
+}
+
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+}
+
+header .nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+}
+
+header .lang-switch {
+  white-space: nowrap;
+}
+
+.meta {
+  color: #999;
+  font-size: 0.9rem;
+}
+
+dl {
+  margin: 1rem 0;
+}
+
+dt {
+  font-weight: bold;
+  margin-top: 0.5rem;
+}
+
+dd {
+  margin: 0 0 0.25rem 1.25rem;
+}
+
+code {
+  font-size: 0.9em;
+  background: #1d1d1d;
+  padding: 0.1em 0.3em;
   overflow-wrap: anywhere;
 }
 
-/* ── YAML / fence blocks ────────────────────────────── */
-.fence {
-  margin-top: 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-family: var(--mono);
-  font-size: 12px;
-  overflow: hidden;
-  background: var(--elev);
-}
-.fence-head {
-  background: var(--surface);
-  color: var(--muted);
-  padding: 4px 12px;
-  border-bottom: 1px solid var(--border);
-  font-size: 10.5px;
-  display: flex;
-  justify-content: space-between;
-}
-.fence-body {
-  padding: 12px 14px;
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 4px 14px;
-}
-
-/* ── Stack list ─────────────────────────────────────── */
-.stack-list {
-  margin-top: 10px;
-  padding: 0;
-  list-style: none;
-  font-family: var(--serif);
-  font-size: 19px;
-  line-height: 1.7;
-  color: var(--text);
-}
-.stack-list li {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-}
-.stack-key {
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-/* ── Writing list ───────────────────────────────────── */
-.writing-list {
-  margin-top: 10px;
-  padding: 0;
-  list-style: none;
-  font-family: var(--serif);
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--text-2);
-}
-.writing-row {
-  display: grid;
-  grid-template-columns: 52px 1fr auto;
-  gap: 12px;
-  align-items: baseline;
-  padding: 6px 0;
-  border-bottom: 1px dashed var(--border);
-}
-.writing-row a {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: #3f5a4a;
-}
-.writing-row a:hover { color: var(--link-hi); }
-
-/* ── Card lists (projects + blog index) ─────────────── */
-.card-list {
-  margin-top: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.card {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--elev);
-  overflow: hidden;
-  transition: border-color .15s;
-}
-.card:hover { border-color: var(--border-hi); }
-.card-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  color: var(--cmt);
-  background: var(--surface);
-}
-.card-body { padding: 12px 14px; }
-.card-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.card-row > .h3 { flex: 1 1 0; min-width: 0; }
-.card-role { margin-left: auto; }
-.card-desc {
-  margin-top: 8px;
-  font-family: var(--serif);
-  font-size: 17px;
-  line-height: 1.55;
-  color: var(--text-2);
-}
-.card-title-link { text-decoration: none; }
-.card-title-link:hover .h3 { color: var(--link); }
-.card-gallery {
-  display: flex;
-  gap: 10px;
-  padding: 10px;
+pre {
+  background: #181818 !important;
+  border: 1px solid #333;
+  padding: 0.85rem 1rem;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.card-gallery a {
-  flex: none;
-  scroll-snap-align: start;
-}
-.card-screenshot {
-  display: block;
-  width: auto;
-  height: auto;
-  max-height: 340px;
-  max-width: calc(100vw - 80px);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  line-height: 1.5;
+  font-size: 0.875rem;
 }
 
-.tag-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-.tag {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  padding: 2px 8px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  color: var(--fn);
-  background: var(--bg);
-}
-.tag.achievement { color: var(--str); }
-
-/* ── Filter row + chips ─────────────────────────────── */
-.filter-row {
-  margin-top: 14px;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--muted);
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.chip {
-  padding: 2px 9px;
-  border-radius: 3px;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-}
-.chip:hover { border-color: var(--border-hi); color: var(--text-2); }
-.chip.active {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: #2c2725;
-}
-
-/* ── Blog post ──────────────────────────────────────── */
-.breadcrumb {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--muted);
-  margin-bottom: 14px;
-}
-.breadcrumb a {
-  color: var(--link);
-  text-decoration: none;
-}
-.breadcrumb a:hover { text-decoration: underline; }
-
-.post-meta {
-  margin-top: 10px;
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-/* Markdown-rendered post body — sized for sustained reading.
-   The whole post page lives in a centered .content-reading
-   container, so post-body itself just sets typography.
-   Inspired by Stratechery, Robin Sloan, Paul Graham essays.   */
-.post-body {
-  margin-top: 32px;
-  font-family: var(--serif);
-  font-size: 21px;
-  line-height: 1.75;
-  color: var(--text);
-  font-variation-settings: "opsz" 14;
-}
-.post-body p { margin: 0 0 1.35em; }
-/* Codeblocks break out a bit wider than the prose column so they don't
-   feel cramped (Substack / Medium pattern). Tables get the same treatment
-   via .table-scroll, which wraps them. */
-.post-body pre {
-  margin-left: -2.5ch;
-  margin-right: -2.5ch;
-  width: calc(100% + 5ch);
-  max-width: none;
-}
-.post-body strong { color: var(--text); font-weight: 600; }
-.post-body em { font-style: italic; color: var(--text-2); }
-.post-body h2 {
-  margin: 1.6em 0 0.4em;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 26px;
-  color: var(--text);
-  letter-spacing: -0.4px;
-  font-variation-settings: "opsz" 72;
-  line-height: 1.2;
-}
-.post-body h2::before {
-  content: "## ";
-  font-family: var(--mono);
-  font-size: 0.55em;
-  color: var(--kw);
-  font-weight: 400;
-  font-style: normal;
-}
-.post-body h3 {
-  margin: 1.4em 0 0.4em;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 20px;
-  color: var(--text);
-  font-variation-settings: "opsz" 60;
-}
-.post-body h3::before {
-  content: "### ";
-  font-family: var(--mono);
-  font-size: 0.6em;
-  color: var(--kw);
-  font-weight: 400;
-}
-.post-body ul, .post-body ol {
-  margin: 0 0 1.1em;
-  padding-left: 1.4em;
-}
-.post-body li { margin-bottom: 0.4em; }
-.post-body a {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: #3f5a4a;
-}
-.post-body a:hover { color: var(--link-hi); }
-.post-body blockquote {
-  margin: 1em 0;
-  padding: 10px 14px;
-  background: var(--elev);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--link);
-  border-radius: 4px;
-  color: var(--text-2);
-  font-size: 0.95em;
-}
-/* Shiki-rendered codeblocks — gruvbox-dark-hard theme,
-   pushed a few shades darker than the page bg so the block
-   reads as a recessed surface.                              */
-.post-body pre {
-  margin: 1.4em 0;
-  padding: 14px 16px;
-  background: #0f1112 !important;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.post-body pre code {
+pre code {
   background: none;
   padding: 0;
   font-size: inherit;
-  font-family: inherit;
 }
-/* Inline code inside headings should not look like a yellow chip;
-   blend with the heading colour and let it scale via em.        */
-.post-body h2 code,
-.post-body h3 code {
-  color: var(--accent);
-  background: transparent;
-  padding: 0;
-  font-size: 0.78em;
-  font-weight: 500;
-  vertical-align: 0.05em;
+
+blockquote {
+  margin: 1.25rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid #555;
+  color: #bbb;
 }
-/* Tables are wrapped at build time by rehypeTableScroll (astro.config.mjs).
-   The wrapper owns the horizontal scroll; the table keeps its real layout. */
-.table-wrap {
-  position: relative;
-  margin: 1.4em -2.5ch;
-  max-width: none;
-  width: calc(100% + 5ch);
+
+img {
+  max-width: 100%;
+  height: auto;
 }
+
 .table-scroll {
   overflow-x: auto;
-  /* Don't let a table swipe turn into a browser back-gesture. */
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
+  margin: 1.25rem 0;
 }
-.table-scroll > table { margin: 0; }
 
-/* Fade on the right edge while there are still columns off-screen — without
-   it a clipped table just reads as a broken layout. Toggled by the script
-   in Layout.astro, so it never shows on a table that already fits. */
-.table-wrap::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 36px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s;
-  background: linear-gradient(to right, rgba(29, 32, 33, 0), rgba(29, 32, 33, 0.95));
-}
-.table-wrap.can-scroll::after { opacity: 1; }
-
-.post-body table {
-  width: 100%;
+table {
   border-collapse: collapse;
-  margin: 1.4em 0;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  background: var(--elev);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  overflow: hidden;
+  width: 100%;
+  font-size: 0.9rem;
 }
-.post-body th, .post-body td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
+
+th, td {
+  border: 1px solid #333;
+  padding: 0.4rem 0.6rem;
   text-align: left;
 }
-.post-body th {
-  background: var(--surface);
-  color: var(--accent);
-  font-weight: 500;
-}
-.post-body td { color: var(--text-2); }
-.post-body tr:last-child td { border-bottom: none; }
 
-/* Author-supplied semantic tone classes (keep them legible) */
-.post-body .text-positive,
-.post-body .text-positive-light,
-.post-body .text-positive-dark { color: var(--str) !important; }
-.post-body .text-negative,
-.post-body .text-negative-light,
-.post-body .text-negative-dark { color: var(--kw) !important; }
-.post-body .text-neutral,
-.post-body .text-neutral-light,
-.post-body .text-neutral-dark { color: var(--text-3) !important; }
+th {
+  background: #1a1a1a;
+}
 
-/* ── Contact ────────────────────────────────────────── */
-.contact-fence {
-  margin-top: 22px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--elev);
-  overflow: hidden;
-  font-family: var(--mono);
-  font-size: 12.5px;
+/* Project filters & screenshots */
+.filters {
+  margin: 1rem 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
-.contact-grid {
-  padding: 14px 16px;
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 6px 18px;
-  line-height: 1.7;
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
 }
-.contact-grid a {
-  color: var(--link);
+
+.filters button {
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.filters button[aria-pressed="true"] {
+  font-weight: bold;
   text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: #3f5a4a;
-}
-.contact-grid a:hover { color: var(--link-hi); }
-
-/* ── Responsive ─────────────────────────────────────── */
-
-/* Tablet / small laptop: pull the generous desktop gutters in before the
-   reading column gets squeezed. */
-@media (max-width: 1024px) {
-  .content, .content-wide { padding: 30px 36px 24px; }
-  .content-narrow { padding: 36px 36px 24px; }
-  .content-reading { padding: 44px 44px 32px; }
 }
 
-@media (max-width: 720px) {
-  .content, .content-wide, .content-narrow { padding: 20px 18px 16px; }
-  /* .content-reading was missing here, so blog posts kept 72px gutters and
-     rendered in a ~176px column on a 320px phone. */
-  .content-reading { padding: 24px 18px 24px; }
-
-  #topbar { padding: 6px 16px; font-size: 10.5px; gap: 8px; }
-  #topbar nav { gap: 4px; }
-  /* The two flags carry the meaning on their own here — the "lang:" prefix
-     costs ~34px that the breadcrumb needs more. */
-  .lang-label { display: none; }
-  .lang-opt { padding: 6px 4px; }
-  /* Dropping the (/url) half of each nav item takes the bar from 337px to
-     ~180px — it no longer forces the whole page to scroll sideways. */
-  .nav-url { display: none; }
-  /* Roomier hit areas: the links were 12–48px wide and 16px tall.
-     Padding lives on the <a> only — doubling it up on .nav-item made the
-     sticky bar eat 89px of a 568px screen. */
-  .nav-item a { padding: 6px 4px; }
-  #topbar .crumb { padding: 5px 4px; }
-  /* Short links set in the 10.5px mono style are too small to hit reliably.
-     Only short, non-wrapping ones — an inline-block around a title that
-     wraps would strand the surrounding [ ] brackets on their own lines. */
-  .post-meta a, .contact-grid a, .breadcrumb a {
-    display: inline-block;
-    padding: 6px 0;
-  }
-
-  #foot { padding: 8px 16px; font-size: 9.5px; gap: 10px; }
-  #foot .copy { margin-left: 0; }
-
-  /* .h-row sizes itself so the em-based anchor scales with the heading;
-     without these the row stayed at its desktop size and the "#" marker
-     rendered far too large next to a shrunken title. */
-  .h-row { gap: 6px; }
-  .h-row:has(> .h1)       { font-size: 36px; }
-  .h-row:has(> .h1-inner) { font-size: 32px; }
-  .h-row:has(> .h1-blog)  { font-size: 27px; }
-  .h-row:has(> .h2)       { font-size: 24px; }
-  .h-row:has(> .h2-post)  { font-size: 21px; }
-  .h-row:has(> .h3)       { font-size: 19px; }
-  .h1 { font-size: 36px; letter-spacing: -0.8px; }
-  .h1-inner { font-size: 32px; }
-  .h1-blog { font-size: 27px; line-height: 1.15; }
-  .h2 { font-size: 24px; }
-  .h2-post { font-size: 21px; }
-  .h3 { font-size: 19px; }
-  .inline-comment { font-size: 11px; }
-
-  .lede { font-size: 17.5px; }
-  .body, .body-2, .stack-list { font-size: 17px; }
-  .card-desc { font-size: 15.5px; }
-  .writing-list { font-size: 16px; }
-
-  .section { margin-top: 24px; }
-
-  /* Post body: smaller measure, and no negative breakout — at this width
-     the codeblocks were hanging past the edge of the screen. */
-  .post-body { font-size: 17.5px; line-height: 1.65; margin-top: 22px; }
-  .post-body h2 { font-size: 22px; }
-  .post-body h3 { font-size: 18px; }
-  .post-body pre {
-    margin-left: -8px;
-    margin-right: -8px;
-    width: calc(100% + 16px);
-    padding: 12px;
-    font-size: 12px;
-    border-radius: 4px;
-  }
-  .table-wrap {
-    margin-left: -18px;
-    margin-right: -18px;
-    width: calc(100% + 36px);
-  }
-  .table-scroll { padding: 0 18px; }
-  /* Let the table keep readable columns and scroll, rather than crushing
-     five columns into 284px. */
-  .table-scroll > table { min-width: 460px; font-size: 12px; }
-  .post-body ul, .post-body ol { padding-left: 1.1em; }
-  .post-body blockquote { padding: 10px 12px; }
-
-  .breadcrumb { overflow-wrap: anywhere; line-height: 1.7; }
-  .post-meta { gap: 6px 12px; }
-
-  /* Two-column key/value grids stack: at 320px the value column was only
-     ~130px, so emails and long strings overflowed. */
-  .fence-body, .contact-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .fence-body > :nth-child(even),
-  .contact-grid > :nth-child(even) {
-    padding-left: 14px;
-    margin-bottom: 8px;
-    overflow-wrap: anywhere;
-  }
-  .fence-body > :last-child, .contact-grid > :last-child { margin-bottom: 0; }
-
-  /* number | title on row one, date tucked under the title on row two */
-  .writing-row {
-    grid-template-columns: 34px minmax(0, 1fr);
-    gap: 2px 10px;
-    padding: 9px 0;
-  }
-  .writing-row > :nth-child(3) { grid-column: 2; }
-
-  /* role: badge belongs on its own line once the title takes the width */
-  .card-role { margin-left: 0; flex-basis: 100%; }
-  .card-body { padding: 12px; }
-  .card-head { font-size: 10px; padding: 5px 10px; }
-
-  /* Chips were 24px tall — under the 44px touch guidance. */
-  .filter-row { gap: 6px; }
-  .chip { padding: 8px 12px; }
-  #sort-toggle { margin-left: 0 !important; }
-
-  .back-link { padding: 10px 14px; }
-  .tag { padding: 4px 8px; }
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
 }
 
-/* Narrowest phones: give the nav its own full-width row so neither it nor
-   the breadcrumb has to be truncated. */
-@media (max-width: 560px) {
-  #topbar {
-    flex-wrap: wrap;
-    gap: 0 8px;
-    padding: 6px 14px;
-  }
-  /* Row one is the breadcrumb plus the language switch; the nav gets row two
-     to itself. `order` puts the switch beside the path even though it comes
-     after the nav in the markup, where it belongs for reading order. */
-  #topbar .path { width: auto; flex: 1 1 auto; order: 1; }
-  .lang-switch { order: 2; margin-left: auto; }
-  #topbar nav {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-    gap: 2px;
-    border-top: 1px solid var(--border);
-    margin-top: 3px;
-    padding-top: 1px;
-  }
-  .content, .content-wide, .content-narrow, .content-reading { padding-left: 14px; padding-right: 14px; }
-  .table-wrap { margin-left: -14px; margin-right: -14px; width: calc(100% + 28px); }
-  .table-scroll { padding: 0 14px; }
-  html { scroll-padding-top: 80px; }
+.shots img {
+  max-height: 280px;
+  width: auto;
+  border: 1px solid #333;
 }
+
+/* Legacy inline tone classes used in early blog posts */
+.text-positive,
+.text-positive-light,
+.text-positive-dark { color: #8fd18f !important; }
+.text-negative,
+.text-negative-light,
+.text-negative-dark { color: #f08080 !important; }
+.text-neutral,
+.text-neutral-light,
+.text-neutral-dark { color: #c8c8c8 !important; }

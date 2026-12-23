@@ -14,14 +14,6 @@ const { post } = Astro.props;
 const { Content } = await post.render();
 
 const path = `~/blog/${post.slug}.md`;
-const filename = `${post.slug}.md`;
-
-// Try to derive a single italic "key" word for the title (last word fallback).
-const titleParts = post.data.title.split(' ');
-const titleHead = titleParts.slice(0, -1).join(' ');
-const titleKey = titleParts[titleParts.length - 1];
-
-// Simple read-time estimate
 const wordCount = post.body ? post.body.split(/\s+/).length : 0;
 const readMin = Math.max(1, Math.round(wordCount / 220));
 ---
@@ -42,42 +34,18 @@ const readMin = Math.max(1, Math.round(wordCount / 220));
     wordCount,
   }}
 >
-  <div class="content-reading">
-    <div class="breadcrumb">
-      <span class="sx c-cmt">cd </span>
-      <a href="/blog" class="sx c-link">../blog</a>
-      <span class="sx c-dim"> / </span>
-      <span class="sx c-accent">{filename}</span>
-    </div>
+  <p class="meta"><a href="/blog">← Writing</a></p>
 
-    <div class="h-row">
-      <span class="anchor"># </span>
-      <span class="h1-blog">
-        {titleHead}{titleHead && ' '}<span class="key">{titleKey}</span>
-      </span>
-    </div>
+  <h1>{post.data.title}</h1>
 
-    <div class="post-meta">
-      <span><span class="sx c-cmt">date: </span><span class="sx c-num">{post.data.date}</span></span>
-      <span><span class="sx c-cmt">read: </span><span class="sx c-text3">{readMin} min</span></span>
-      {post.data.tags && post.data.tags.length > 0 && (
-        <span>
-          <span class="sx c-cmt">tags: </span>
-          <span class="sx c-str">[{post.data.tags.map((t: string) => `"${t}"`).join(',')}]</span>
-        </span>
-      )}
-    </div>
+  <p class="meta">
+    {post.data.date} · {readMin} min read
+    {post.data.tags && post.data.tags.length > 0 && ` · ${post.data.tags.map((t: string) => `#${t}`).join(' ')}`}
+  </p>
 
-    <article class="post-body">
-      <Content />
-    </article>
+  <article class="post-body">
+    <Content />
+  </article>
 
-    <div class="post-back">
-      <a href="/blog" class="back-link">
-        <span class="back-arrow">←</span>
-        <span class="back-cmd"><span class="c-cmt">cd</span> <span class="c-link">../blog</span></span>
-        <span class="back-label">back to all posts</span>
-      </a>
-    </div>
-  </div>
+  <p><a href="/blog">← Back to all posts</a></p>
 </Layout>

@@ -1,9 +1,6 @@
 ---
 /**
  * ProjectsBody.astro — the projects page, in whichever locale it is handed.
- *
- * Filter chips keep their English `data-filter` values so the client script
- * stays locale-agnostic; only the visible labels are translated.
  */
 import sharp from 'sharp';
 import { projects, localizeProject } from '../data/projects';
@@ -25,8 +22,6 @@ const funCount    = sorted.filter((p) => p.category === 'fun').length;
 const fossCount   = sorted.filter((p) => p.source === 'foss').length;
 const closedCount = sorted.filter((p) => p.source === 'closed').length;
 
-// Intrinsic sizes for every screenshot, so the gallery reserves its space
-// before the images load (phone and desktop captures have different ratios).
 const shotSizes = new Map<string, { width: number; height: number }>();
 for (const p of sorted) {
   for (const s of p.screenshots ?? []) {
@@ -38,53 +33,100 @@ for (const p of sorted) {
 const counts = `${workCount} ${t.countWork} · ${funCount} ${t.countFun} · ${fossCount} ${t.countFoss} · ${closedCount} ${t.countClosed}`;
 ---
 
-<div class="content">
-  <div class="h-row">
-    <span class="anchor"># </span>
-    <span class="h1-inner"><span class="key">{t.heading}</span></span>
-    <span class="inline-comment">{`<!-- ${counts} -->`}</span>
+<h1>{t.heading}</h1>
+<p class="meta">{counts}</p>
+
+<div class="filters">
+  <div class="filter-group">
+    <span class="meta">{t.filterType}</span>
+    <button type="button" data-axis="category" data-filter="all" aria-pressed="true">{t.chipAll}</button>
+    <button type="button" data-axis="category" data-filter="work" aria-pressed="false">{t.chipWork}</button>
+    <button type="button" data-axis="category" data-filter="fun" aria-pressed="false">{t.chipFun}</button>
   </div>
 
-  <!-- Filter group 1: category (work / fun) -->
-  <div class="filter-row">
-    <span class="sx c-cmt">{t.filterType}</span>
-    <button class="chip active" data-axis="category" data-filter="all">{t.chipAll}</button>
-    <button class="chip" data-axis="category" data-filter="work">{t.chipWork}</button>
-    <button class="chip" data-axis="category" data-filter="fun">{t.chipFun}</button>
+  <div class="filter-group">
+    <span class="meta">{t.filterSource}</span>
+    <button type="button" data-axis="source" data-filter="all" aria-pressed="true">{t.chipAll}</button>
+    <button type="button" data-axis="source" data-filter="foss" aria-pressed="false">{t.chipFoss}</button>
+    <button type="button" data-axis="source" data-filter="closed" aria-pressed="false">{t.chipClosed}</button>
+    <span class="meta" style="margin-left: 0.75rem">{t.sort}</span>
     <button
-      class="chip"
+      type="button"
       id="sort-toggle"
-      style="margin-left:auto"
       data-dir="desc"
       data-label-desc={t.sortDesc}
       data-label-asc={t.sortAsc}
     >
-      {t.sort} <span class="c-text3" id="sort-label">{t.sortDesc}</span>
+      <span id="sort-label">{t.sortDesc}</span>
     </button>
   </div>
+</div>
 
-  <!-- Filter group 2: source (foss / closed) -->
-  <div class="filter-row" style="margin-top:6px">
-    <span class="sx c-cmt">{t.filterSource}</span>
-    <button class="chip active" data-axis="source" data-filter="all">{t.chipAll}</button>
-    <button class="chip" data-axis="source" data-filter="foss">{t.chipFoss}</button>
-    <button class="chip" data-axis="source" data-filter="closed">{t.chipClosed}</button>
-  </div>
+<div id="project-list">
+  {sorted.map((p) => {
+    const l = localizeProject(p, lang);
+    const primaryHref = p.githubUrl ?? p.homepage;
+    return (
+      <article
+        class="project-card"
+        data-category={p.category}
+        data-source={p.source}
+        data-date={p.publishedAt!.toISOString()}
+      >
+        <hr />
+        <h2>
+          {primaryHref ? (
+            <a href={primaryHref} target="_blank" rel="noopener">{p.title}</a>
+          ) : (
+            p.title
+          )}
+        </h2>
+        <p class="meta">
+          {l.period}
+          {l.role && ` · ${l.role}`}
+          {` · ${t.badge[p.category]} · ${t.badge[p.source]}`}
+        </p>
+        <p>{l.description}</p>
 
-  <div class="card-list" id="project-list">
-    {sorted.map((p) => {
-      const l = localizeProject(p, lang);
-      return (
-        <article class="card project-card"
-                 data-category={p.category}
-                 data-source={p.source}
-                 data-date={p.publishedAt!.toISOString()}>
-          {p.screenshots && p.screenshots.length > 0 && (
-            <div class="card-gallery">
+        {(p.githubUrl || p.homepage) && (
+          <p class="meta">
+            {p.githubUrl && (
+              <>
+                {t.github}:{' '}
+                <a href={p.githubUrl} target="_blank" rel="noopener">
+                  {p.githubUrl.replace('https://github.com/', '')}
+                </a>
+              </>
+            )}
+            {p.githubUrl && p.homepage && ' · '}
+            {p.homepage && (
+              <>
+                {t.live}:{' '}
+                <a href={p.homepage} target="_blank" rel="noopener">
+                  {p.homepage.replace(/^https?:\/\//, '')}
+                </a>
+              </>
+            )}
+          </p>
+        )}
+
+        {l.achievements?.length > 0 && (
+          <ul>
+            {l.achievements.map((a) => <li>{a}</li>)}
+          </ul>
+        )}
+
+        {p.tech && p.tech.length > 0 && (
+          <p class="meta">{p.tech.join(' · ')}</p>
+        )}
+
+        {p.screenshots && p.screenshots.length > 0 && (
+          <details>
+            <summary>{t.screenshots} ({p.screenshots.length})</summary>
+            <div class="shots">
               {p.screenshots.map((s) => (
                 <a href={s.src} target="_blank" rel="noopener">
                   <img
-                    class="card-screenshot"
                     src={s.src}
                     alt={s.alt}
                     width={shotSizes.get(s.src)!.width}
@@ -94,73 +136,16 @@ const counts = `${workCount} ${t.countWork} · ${funCount} ${t.countFun} · ${fo
                 </a>
               ))}
             </div>
-          )}
-          <div class="card-head">
-            <span><span class="sx c-cmt">```</span><span class="sx c-fn">project</span></span>
-            <span class="c-dim">· {t.badge[p.category]} · {t.badge[p.source]}</span>
-            <span style="margin-left:auto" class="c-muted">{l.period}</span>
-          </div>
-          <div class="card-body">
-            <div class="card-row">
-              <span class="anchor">### </span>
-              {p.githubUrl ? (
-                <a href={p.githubUrl} target="_blank" rel="noopener" class="card-title-link">
-                  <span class="h3">{p.title}</span>
-                </a>
-              ) : p.homepage ? (
-                <a href={p.homepage} target="_blank" rel="noopener" class="card-title-link">
-                  <span class="h3">{p.title}</span>
-                </a>
-              ) : (
-                <span class="h3">{p.title}</span>
-              )}
-              {l.role && (
-                <div class="card-role">
-                  <span class="sx c-muted">{t.role}</span><span class="sx c-link">"{l.role}"</span>
-                </div>
-              )}
-            </div>
-            <p class="card-desc">{l.description}</p>
-
-            {(p.githubUrl || p.homepage) && (
-              <div class="post-meta" style="margin-top:6px">
-                {p.githubUrl && (
-                  <span><span class="sx c-cmt">{t.github}</span>
-                    <a href={p.githubUrl} target="_blank" rel="noopener" class="sx c-link">
-                      {p.githubUrl.replace('https://github.com/', '@')}
-                    </a>
-                  </span>
-                )}
-                {p.homepage && (
-                  <span><span class="sx c-cmt">{t.live}</span>
-                    <a href={p.homepage} target="_blank" rel="noopener" class="sx c-link">
-                      {p.homepage.replace(/^https?:\/\//, '')}
-                    </a>
-                  </span>
-                )}
-              </div>
-            )}
-
-            {l.achievements?.length > 0 && (
-              <div class="tag-row">
-                {l.achievements.map((a) => <span class="tag achievement">{a}</span>)}
-              </div>
-            )}
-            {p.tech && p.tech.length > 0 && (
-              <div class="tag-row">
-                {p.tech.map((tech) => <span class="tag">{tech}</span>)}
-              </div>
-            )}
-          </div>
-        </article>
-      );
-    })}
-  </div>
+          </details>
+        )}
+      </article>
+    );
+  })}
 </div>
 
 <script>
-  function initProjects() {
-    const chips = document.querySelectorAll<HTMLButtonElement>('.chip[data-axis]');
+  (function () {
+    const chips = document.querySelectorAll<HTMLButtonElement>('button[data-axis]');
     const cards = document.querySelectorAll<HTMLElement>('.project-card');
     const list  = document.getElementById('project-list');
     const sortBtn = document.getElementById('sort-toggle') as HTMLButtonElement | null;
@@ -173,7 +158,7 @@ const counts = `${workCount} ${t.countWork} · ${funCount} ${t.countFun} · ${fo
       cards.forEach((c) => {
         const passCat = active.category === 'all' || c.dataset.category === active.category;
         const passSrc = active.source   === 'all' || c.dataset.source   === active.source;
-        c.style.display = (passCat && passSrc) ? '' : 'none';
+        c.hidden = !(passCat && passSrc);
       });
     };
 
@@ -181,11 +166,10 @@ const counts = `${workCount} ${t.countWork} · ${funCount} ${t.countFun} · ${fo
       chip.addEventListener('click', () => {
         const axis = chip.dataset.axis!;
         const value = chip.dataset.filter!;
-        // deactivate siblings on the same axis
         document
-          .querySelectorAll<HTMLButtonElement>(`.chip[data-axis="${axis}"]`)
-          .forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
+          .querySelectorAll<HTMLButtonElement>(`button[data-axis="${axis}"]`)
+          .forEach((c) => c.setAttribute('aria-pressed', 'false'));
+        chip.setAttribute('aria-pressed', 'true');
         active[axis] = value;
         applyFilters();
       });
@@ -195,7 +179,6 @@ const counts = `${workCount} ${t.countWork} · ${funCount} ${t.countFun} · ${fo
       sortBtn.addEventListener('click', () => {
         const dir = sortBtn.dataset.dir === 'desc' ? 'asc' : 'desc';
         sortBtn.dataset.dir = dir;
-        // Labels come from the markup so this stays locale-agnostic.
         sortLabel.textContent =
           (dir === 'desc' ? sortBtn.dataset.labelDesc : sortBtn.dataset.labelAsc) ?? '';
         const ordered = Array.from(cards).sort((a, b) => {
@@ -206,6 +189,5 @@ const counts = `${workCount} ${t.countWork} · ${funCount} ${t.countFun} · ${fo
         ordered.forEach((c) => list.appendChild(c));
       });
     }
-  }
-  document.addEventListener('astro:page-load', initProjects);
+  })();
 </script>

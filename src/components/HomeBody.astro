@@ -1,9 +1,6 @@
 ---
 /**
- * HomeBody.astro — the CV page, in whichever locale it is handed.
- *
- * Both /  and /es/ render this. Keeping one template means the two locales
- * cannot drift apart structurally; only the strings differ.
+ * HomeBody.astro — the home/CV page, in whichever locale it is handed.
  */
 import { getCollection } from 'astro:content';
 import { projects, localizeProject } from '../data/projects';
@@ -27,115 +24,70 @@ const recent = posts
   .slice(0, 3);
 
 function shortDate(d: string) {
-  return d.slice(0, 7); // YYYY-MM
-}
-
-function postNumber(slug: string) {
-  const m = slug.match(/^(\d+)/);
-  return m ? m[1] : '0000';
+  return d.slice(0, 7);
 }
 ---
 
-<div class="content">
-  <!-- H1 -->
-  <div class="h-row">
-    <span class="anchor"># </span>
-    <span class="h1">Alonso <span class="key">Burón</span></span>
-    <span class="cursor"></span>
-  </div>
+<h1>Alonso Burón</h1>
 
-  <p class="lede">
-    {t.ledeRole}{' '}
-    <span class="sx c-cmt">[</span><a class="md-link" href="https://datawalt.cl" target="_blank" rel="noopener">Datawalt</a><span class="sx c-cmt">](https://datawalt.cl)</span>{t.ledeAfterLink}{' '}
-    <span class="sx c-cmt">`</span><code>{t.ledeCode}</code><span class="sx c-cmt">`</span>{' '}
-    {t.ledeTail}
-  </p>
+<p>
+  {t.ledeRole}{' '}
+  <a href="https://datawalt.cl" target="_blank" rel="noopener">Datawalt</a>{t.ledeAfterLink}{' '}
+  <code>{t.ledeCode}</code>{t.ledeTail}
+</p>
 
-  <!-- Currently -->
-  <div class="section">
-    <div class="h-row">
-      <span class="anchor">## </span>
-      <span class="h2">{t.currently}</span>
-      <span class="inline-comment">{`<!-- ${t.currentlySince} -->`}</span>
-    </div>
-    <div class="fence">
-      <div class="fence-head">
-        <span><span class="sx c-cmt">```</span><span class="sx c-fn">yaml</span></span>
-        <span class="sx c-dim">{t.currentFile}</span>
-      </div>
-      <div class="fence-body">
-        <span class="c-kw">{t.k.role}</span>      <span class="c-str">"{t.v.role}"</span>
-        <span class="c-kw">{t.k.company}</span>   <span class="c-str">"Datawalt"</span>
-        <span class="c-kw">{t.k.since}</span>     <span class="c-num">2024</span>
-        <span class="c-kw">{t.k.building}</span>  <span class="c-str">{t.v.building}</span>
-        <span class="c-kw">{t.k.favoriteRdb}</span> <span class="c-str">"{t.v.favoriteRdb}"</span>
-      </div>
-    </div>
-  </div>
+<h2>{t.currently}</h2>
+<dl>
+  <dt>{t.k.role}</dt>
+  <dd>{t.v.role} — Datawalt ({t.currentlySince})</dd>
 
-  <!-- Selected projects -->
-  <div class="section">
-    <div class="h-row">
-      <span class="anchor">## </span>
-      <span class="h2">{t.projectsTitle} <span class="key">{t.projectsKey}</span></span>
-    </div>
-    <div class="card-list">
-      {featured.map((p) => {
-        const l = localizeProject(p, lang);
-        return (
-          <article class="card project-card">
-            <div class="card-head">
-              <span><span class="sx c-cmt">```</span><span class="sx c-fn">project</span></span>
-              <span class="c-dim">· {l.role}</span>
-              <span style="margin-left:auto" class="c-muted">{l.period}</span>
-            </div>
-            <div class="card-body">
-              <div class="card-row">
-                <span class="anchor">### </span>
-                {p.githubUrl || p.homepage ? (
-                  <a href={p.githubUrl ?? p.homepage} target="_blank" rel="noopener" class="card-title-link">
-                    <span class="h3">{p.title}</span>
-                  </a>
-                ) : (
-                  <span class="h3">{p.title}</span>
-                )}
-              </div>
-              <p class="card-desc">{l.description}</p>
-              {p.tech && p.tech.length > 0 && (
-                <div class="tag-row">
-                  {p.tech.map((tech) => <span class="tag">{tech}</span>)}
-                </div>
-              )}
-            </div>
-          </article>
-        );
-      })}
-    </div>
-    <p style="margin-top:14px">
-      <span class="sx c-cmt">[</span>
-      <a class="md-link" href={routes.projects[lang]}>{t.projectsAll}</a>
-      <span class="sx c-cmt">]</span>
-    </p>
-  </div>
+  <dt>{t.k.building}</dt>
+  <dd>{t.v.building}</dd>
 
-  <!-- Recent writing. The articles themselves are English-only. -->
-  <div class="section">
-    <div class="h-row">
-      <span class="anchor">## </span>
-      <span class="h2">{t.recentWritingA} <span class="key">{t.recentWritingB}</span></span>
-    </div>
-    <ul class="writing-list">
-      {recent.map((post) => (
-        <li class="writing-row">
-          <span class="sx c-dim">{postNumber(post.slug)}</span>
-          <span>
-            <span class="sx c-cmt">[</span>
-            <a href={`/blog/${post.slug}`}>{post.data.title}</a>
-            <span class="sx c-cmt">]</span>
-          </span>
-          <span class="sx c-muted">{shortDate(post.data.date)}</span>
-        </li>
-      ))}
-    </ul>
-  </div>
-</div>
+  <dt>{t.k.favoriteRdb}</dt>
+  <dd>{t.v.favoriteRdb}</dd>
+</dl>
+
+<h2>{t.projectsTitle}</h2>
+<ul>
+  {featured.map((p) => {
+    const l = localizeProject(p, lang);
+    const href = p.githubUrl ?? p.homepage;
+    return (
+      <li>
+        <p>
+          <strong>
+            {href ? (
+              <a href={href} target="_blank" rel="noopener">{p.title}</a>
+            ) : (
+              p.title
+            )}
+          </strong>
+          {' '}
+          <span class="meta">({l.period}{l.role ? ` · ${l.role}` : ''})</span>
+          <br />
+          {l.description}
+          {p.tech && p.tech.length > 0 && (
+            <>
+              <br />
+              <span class="meta">{p.tech.join(', ')}</span>
+            </>
+          )}
+        </p>
+      </li>
+    );
+  })}
+</ul>
+<p><a href={routes.projects[lang]}>{t.projectsAll} →</a></p>
+
+<h2>{t.recentWriting}</h2>
+<ul>
+  {recent.map((post) => (
+    <li>
+      <span class="meta">{shortDate(post.data.date)}</span>
+      {' — '}
+      <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+    </li>
+  ))}
+</ul>
+<p><a href={routes.blog[lang]}>{t.allWriting} →</a></p>

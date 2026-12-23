@@ -6,54 +6,31 @@ const posts = await getCollection('blog');
 const sorted = posts.sort(
   (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
 );
-
-function postNumber(slug: string) {
-  const m = slug.match(/^(\d+)/);
-  return m ? m[1] : '0000';
-}
 ---
 
-{/* The articles are English-only, so this page has no Spanish counterpart:
-    translated={false} keeps the language switch pointing at the Spanish home
-    instead of a URL that does not exist. */}
 <Layout title="Writing — Alonso Burón" path="~/blog/" active="blog" lang="en" translated={false}>
-  <div class="content">
-    <div class="h-row">
-      <span class="anchor"># </span>
-      <span class="h1-inner"><span class="key">Writing</span></span>
-      <span class="inline-comment">{`<!-- ${sorted.length} posts -->`}</span>
-    </div>
+  <h1>Writing</h1>
+  <p>
+    Notes on data engineering, distributed systems, and the occasional detour
+    through music theory and career.
+  </p>
+  <p class="meta">{sorted.length} posts</p>
 
-    <p class="lede" style="max-width:55ch">
-      Notes on data engineering, distributed systems, and the occasional detour
-      through music theory and career.
-    </p>
-
-    <div class="card-list">
-      {sorted.map((post) => (
-        <a href={`/blog/${post.slug}`} class="card-title-link">
-          <article class="card">
-            <div class="card-head">
-              <span class="sx c-dim">{postNumber(post.slug)}</span>
-              <span style="margin-left:auto;font-size:13px" class="c-muted">{post.data.date}</span>
-            </div>
-            <div class="card-body">
-              <div class="card-row">
-                <span class="anchor">## </span>
-                <span class="h3">{post.data.title}</span>
-              </div>
-              {post.data.description && (
-                <p class="card-desc">{post.data.description}</p>
-              )}
-              {post.data.tags && post.data.tags.length > 0 && (
-                <div class="tag-row">
-                  {post.data.tags.map((t: string) => <span class="tag">#{t}</span>)}
-                </div>
-              )}
-            </div>
-          </article>
-        </a>
-      ))}
-    </div>
-  </div>
+  <ul>
+    {sorted.map((post) => (
+      <li>
+        <p>
+          <span class="meta">{post.data.date}</span>
+          {' — '}
+          <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+          {post.data.description && (
+            <>
+              <br />
+              <span class="meta">{post.data.description}</span>
+            </>
+          )}
+        </p>
+      </li>
+    ))}
+  </ul>
 </Layout>
