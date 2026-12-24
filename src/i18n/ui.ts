@@ -29,12 +29,12 @@ export const ui = {
     /* ── home / cv ──────────────────────────────────── */
     home: {
       title: 'Alonso Burón - Lead Data Engineer in Santiago, Chile',
-      introBeforeLink: 'Lead Data Engineer at',
+      introBeforeLink: 'Data Engineering Lead at',
       introAfterLink:
-        ' in Santiago, Chile. I lead the team behind Warp, an in-house EtLT platform that replaced Fivetran across 150 enterprise systems (SAP B1, HANA, Softland, Odoo) - processing >130 TB and >2 billion rows daily across BigQuery and ClickHouse at',
+        ' in Santiago, Chile. I built the data engineering team (5 engineers) and architect Warp, our in-house EtLT platform serving 500+ companies across 150+ enterprise systems (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365) - replacing Fivetran while processing >130 TB and >2 billion rows daily across ClickHouse and BigQuery at',
       introCode: '>100x lower cost',
       introEnd: '.',
-      bio: 'Classically trained composer turned data engineer. Outside of work I build local-first apps and agent tooling (MCP servers, Agent Skills). Employed full-time, occasionally open to consulting.',
+      bio: 'Classically trained composer turned systems & data engineer. Author of ECL Patterns (72-chapter book on production pipelines). Outside of work I ship open-source systems in Rust, Go, Python and Kotlin - from an Obsidian replacement and a 1,800-tag mining SCADA simulator to MCP servers and multi-agent harnesses. Employed full-time, open to selective consulting.',
       cvPdf: 'CV (PDF)',
       bookLink: 'Free book: ECL Patterns',
       contactLink: 'Contact',
@@ -113,10 +113,10 @@ export const ui = {
       title: 'Alonso Burón - Líder de Ingeniería de Datos en Santiago, Chile',
       introBeforeLink: 'Líder de Ingeniería de Datos en',
       introAfterLink:
-        ', en Santiago, Chile. Lidero el equipo detrás de Warp, una plataforma EtLT interna que reemplazó a Fivetran en 150 sistemas empresariales (SAP B1, HANA, Softland, Odoo), procesando más de 130 TB y más de 2.000 millones de filas al día en BigQuery y ClickHouse a un costo',
+        ', en Santiago, Chile. Armé desde cero el equipo de ingeniería de datos (5 ingenieros) y soy el arquitecto de Warp, nuestra plataforma EtLT interna que atiende a más de 500 empresas sobre 150+ sistemas empresariales (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365), reemplazando a Fivetran mientras procesa más de 130 TB y más de 2.000 millones de filas al día en ClickHouse y BigQuery a un costo',
       introCode: '>100x menor',
       introEnd: '.',
-      bio: 'Compositor de formación clásica convertido en ingeniero de datos. Fuera del trabajo construyo herramientas local-first y tooling para agentes (servidores MCP, Agent Skills). Trabajo tiempo completo y tomo consultorías puntuales.',
+      bio: 'Compositor de formación clásica convertido en ingeniero de datos y sistemas. Autor de ECL Patterns (libro de 72 capítulos sobre pipelines en producción). Fuera del trabajo construyo software open-source en Rust, Go, Python y Kotlin - desde un reemplazo de Obsidian y un simulador SCADA minero de 1.800 tags hasta servidores MCP y sistemas multi-agente. Trabajo tiempo completo y tomo consultorías puntuales.',
       cvPdf: 'CV (PDF)',
       bookLink: 'Libro gratis: ECL Patterns (EN)',
       contactLink: 'Contacto',

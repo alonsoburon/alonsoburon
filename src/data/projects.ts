@@ -43,23 +43,23 @@ export const projects: Project[] = [
     period: '2024-10 → now',
     role: 'Data Engineering Lead',
     description:
-      'In-house EtLT platform that replaced Fivetran across 150 enterprise sources (SAP B1, HANA, Softland, Odoo), processing >130 TB and >2B rows daily across BigQuery and ClickHouse.',
+      'In-house EtLT platform serving 500+ companies across 150+ enterprise sources (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365), replacing Fivetran while processing >130 TB and >2B rows daily across ClickHouse and BigQuery.',
     achievements: [
-      'Replaced Fivetran across 150 enterprise systems (~160,000 tables)',
+      '500+ companies served across 150+ enterprise systems (~160,000 tables)',
       '>130 TB processed, ~22 TB written, >2B rows ingested and ~740k queries daily',
-      'Idempotent loads, staging swap, health tables and tiered freshness',
+      'Idempotent loads, staging swap, health tables, tiered freshness and bidirectional ERP connectors',
     ],
-    tech: ['Python', 'BigQuery', 'ClickHouse', 'SAP HANA', 'GCP'],
+    tech: ['Python', 'Go', 'ClickHouse', 'BigQuery', 'Kubernetes', 'GCP'],
     publishedAt: new Date('2024-10-01'),
     featured: true,
     periodEs: '2024-10 → ahora',
     roleEs: 'Líder de Ingeniería de Datos',
     descriptionEs:
-      'Plataforma EtLT interna que reemplazó a Fivetran en 150 fuentes empresariales (SAP B1, HANA, Softland, Odoo), procesando más de 130 TB y más de 2.000M de filas al día en BigQuery y ClickHouse.',
+      'Plataforma EtLT interna que atiende a más de 500 empresas sobre 150+ fuentes empresariales (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365), reemplazando a Fivetran mientras procesa >130 TB y >2.000M de filas al día en ClickHouse y BigQuery.',
     achievementsEs: [
-      'Reemplazo de Fivetran en 150 sistemas empresariales (~160.000 tablas)',
+      '500+ empresas sobre 150+ sistemas empresariales (~160.000 tablas)',
       '>130 TB procesados, ~22 TB escritos, >2.000M de filas cargadas y ~740 mil consultas diarias',
-      'Cargas idempotentes, staging swap, tablas de salud y frescura por niveles',
+      'Cargas idempotentes, staging swap, tablas de salud, frescura por niveles y conectores bidireccionales',
     ],
   },
   {
@@ -131,8 +131,82 @@ export const projects: Project[] = [
     achievementsEs: ['Discovery y SOW con clientes', 'Entrega de datos · infra · IA'],
   },
   // ────────────────────────────────────────────────────
-  //  FUN · personal, portfolio & learning projects
+  //  FUN · personal, open-source & systems projects
   // ────────────────────────────────────────────────────
+  {
+    category: 'fun',
+    source: 'foss',
+    title: 'Tachylite',
+    period: '2026-10 → now',
+    role: 'creator',
+    description:
+      'Open-source, Rust-based desktop drop-in replacement for Obsidian (Tauri 2). Reads the same .obsidian/ vault format, resolves wikilinks, embeds and backlinks, and runs community plugins via a custom Obsidian API shim.',
+    achievements: [
+      'Rust vault engine, plugin installer & desktop shell (169+ commits)',
+      'Runs existing Obsidian vaults, themes and community plugins',
+    ],
+    tech: ['Rust', 'Tauri 2', 'TypeScript'],
+    githubUrl: 'https://github.com/tucunar-labs/tachylite',
+    publishedAt: new Date('2026-12-22'),
+    featured: true,
+    periodEs: '2026-10 → ahora',
+    roleEs: 'creador',
+    descriptionEs:
+      'Reemplazo open-source de Obsidian en Rust (Tauri 2). Lee el mismo formato de bóveda .obsidian/, resuelve wikilinks, embeds y backlinks, y ejecuta plugins de la comunidad con un shim propio de la API de Obsidian.',
+    achievementsEs: [
+      'Motor de bóveda, instalador de plugins y shell desktop en Rust (169+ commits)',
+      'Compatible con bóvedas, temas y plugins existentes de Obsidian',
+    ],
+  },
+  {
+    category: 'fun',
+    source: 'foss',
+    title: 'SCADA Simulator',
+    period: '2026-10 → now',
+    role: 'creator',
+    description:
+      'Synthetic industrial & mining operations world modeling 32 areas, ~200 equipment units and ~1,800 tags (copper concentrator, haulage fleet, underground ventilation, power/water networks), publishing live telemetry over Modbus TCP, OPC UA, MQTT and MCP.',
+    achievements: [
+      '32 industrial/mining areas, ~200 equipment units, ~1,800 live tags',
+      'Simultaneous Modbus TCP, OPC UA, MQTT and MCP endpoints + incident injection',
+    ],
+    tech: ['Python', 'Modbus TCP', 'OPC UA', 'MQTT', 'MCP'],
+    githubUrl: 'https://github.com/alonsoburon/scada-simulator',
+    publishedAt: new Date('2026-11-14'),
+    featured: true,
+    periodEs: '2026-10 → ahora',
+    roleEs: 'creador',
+    descriptionEs:
+      'Simulador sintético de operaciones industriales y mineras que modela 32 áreas, ~200 equipos y ~1.800 tags (concentradora de cobre, flota de extracción, ventilación subterránea, redes eléctrica e hídrica), publicando telemetría en vivo vía Modbus TCP, OPC UA, MQTT y MCP.',
+    achievementsEs: [
+      '32 áreas industriales/mineras, ~200 equipos y ~1.800 tags en vivo',
+      'Endpoints simultáneos Modbus TCP, OPC UA, MQTT y MCP + inyección de incidentes',
+    ],
+  },
+  {
+    category: 'fun',
+    source: 'foss',
+    title: 'Duct',
+    period: '2026-11 → now',
+    role: 'creator',
+    description:
+      'Open-source, local-first data platform built on DuckDB and DuckLake, written in Go with a Python SDK for user code.',
+    achievements: [
+      'Go CLI & contracts over DuckDB + DuckLake',
+      'Python SDK + architecture decision records',
+    ],
+    tech: ['Go', 'DuckDB', 'DuckLake', 'Python'],
+    githubUrl: 'https://github.com/tucunar-labs/duct',
+    publishedAt: new Date('2026-12-20'),
+    periodEs: '2026-11 → ahora',
+    roleEs: 'creador',
+    descriptionEs:
+      'Plataforma de datos open-source local-first sobre DuckDB y DuckLake, escrita en Go con un SDK en Python para código de usuario.',
+    achievementsEs: [
+      'CLI y contratos en Go sobre DuckDB + DuckLake',
+      'SDK en Python y ADRs de arquitectura',
+    ],
+  },
   {
     category: 'fun',
     source: 'foss',
@@ -235,14 +309,15 @@ export const projects: Project[] = [
   },
   {
     category: 'fun',
-    source: 'closed',
+    source: 'foss',
     title: 'Finanzas',
-    period: '2026-10',
+    period: '2026-10 → now',
     role: 'solo',
     description:
-      'Private household finance app for a couple: quick entry, budgets with a traffic-light indicator and a launcher widget - offline-first over Firebase.',
-    achievements: ['Offline-first sync', 'Launcher widget', 'CSV export'],
+      'Open-source household finance Android app: quick entry, budgets with a traffic-light indicator and a launcher widget - offline-first over Firebase with F-Droid/Fastlane CI.',
+    achievements: ['Offline-first sync', 'Launcher widget', 'Open-source Android + F-Droid CI'],
     tech: ['Kotlin', 'Jetpack Compose', 'Hilt', 'Firebase'],
+    githubUrl: 'https://github.com/tucunar-labs/finanzas',
     screenshots: [
       { src: '/screenshots/finance/finance-01-ingreso.png', alt: 'Finanzas quick-entry screen with a custom keypad' },
       { src: '/screenshots/finance/finance-02-movimientos.png', alt: 'Transactions grouped by day with monthly totals' },
@@ -250,10 +325,10 @@ export const projects: Project[] = [
       { src: '/screenshots/finance/finance-04-resumen.png', alt: 'Monthly summary: income, expenses and spending by category' },
     ],
     publishedAt: new Date('2026-10-04'),
-    periodEs: '2026-10',
+    periodEs: '2026-10 → ahora',
     descriptionEs:
-      'App privada de finanzas para una pareja: ingreso rápido, presupuestos con semáforo y widget de launcher - offline-first sobre Firebase.',
-    achievementsEs: ['Sincronización offline-first', 'Widget de launcher', 'Exportar CSV'],
+      'App Android open-source de finanzas del hogar: ingreso rápido, presupuestos con semáforo y widget de launcher - offline-first sobre Firebase con CI para F-Droid.',
+    achievementsEs: ['Sincronización offline-first', 'Widget de launcher', 'Android open-source + CI F-Droid'],
   },
   {
     category: 'fun',

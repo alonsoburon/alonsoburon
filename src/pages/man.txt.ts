@@ -40,11 +40,11 @@ export const GET: APIRoute = async () => {
     '',
     'DESCRIPTION',
     wrap(
-      'Lead Data Engineer at Datawalt in Santiago, Chile. Leads the team behind Warp, an in-house EtLT platform replacing Fivetran across 150 enterprise systems (SAP B1, HANA, Softland, Odoo), processing >130 TB and >2 billion rows daily across BigQuery and ClickHouse at >100x lower cost.'
+      'Data Engineering Lead at Datawalt in Santiago, Chile. Built the 5-person data engineering team and architects Warp, an in-house EtLT platform serving 500+ companies across 150+ enterprise systems (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365), replacing Fivetran while processing >130 TB and >2 billion rows daily across ClickHouse and BigQuery at >100x lower cost.'
     ),
     '',
     wrap(
-      'Classically trained composer (PUC Chile) turned data engineer. Writes about what stays hard now that AI writes pipeline code: idempotency, backfill safety, hard delete detection, staging swaps and data contracts.'
+      'Classically trained composer (PUC Chile) turned systems & data engineer. Author of ECL Patterns (free 72-chapter book at alonsoburon.cl/book). Ships open-source systems in Rust, Go, Python and Kotlin: Tachylite (Rust Obsidian replacement), a 1,800-tag mining/industrial SCADA simulator (Modbus/OPC UA/MQTT/MCP), Duct (Go + DuckDB/DuckLake), MCP servers and multi-agent harnesses.'
     ),
     '',
     'EXPERIENCE',
