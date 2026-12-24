@@ -27,13 +27,13 @@ export const roles: ExperienceRole[] = [
     dates: 'May 2025 - Present',
     datesEs: 'May 2025 - Presente',
     bullets: [
-      'Built Datawalt\'s first data engineering team from scratch (5 engineers), owning platform architecture, reliability, and connector engineering.',
+      'Built Datawalt\'s first data engineering team from scratch (3 engineers), owning platform architecture, reliability, and connector engineering.',
       'Architect and own Warp, an in-house EtLT platform serving 500+ companies across 150+ enterprise sources (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365) - replacing Fivetran at >100x lower cost while processing >130 TB and >2B rows daily across ClickHouse and BigQuery (~160,000 tables, ~740k queries/day).',
       'Engineered production pipeline reliability patterns (idempotent loads, atomic staging swaps, health tables, tiered freshness, safe backfills), bidirectional ERP connectors, per-client GCP/Kubernetes isolation, and CI/CD on self-hosted GitHub Actions runners.',
       'Designed internal MCP servers and agentic workflows connecting LLMs to production data, operational tooling, and automated SLA monitoring.',
     ],
     bulletsEs: [
-      'Armé desde cero el primer equipo de ingeniería de datos de Datawalt (5 ingenieros), liderando arquitectura de plataforma, confiabilidad y desarrollo de conectores.',
+      'Armé desde cero el primer equipo de ingeniería de datos de Datawalt (3 ingenieros), liderando arquitectura de plataforma, confiabilidad y desarrollo de conectores.',
       'Arquitecto y responsable de Warp, plataforma EtLT interna que atiende a más de 500 empresas sobre 150+ fuentes empresariales (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365) - reemplazando a Fivetran a un costo >100x menor mientras procesa >130 TB y >2.000M de filas diarias en ClickHouse y BigQuery (~160.000 tablas, ~740 mil consultas/día).',
       'Diseñé los patrones de confiabilidad de Warp (cargas idempotentes, staging swaps atómicos, tablas de salud, frescura por niveles y backfills seguros), conectores bidireccionales de ERP, aislamiento por cliente en GCP/Kubernetes y CI/CD con self-hosted runners.',
       'Construí servidores MCP internos y flujos agénticos que conectan LLMs con datos en producción, herramientas operacionales y monitoreo automático de SLAs.',

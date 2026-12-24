@@ -50,7 +50,7 @@ Consultor de soluciones de negocio con experiencia acompañando a cerca de 20 em
 #section("Experiencia")
 
 #role("Líder de Ingeniería de Datos", "Datawalt", "May 2025 - Actualidad")
-- Lidero un equipo de 5 personas y traduzco prioridades de clientes y del negocio en soluciones de datos escalables.
+- Lidero un equipo de 3 personas y traduzco prioridades de clientes y del negocio en soluciones de datos escalables.
 - Diseñé *Warp*, plataforma que conecta más de 150 sistemas empresariales y permite a Datawalt atender a más de 500 empresas.
 - Acompañé a cerca de 20 clientes de minería, manufactura, retail, farmacéutica, industria textil y vitivinícola, convirtiendo problemas operativos en planes de mejora y monitoreo.
 - Para Janssen, empresa de equipos de construcción, diseñé seguimiento integral de contratos y servicio técnico: montos, vigencias, hitos, cumplimiento de soporte, pagos de clientes, horómetros y planes de mantenimiento. El análisis conectaba el trabajo cotidiano del equipo con la experiencia del cliente y las decisiones de renovación.

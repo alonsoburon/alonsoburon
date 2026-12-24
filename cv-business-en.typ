@@ -50,7 +50,7 @@ Business solutions consultant with experience supporting approximately 20 compan
 #section("Experience")
 
 #role("Data Engineering Lead", "Datawalt", "May 2025 - Present")
-- Lead a team of 5 and translate client and business priorities into scalable data solutions.
+- Lead a team of 3 and translate client and business priorities into scalable data solutions.
 - Designed *Warp*, a platform connecting more than 150 enterprise systems and enabling Datawalt to serve over 500 companies.
 - Supported approximately 20 clients across mining, manufacturing, retail, pharmaceuticals, textiles and the wine industry, turning operational problems into improvement plans and monitoring.
 - For Janssen, a construction-equipment company, designed end-to-end contract and field-service monitoring across value, term, milestones, support compliance, customer receivables, hour-meter readings and maintenance plans. Connected daily service work to customer outcomes and renewal decisions.

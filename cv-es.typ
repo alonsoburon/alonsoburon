@@ -44,14 +44,14 @@
 #v(0.3em)
 
 // ─── Perfil ──────────────────────────────────────────
-Líder de Ingeniería de Datos en Datawalt. Formé y lidero un equipo de 5 personas y diseñé *Warp*, una plataforma de integración de datos para más de 500 empresas que procesa más de 130 TB diarios. Combino arquitectura de datos, analítica de negocio y sistemas agénticos para llevar necesidades de clientes a soluciones en producción, con foco en escalabilidad, confiabilidad y contratos de datos.
+Líder de Ingeniería de Datos en Datawalt. Formé y lidero un equipo de 3 personas y diseñé *Warp*, una plataforma de integración de datos para más de 500 empresas que procesa más de 130 TB diarios. Combino arquitectura de datos, analítica de negocio y sistemas agénticos para llevar necesidades de clientes a soluciones en producción, con foco en escalabilidad, confiabilidad y contratos de datos.
 
 // ─── Experiencia ─────────────────────────────────────
 #section("Experiencia")
 
 #role("Líder de Ingeniería de Datos", "Datawalt", "May 2025 - Actualidad")
 - Diseñé y lidero *Warp*: 150 integraciones empresariales (SAP B1, HANA, Softland, Odoo) que reemplazan Fivetran y centralizan datos en BigQuery y ClickHouse, con flujos en tiempo real y por lotes.
-- Formé el primer equipo de ingeniería de datos de Datawalt, hoy de 5 personas, con foco en escalabilidad, confiabilidad y desarrollo de conectores.
+- Formé el primer equipo de ingeniería de datos de Datawalt, hoy de 3 personas, con foco en escalabilidad, confiabilidad y desarrollo de conectores.
 - Diseñé cargas idempotentes, staging swap y backfills seguros, con monitoreo de salud y frescura de datos.
 - Desarrollé conectores bidireccionales para SAP, QAD y Dynamics 365; mantengo aislamiento por cliente en GCP y despliegues con GitHub Actions y runners propios.
 - Stack: Python · Go · SQL · Dagster · dbt · dlt · BigQuery · ClickHouse · DuckDB · GCP · Docker.

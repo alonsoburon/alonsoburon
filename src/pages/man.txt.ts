@@ -40,7 +40,7 @@ export const GET: APIRoute = async () => {
     '',
     'DESCRIPTION',
     wrap(
-      'Data Engineering Lead at Datawalt in Santiago, Chile. Built the 5-person data engineering team and architects Warp, an in-house EtLT platform serving 500+ companies across 150+ enterprise systems (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365), replacing Fivetran while processing >130 TB and >2 billion rows daily across ClickHouse and BigQuery at >100x lower cost.'
+      'Data Engineering Lead at Datawalt in Santiago, Chile. Built the 3-person data engineering team and architects Warp, an in-house EtLT platform serving 500+ companies across 150+ enterprise systems (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365), replacing Fivetran while processing >130 TB and >2 billion rows daily across ClickHouse and BigQuery at >100x lower cost.'
     ),
     '',
     wrap(
