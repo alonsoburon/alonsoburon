@@ -1,7 +1,7 @@
 ---
 title: "Partial Failure Recovery"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 55
 description: "Half the batch loaded, the other half didn't -- now what?"
 ---

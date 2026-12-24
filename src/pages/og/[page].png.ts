@@ -1,5 +1,5 @@
 /**
- * /og/[page].png — the social card for every non-article page, in both
+ * /og/[page].png - the social card for every non-article page, in both
  * locales. Rendered once at build time; the filename is referenced by the
  * og:image / twitter:image tags in Layout.astro.
  */
@@ -15,8 +15,8 @@ const cards: Record<Page, (lang: Lang) => OgCard> = {
     kicker: lang === 'es' ? 'perfil' : 'profile',
     title:
       lang === 'es'
-        ? 'Alonso Burón — Líder de Ingeniería de Datos'
-        : 'Alonso Burón — Lead Data Engineer',
+        ? 'Alonso Burón - Líder de Ingeniería de Datos'
+        : 'Alonso Burón - Lead Data Engineer',
     meta: lang === 'es' ? 'Warp · pipelines confiables · agentes de IA' : 'Warp · reliable pipelines · AI agents',
     path: '~/cv.md',
   }),

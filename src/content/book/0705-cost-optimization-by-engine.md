@@ -1,7 +1,7 @@
 ---
 title: "Cost Optimization by Engine"
 part: "07-serving-the-destination"
-partTitle: "Part VII — Serving the Destination"
+partTitle: "Part VII - Serving the Destination"
 order: 63
 description: "Engine-specific strategies for keeping query costs under control -- because BigQuery bills differently from Snowflake, and the optimizations don't transfer."
 ---

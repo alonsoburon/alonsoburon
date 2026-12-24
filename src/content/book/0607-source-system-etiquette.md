@@ -1,7 +1,7 @@
 ---
 title: "Source System Etiquette"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 50
 description: "Your pipeline is a guest on someone else's production database. Act like it."
 ---

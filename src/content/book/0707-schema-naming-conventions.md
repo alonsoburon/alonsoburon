@@ -1,7 +1,7 @@
 ---
 title: "Schema Naming Conventions"
 part: "07-serving-the-destination"
-partTitle: "Part VII — Serving the Destination"
+partTitle: "Part VII - Serving the Destination"
 order: 65
 description: "Table and column naming at the destination: as-is from source, snake_case, normalized? Pick a convention and apply it consistently -- changing it later is a full migration."
 ---

@@ -1,5 +1,5 @@
 /**
- * config.ts — locale routing table and geo-detection constants.
+ * config.ts - locale routing table and geo-detection constants.
  *
  * Kept free of UI strings so the inline <head> detection script can import
  * these values through `define:vars` without pulling the whole dictionary
@@ -28,7 +28,7 @@ export const routes: Record<PageKey, Record<Lang, string>> = {
   contact:    { en: '/contact',     es: '/es/contacto' },
 };
 
-/** Home of each locale — where the language switch lands when a page has no
+/** Home of each locale - where the language switch lands when a page has no
  *  counterpart, and where geo-detection sends a first-time visitor. */
 export const home: Record<Lang, string> = { en: '/', es: '/es/' };
 

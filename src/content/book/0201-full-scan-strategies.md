@@ -1,7 +1,7 @@
 ---
 title: "Full Scan Strategies"
 part: "02-full-replace-patterns"
-partTitle: "Part II — Full Replace Patterns"
+partTitle: "Part II - Full Replace Patterns"
 order: 12
 description: "When incremental isn't worth it -- or isn't possible -- extract everything and replace the destination completely."
 ---

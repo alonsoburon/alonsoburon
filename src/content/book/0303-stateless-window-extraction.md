@@ -1,7 +1,7 @@
 ---
 title: "Stateless Window Extraction"
 part: "03-incremental-patterns"
-partTitle: "Part III — Incremental Extraction Patterns"
+partTitle: "Part III - Incremental Extraction Patterns"
 order: 23
 description: "Extract a fixed trailing window on every run. No cursor, no state between runs. This is how we run most of our incremental tables."
 ---

@@ -1,7 +1,7 @@
 ---
 title: "Create vs Update Separation"
 part: "03-incremental-patterns"
-partTitle: "Part III — Incremental Extraction Patterns"
+partTitle: "Part III - Incremental Extraction Patterns"
 order: 30
 description: "When the trigger fires on UPDATE only and INSERT rows have `updated_at = NULL`, you need two extraction paths."
 ---

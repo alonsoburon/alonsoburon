@@ -1,7 +1,7 @@
 ---
 title: "Idempotency"
 part: "01-foundations-and-archetypes"
-partTitle: "Part I — Foundations & Source Archetypes"
+partTitle: "Part I - Foundations & Source Archetypes"
 order: 11
 description: "If rerunning the pipeline changes the destination, you have a bug."
 ---

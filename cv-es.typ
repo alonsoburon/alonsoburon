@@ -49,34 +49,34 @@ Líder de Ingeniería de Datos en Datawalt. Formé y lidero un equipo de 5 perso
 // ─── Experiencia ─────────────────────────────────────
 #section("Experiencia")
 
-#role("Líder de Ingeniería de Datos", "Datawalt", "May 2025 — Actualidad")
+#role("Líder de Ingeniería de Datos", "Datawalt", "May 2025 - Actualidad")
 - Diseñé y lidero *Warp*: 150 integraciones empresariales (SAP B1, HANA, Softland, Odoo) que reemplazan Fivetran y centralizan datos en BigQuery y ClickHouse, con flujos en tiempo real y por lotes.
 - Formé el primer equipo de ingeniería de datos de Datawalt, hoy de 5 personas, con foco en escalabilidad, confiabilidad y desarrollo de conectores.
 - Diseñé cargas idempotentes, staging swap y backfills seguros, con monitoreo de salud y frescura de datos.
 - Desarrollé conectores bidireccionales para SAP, QAD y Dynamics 365; mantengo aislamiento por cliente en GCP y despliegues con GitHub Actions y runners propios.
 - Stack: Python · Go · SQL · Dagster · dbt · dlt · BigQuery · ClickHouse · DuckDB · GCP · Docker.
 
-#role("BI Developer", "Datawalt", "May 2024 — May 2025")
+#role("BI Developer", "Datawalt", "May 2024 - May 2025")
 - Construí decenas de modelos estrella integrando RR. HH., CRM, ERP y sell-out, y modelos semánticos de Power BI para finanzas, minería y operaciones (Bagó, Enaex, Janssen, Canontex).
 - Creé plantillas parametrizadas de Power BI / DAX para finanzas en SAP B1 y un modelo unificado de RR. HH. (Talana, GeoVictoria, Buk), reutilizables entre clientes.
 - Optimicé costos en BigQuery mediante INFORMATION_SCHEMA y tablas de staging materializadas.
 
-// #role("Fundador y Consultor", "Tucunar (independiente)", "2026 — Actualidad")
+// #role("Fundador y Consultor", "Tucunar (independiente)", "2026 - Actualidad")
 // - Dirijo una práctica de servicios tecnológicos: discovery, alcance/SOW y entrega de datos, infraestructura e IA para PYMEs y clientes mineros.
 
 // ─── Sistemas de IA y Agentes ────────────────────────
 #section("Sistemas de IA y Agentes")
 
-- *Orquestación multi-agente* — Diseñé y opero agentes autoalojados (DeepSeek + Claude), coordinados mediante un relay compartido, con identidad y mínimo privilegio por agente. _Nostr · ACP · Docker._
-- *MCP y herramientas* — Construí servidores MCP para distintas áreas de la empresa, conectando agentes con datos y herramientas internas. _TypeScript · MCP._
-- *Agent Skills y FOSS* — Autor de *ecl-skill* para pipelines en producción; contribuidor a *netresearch/retro-skill* (adaptador de opencode). _Claude Code · Python._
-- *Controles y observabilidad* — Mantengo reglas, skills y contexto MCP para agentes de código; automatizo despliegues con controles CI/CD y monitoreo de pipelines y alertas SLA.
+- *Orquestación multi-agente* - Diseñé y opero agentes autoalojados (DeepSeek + Claude), coordinados mediante un relay compartido, con identidad y mínimo privilegio por agente. _Nostr · ACP · Docker._
+- *MCP y herramientas* - Construí servidores MCP para distintas áreas de la empresa, conectando agentes con datos y herramientas internas. _TypeScript · MCP._
+- *Agent Skills y FOSS* - Autor de *ecl-skill* para pipelines en producción; contribuidor a *netresearch/retro-skill* (adaptador de opencode). _Claude Code · Python._
+- *Controles y observabilidad* - Mantengo reglas, skills y contexto MCP para agentes de código; automatizo despliegues con controles CI/CD y monitoreo de pipelines y alertas SLA.
 
 // ─── Proyectos Destacados ────────────────────────────
 #section("Proyectos Destacados")
 
-- *#link("https://www.datawalt.cl/soluciones/warp")[Warp]* — Arquitectura y desarrollo de la plataforma de integración de Datawalt: extracción, normalización y publicación de datos empresariales para analítica. _Python · Go · BigQuery · ClickHouse._
-- *#link("https://www.datawalt.cl/sap-business-one")[Integración con SAP Business One]* — Extracción de datos SAP B1 / HANA, modelado en esquema estrella y plantillas financieras reutilizables para clientes. _SQL · BigQuery · Power BI · DAX._
+- *#link("https://www.datawalt.cl/soluciones/warp")[Warp]* - Arquitectura y desarrollo de la plataforma de integración de Datawalt: extracción, normalización y publicación de datos empresariales para analítica. _Python · Go · BigQuery · ClickHouse._
+- *#link("https://www.datawalt.cl/sap-business-one")[Integración con SAP Business One]* - Extracción de datos SAP B1 / HANA, modelado en esquema estrella y plantillas financieras reutilizables para clientes. _SQL · BigQuery · Power BI · DAX._
 
 // ─── Habilidades ─────────────────────────────────────
 #section("Habilidades")

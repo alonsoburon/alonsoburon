@@ -1,7 +1,7 @@
 ---
 title: "The Lies Sources Tell"
 part: "01-foundations-and-archetypes"
-partTitle: "Part I — Foundations & Source Archetypes"
+partTitle: "Part I - Foundations & Source Archetypes"
 order: 7
 description: "A catalog of things you'll be told are true about the source, and why your pipeline can't trust any of them."
 ---

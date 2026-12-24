@@ -1,7 +1,7 @@
 ---
 title: "Data Contracts"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 52
 description: "Schema drift, row counts, null rates, freshness -- what to enforce at the boundary between source and destination."
 ---

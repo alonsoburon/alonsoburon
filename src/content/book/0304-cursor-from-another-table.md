@@ -1,7 +1,7 @@
 ---
 title: "Cursor from Another Table"
 part: "03-incremental-patterns"
-partTitle: "Part III — Incremental Extraction Patterns"
+partTitle: "Part III - Incremental Extraction Patterns"
 order: 24
 description: "When a detail table has no `updated_at`, borrow the header's timestamp to scope the extraction."
 ---

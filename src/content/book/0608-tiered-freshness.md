@@ -1,7 +1,7 @@
 ---
 title: "Tiered Freshness"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 51
 description: "Not every row needs the same refresh cadence -- partition your pipeline into hot, warm, and cold tiers so the tables that matter most get attention first."
 ---

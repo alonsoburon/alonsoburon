@@ -9,7 +9,7 @@ export interface Screenshot {
 export interface Project {
   category: Category;
   source: Source;
-  /** Proper noun — never translated. */
+  /** Proper noun - never translated. */
   title: string;
   period: string;
   role: string;
@@ -90,7 +90,7 @@ export const projects: Project[] = [
     period: '2024-06 → 2025-06',
     role: 'BI Developer',
     description:
-      'Deep visualization platform for a mining client — custom visuals and dashboards with row-level security.',
+      'Deep visualization platform for a mining client - custom visuals and dashboards with row-level security.',
     achievements: ['Custom visuals', 'RLS-enforced dashboards'],
     publishedAt: new Date('2024-06-01'),
     roleEs: 'Desarrollador BI',
@@ -105,7 +105,7 @@ export const projects: Project[] = [
     period: '2024-12 → 2025-03',
     role: 'BI Developer',
     description:
-      'Parametrized Power BI template for SAP B1 — multi-source star schema for financial reporting.',
+      'Parametrized Power BI template for SAP B1 - multi-source star schema for financial reporting.',
     achievements: ['Parametrized Power BI', 'SAP B1 multi-source'],
     publishedAt: new Date('2024-12-01'),
     roleEs: 'Desarrollador BI',
@@ -240,7 +240,7 @@ export const projects: Project[] = [
     period: '2026-10',
     role: 'solo',
     description:
-      'Private household finance app for a couple: quick entry, budgets with a traffic-light indicator and a launcher widget — offline-first over Firebase.',
+      'Private household finance app for a couple: quick entry, budgets with a traffic-light indicator and a launcher widget - offline-first over Firebase.',
     achievements: ['Offline-first sync', 'Launcher widget', 'CSV export'],
     tech: ['Kotlin', 'Jetpack Compose', 'Hilt', 'Firebase'],
     screenshots: [
@@ -252,7 +252,7 @@ export const projects: Project[] = [
     publishedAt: new Date('2026-10-04'),
     periodEs: '2026-10',
     descriptionEs:
-      'App privada de finanzas para una pareja: ingreso rápido, presupuestos con semáforo y widget de launcher — offline-first sobre Firebase.',
+      'App privada de finanzas para una pareja: ingreso rápido, presupuestos con semáforo y widget de launcher - offline-first sobre Firebase.',
     achievementsEs: ['Sincronización offline-first', 'Widget de launcher', 'Exportar CSV'],
   },
   {
@@ -297,7 +297,7 @@ export const projects: Project[] = [
     period: '2026-04 → now',
     role: 'solo',
     description:
-      'Local-first Gantt chart editor — no login, no backend, fully persisted in the browser.',
+      'Local-first Gantt chart editor - no login, no backend, fully persisted in the browser.',
     achievements: [],
     tech: ['TypeScript', 'Next.js', 'React'],
     githubUrl: 'https://github.com/alonsoburon/libreGantt',
@@ -348,11 +348,11 @@ export const projects: Project[] = [
     period: '2026-03 → now',
     role: 'author',
     description:
-      'Free 72-chapter book on production data pipelines (Extract, Conform, Load), typeset in Typst — readable online or downloadable as PDF.',
+      'Free 72-chapter book on production data pipelines (Extract, Conform, Load), typeset in Typst - readable online or downloadable as PDF.',
     periodEs: '2026-03 → ahora',
     roleEs: 'autor',
     descriptionEs:
-      'Libro gratuito de 72 capítulos sobre pipelines de datos en producción (Extract, Conform, Load), compuesto en Typst — legible online o descargable en PDF.',
+      'Libro gratuito de 72 capítulos sobre pipelines de datos en producción (Extract, Conform, Load), compuesto en Typst - legible online o descargable en PDF.',
     achievements: ['72 chapters · free online & PDF', '810 cross-linked patterns'],
     achievementsEs: ['72 capítulos · gratis online y PDF', '810 enlaces cruzados entre patrones'],
     tech: ['Typst', 'Markdown', 'SQL'],
@@ -369,7 +369,7 @@ export const projects: Project[] = [
     role: 'solo',
     hidden: true,
     description:
-      'Tody-style household-chores PWA — local-first, offline-friendly.',
+      'Tody-style household-chores PWA - local-first, offline-friendly.',
     descriptionEs:
       'PWA de tareas del hogar al estilo Tody: local-first y funcional sin conexión.',
     achievements: [],
@@ -384,7 +384,7 @@ export const projects: Project[] = [
     period: '2026-01',
     role: 'solo',
     description:
-      'Chess game with an AI opponent — written in Rust to learn the language.',
+      'Chess game with an AI opponent - written in Rust to learn the language.',
     descriptionEs:
       'Juego de ajedrez con oponente de IA, escrito en Rust para aprender el lenguaje.',
     achievements: [],

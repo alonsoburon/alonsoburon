@@ -22,7 +22,7 @@ set more off
 * load the csv (CHANGE THE FOLDER TO YOURS)
 import delimited "[...]", clear
 ```
-The early grunt work was data cleaning, which was about **80% of the project**. I quickly realized that the process required intense patience and attention to detail—something I was surprisingly good at. The repetition pushed me into learning my first loops and functions.
+The early grunt work was data cleaning, which was about **80% of the project**. I quickly realized that the process required intense patience and attention to detail-something I was surprisingly good at. The repetition pushed me into learning my first loops and functions.
 
 The learning curve was steep but <span class="text-positive" style="font-weight:bold;">hilarious</span>. I spent two hours fighting the simplest concept: the backtick.
 
@@ -69,7 +69,7 @@ That dream lasted exactly as long as it took me to install Unity and look at a s
 
 I graduated in December 2023, finally freeing myself from the <span class="text-negative" style="font-weight:bold;">shackles</span> of singing atonal music and practicing piano 2 hours a day.
 
-The job hunt was <span class="text-negative" style="font-weight:bold;">brutal</span>. My resume was mostly music and arts stuff. My girlfriend and mom encouraged me to broaden the search into **Data Analytics** or **IT**—the kind of jobs you don't understand until you're already doing them.
+The job hunt was <span class="text-negative" style="font-weight:bold;">brutal</span>. My resume was mostly music and arts stuff. My girlfriend and mom encouraged me to broaden the search into **Data Analytics** or **IT**-the kind of jobs you don't understand until you're already doing them.
 
 I found an opening at a company called **Datawalt**, a company I’d never heard of, and applied with almost non-existent experience. I was transparent: my coding background came from helping students cheat on econometrics homework, and had zero formal education in the field.
 
@@ -83,11 +83,11 @@ Within a year, that music composer was **leading their first Data Engineering te
 
 ## What Actually Mattered
 
-**Interview:** Make <span class="text-positive">them laugh</span>. Show you fit the vibe. <span class="text-neutral">Graduates don't know shit</span>—be <span class="text-positive">eager</span> to learn what they actually need.
+**Interview:** Make <span class="text-positive">them laugh</span>. Show you fit the vibe. <span class="text-neutral">Graduates don't know shit</span>-be <span class="text-positive">eager</span> to learn what they actually need.
 
 **Skill Test:** Don't stress perfection. Show how you handle gaps. It's a taste of the real job, not a final exam.
 
-**On the Job:** Be <span class="text-positive">honest</span> about your skills. <span class="text-neutral" style="font-weight:bold;">Communication beats technical skills</span>—explaining what you build gets you promoted. <span class="text-negative">Crunching</span> gets you noticed, but use it like a <span class="text-positive">turbo button</span>—only when you really need it.
+**On the Job:** Be <span class="text-positive">honest</span> about your skills. <span class="text-neutral" style="font-weight:bold;">Communication beats technical skills</span>-explaining what you build gets you promoted. <span class="text-negative">Crunching</span> gets you noticed, but use it like a <span class="text-positive">turbo button</span>-only when you really need it.
 
 
 

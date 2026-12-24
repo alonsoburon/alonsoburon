@@ -1,7 +1,7 @@
 ---
 title: "What Is Conforming"
 part: "01-foundations-and-archetypes"
-partTitle: "Part I — Foundations & Source Archetypes"
+partTitle: "Part I - Foundations & Source Archetypes"
 order: 4
 description: "Conforming is everything the data needs to survive the crossing. If it changes what the data means, it belongs somewhere else."
 ---

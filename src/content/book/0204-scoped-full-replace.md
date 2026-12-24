@@ -1,7 +1,7 @@
 ---
 title: "Scoped Full Replace"
 part: "02-full-replace-patterns"
-partTitle: "Part II — Full Replace Patterns"
+partTitle: "Part II - Full Replace Patterns"
 order: 15
 description: "Declare a scope boundary, apply full-replace semantics inside it, and explicitly freeze everything outside -- so you get idempotent reloads without scanning years of history every run."
 ---

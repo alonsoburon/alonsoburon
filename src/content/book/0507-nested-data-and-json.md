@@ -1,7 +1,7 @@
 ---
 title: "Nested Data and JSON"
 part: "05-conforming-playbook"
-partTitle: "Part V — The Conforming Playbook"
+partTitle: "Part V - The Conforming Playbook"
 order: 43
 description: "JSON column in the source? Land it as-is. Normalizing nested data into relational tables is transformation, not conforming."
 ---

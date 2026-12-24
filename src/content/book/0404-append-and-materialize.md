@@ -1,7 +1,7 @@
 ---
 title: "Append and Materialize"
 part: "04-load-strategies"
-partTitle: "Part IV — Load Strategies"
+partTitle: "Part IV - Load Strategies"
 order: 34
 description: "Append every extraction as new rows. Deduplicate to current state with a view. Run as often as you want -- the load cost is near zero."
 ---

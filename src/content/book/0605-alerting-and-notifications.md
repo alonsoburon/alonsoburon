@@ -1,7 +1,7 @@
 ---
 title: "Alerting and Notifications"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 48
 description: "Schema drift, row count drops, partial failures -- calibrate severity so not everything is an incident."
 ---

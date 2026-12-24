@@ -1,7 +1,7 @@
 ---
 title: "Type Casting and Normalization"
 part: "05-conforming-playbook"
-partTitle: "Part V — The Conforming Playbook"
+partTitle: "Part V - The Conforming Playbook"
 order: 39
 description: "Every engine has its own type system and they don't agree on anything. Cast explicitly at extraction or let the loader guess wrong."
 ---

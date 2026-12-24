@@ -1,7 +1,7 @@
 ---
 title: "Timezone Conforming"
 part: "05-conforming-playbook"
-partTitle: "Part V — The Conforming Playbook"
+partTitle: "Part V - The Conforming Playbook"
 order: 41
 description: "TZ stays TZ, naive stays naive. Don't make timezone decisions that aren't in the source data -- but know what you're landing."
 ---

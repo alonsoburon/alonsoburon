@@ -1,7 +1,7 @@
 ---
 title: "Rolling Window Replace"
 part: "02-full-replace-patterns"
-partTitle: "Part II — Full Replace Patterns"
+partTitle: "Part II - Full Replace Patterns"
 order: 16
 description: "Drop and reload the last N days every run. The window moves forward with time; everything outside it is frozen."
 ---

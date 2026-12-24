@@ -1,7 +1,7 @@
 ---
 title: "Synthetic Keys"
 part: "05-conforming-playbook"
-partTitle: "Part V — The Conforming Playbook"
+partTitle: "Part V - The Conforming Playbook"
 order: 38
 description: "No PK, composite PK, unstable PK -- when the source doesn't give you a reliable key for MERGE, build one from immutable business characteristics."
 ---

@@ -1,7 +1,7 @@
 ---
 title: 'Tiered freshness, or how I stopped refreshing everything on the same cron'
 date: '2026-03-30'
-description: "Hot, warm, and cold tiers — partition the pipeline so the tables that matter most get attention first."
+description: "Hot, warm, and cold tiers - partition the pipeline so the tables that matter most get attention first."
 ---
 
 The naive approach is one schedule for everything: all tables, same cadence, same extraction method. It works when you have a dozen tables and a daily overnight window, and it stops working when some of those tables need to be fresh within the hour while others haven't changed in months. At that point you're either over-refreshing cold data (wasting compute, money, and source load) or under-refreshing hot data (delivering stale results to consumers), and usually both at once.

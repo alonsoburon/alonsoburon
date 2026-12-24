@@ -1,6 +1,6 @@
 ---
 /**
- * ExperienceBody.astro — work history and stack, in whichever locale.
+ * ExperienceBody.astro - work history and stack, in whichever locale.
  */
 import { roles, stackRows } from '../data/experience';
 import { useUi } from '../i18n/ui';
@@ -24,7 +24,7 @@ const L = (en: string, es: string) => (lang === 'es' ? es : en);
     <section>
       <h2>
         {L(r.title, r.titleEs)}
-        {' — '}
+        {' - '}
         {r.orgUrl ? (
           <a href={r.orgUrl} target="_blank" rel="noopener">{r.org}</a>
         ) : (

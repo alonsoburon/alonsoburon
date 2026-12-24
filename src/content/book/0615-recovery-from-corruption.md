@@ -1,7 +1,7 @@
 ---
 title: "Recovery from Corruption"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 58
 description: "A bad deploy corrupted 3 months of data -- identifying the blast radius and rebuilding."
 ---

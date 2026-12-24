@@ -1,7 +1,7 @@
 ---
 title: "Extraction Status Gates"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 53
 description: "0 rows returned successfully is not the same as a silent failure. Gate the load on extraction status before advancing the cursor."
 ---

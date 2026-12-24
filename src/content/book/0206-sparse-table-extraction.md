@@ -1,7 +1,7 @@
 ---
 title: "Sparse Table Extraction"
 part: "02-full-replace-patterns"
-partTitle: "Part II — Full Replace Patterns"
+partTitle: "Part II - Full Replace Patterns"
 order: 17
 description: "Cross-product tables where 90%+ of rows are zeros -- filter at extraction to pull only meaningful combinations, but know that \"empty\" is a business definition, not a data one."
 ---

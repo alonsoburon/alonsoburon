@@ -1,7 +1,7 @@
 ---
 title: "Query Patterns for Analysts"
 part: "07-serving-the-destination"
-partTitle: "Part VII — Serving the Destination"
+partTitle: "Part VII - Serving the Destination"
 order: 62
 description: "Cheat sheet: how to query append-only tables, how to get latest state, how to not blow up costs."
 ---

@@ -1,5 +1,5 @@
 /**
- * ui.ts — every visible string, in both locales.
+ * ui.ts - every visible string, in both locales.
  *
  * Spanish is neutral formal Chilean: `tú` and impersonal forms, never voseo.
  * Technical names (BigQuery, ClickHouse, EtLT, staging swap) stay in English
@@ -14,7 +14,7 @@ export const ui = {
   en: {
     /* ── chrome ─────────────────────────────────────── */
     nav: { cv: 'Home', experience: 'Experience', projects: 'Projects', blog: 'Writing', book: 'Book', contact: 'Contact' },
-    /** Breadcrumb text. Segments double as URL slugs — see Layout.astro. */
+    /** Breadcrumb text. Segments double as URL slugs - see Layout.astro. */
     path: { cv: '~/cv.md', experience: '~/experience.md', projects: '~/projects.md', blog: '~/blog/', book: '~/book/', contact: '~/contact.yml' },
     lang: {
       label: 'lang:',
@@ -28,10 +28,10 @@ export const ui = {
 
     /* ── home / cv ──────────────────────────────────── */
     home: {
-      title: 'Alonso Burón — Lead Data Engineer in Santiago, Chile',
+      title: 'Alonso Burón - Lead Data Engineer in Santiago, Chile',
       introBeforeLink: 'Lead Data Engineer at',
       introAfterLink:
-        ' in Santiago, Chile. I lead the team behind Warp, an in-house EtLT platform that replaced Fivetran across 150 enterprise systems (SAP B1, HANA, Softland, Odoo) — processing >130 TB and >2 billion rows daily across BigQuery and ClickHouse at',
+        ' in Santiago, Chile. I lead the team behind Warp, an in-house EtLT platform that replaced Fivetran across 150 enterprise systems (SAP B1, HANA, Softland, Odoo) - processing >130 TB and >2 billion rows daily across BigQuery and ClickHouse at',
       introCode: '>100x lower cost',
       introEnd: '.',
       bio: 'Classically trained composer turned data engineer. Outside of work I build local-first apps and agent tooling (MCP servers, Agent Skills). Employed full-time, occasionally open to consulting.',
@@ -48,7 +48,7 @@ export const ui = {
 
     /* ── experience ─────────────────────────────────── */
     experience: {
-      title: 'Experience — Alonso Burón',
+      title: 'Experience - Alonso Burón',
       heading: 'Experience',
       downloadCv: 'Download CV (PDF)',
       stack: 'Stack',
@@ -56,7 +56,7 @@ export const ui = {
 
     /* ── projects ───────────────────────────────────── */
     projects: {
-      title: 'Projects — Alonso Burón',
+      title: 'Projects - Alonso Burón',
       heading: 'Projects',
       countWork: 'work',
       countFun: 'fun',
@@ -80,7 +80,7 @@ export const ui = {
 
     /* ── contact ────────────────────────────────────── */
     contact: {
-      title: 'Contact — Alonso Burón',
+      title: 'Contact - Alonso Burón',
       heading: 'Contact',
       lede: 'The fastest path is email. I read everything; I reply to most things within a week.',
       k: {
@@ -110,7 +110,7 @@ export const ui = {
 
     /* ── inicio / cv ────────────────────────────────── */
     home: {
-      title: 'Alonso Burón — Líder de Ingeniería de Datos en Santiago, Chile',
+      title: 'Alonso Burón - Líder de Ingeniería de Datos en Santiago, Chile',
       introBeforeLink: 'Líder de Ingeniería de Datos en',
       introAfterLink:
         ', en Santiago, Chile. Lidero el equipo detrás de Warp, una plataforma EtLT interna que reemplazó a Fivetran en 150 sistemas empresariales (SAP B1, HANA, Softland, Odoo), procesando más de 130 TB y más de 2.000 millones de filas al día en BigQuery y ClickHouse a un costo',
@@ -130,7 +130,7 @@ export const ui = {
 
     /* ── experiencia ────────────────────────────────── */
     experience: {
-      title: 'Experiencia — Alonso Burón',
+      title: 'Experiencia - Alonso Burón',
       heading: 'Experiencia',
       downloadCv: 'Descargar CV (PDF)',
       stack: 'Stack',
@@ -138,7 +138,7 @@ export const ui = {
 
     /* ── proyectos ──────────────────────────────────── */
     projects: {
-      title: 'Proyectos — Alonso Burón',
+      title: 'Proyectos - Alonso Burón',
       heading: 'Proyectos',
       countWork: 'trabajo',
       countFun: 'personal',
@@ -162,7 +162,7 @@ export const ui = {
 
     /* ── contacto ───────────────────────────────────── */
     contact: {
-      title: 'Contacto — Alonso Burón',
+      title: 'Contacto - Alonso Burón',
       heading: 'Contacto',
       lede: 'La vía más rápida es el correo electrónico. Leo todo y respondo la mayoría en menos de una semana.',
       k: {
@@ -184,6 +184,6 @@ export function useUi(lang: Lang) {
 
 /** Meta description per locale. Feeds <meta name="description"> and og. */
 export const metaDescription: Record<Lang, string> = {
-  en: 'Alonso Burón is a Lead Data Engineer in Santiago, Chile — architect of Warp, an EtLT platform that replaces Fivetran at >100x lower cost, and a builder of reliable data platforms and agentic systems with MCP servers, Agent Skills and multi-agent orchestration. He writes about what stays hard now that AI writes pipeline code.',
+  en: 'Alonso Burón is a Lead Data Engineer in Santiago, Chile - architect of Warp, an EtLT platform that replaces Fivetran at >100x lower cost, and a builder of reliable data platforms and agentic systems with MCP servers, Agent Skills and multi-agent orchestration. He writes about what stays hard now that AI writes pipeline code.',
   es: 'Alonso Burón es Líder de Ingeniería de Datos en Santiago, Chile. Es el arquitecto de Warp, una plataforma EtLT que reemplaza a Fivetran a >100x menos costo, y construye plataformas de datos confiables y sistemas agénticos con servidores MCP, Agent Skills y orquestación multi-agente. Escribe sobre lo que sigue siendo difícil ahora que la IA escribe el código de los pipelines.',
 };

@@ -1,7 +1,7 @@
 ---
 title: "Hash-Based Change Detection"
 part: "02-full-replace-patterns"
-partTitle: "Part II — Full Replace Patterns"
+partTitle: "Part II - Full Replace Patterns"
 order: 19
 description: "No `updated_at`? Hash the row, compare to the last extraction, load only what changed."
 ---

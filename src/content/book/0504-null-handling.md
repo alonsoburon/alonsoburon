@@ -1,7 +1,7 @@
 ---
 title: "Null Handling"
 part: "05-conforming-playbook"
-partTitle: "Part V — The Conforming Playbook"
+partTitle: "Part V - The Conforming Playbook"
 order: 40
 description: "NULL means NULL. Reflect the source as-is -- don't COALESCE, don't mix representations, don't solve downstream's problems in the ECL layer."
 ---

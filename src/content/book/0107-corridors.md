@@ -1,7 +1,7 @@
 ---
 title: "Corridors"
 part: "01-foundations-and-archetypes"
-partTitle: "Part I — Foundations & Source Archetypes"
+partTitle: "Part I - Foundations & Source Archetypes"
 order: 9
 description: "Same pattern, different trade-offs. Where the data goes changes how you implement everything."
 ---

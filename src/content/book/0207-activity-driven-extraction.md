@@ -1,7 +1,7 @@
 ---
 title: "Activity-Driven Extraction"
 part: "02-full-replace-patterns"
-partTitle: "Part II — Full Replace Patterns"
+partTitle: "Part II - Full Replace Patterns"
 order: 18
 description: "Don't scan the sparse table at all -- use recent transaction history to identify which dimension combinations are active, then extract only those rows."
 ---

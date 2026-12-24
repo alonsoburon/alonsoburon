@@ -1,7 +1,7 @@
 ---
 title: "Partial Column Loading"
 part: "02-full-replace-patterns"
-partTitle: "Part II — Full Replace Patterns"
+partTitle: "Part II - Full Replace Patterns"
 order: 20
 description: "When you can't or won't extract all columns, do it explicitly, document what's missing and why, and accept that your destination is no longer a complete clone."
 ---

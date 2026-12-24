@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { SITE, identity } from '../../data/profile';
 
 /**
- * /blog/<slug>.md — raw markdown mirror of each article.
+ * /blog/<slug>.md - raw markdown mirror of each article.
  *
  * A separate URL, not a user-agent swap: no cloaking, and crawlers that
  * prefer markdown over rendered HTML get clean prose with the author and

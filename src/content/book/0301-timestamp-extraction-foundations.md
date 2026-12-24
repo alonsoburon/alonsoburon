@@ -1,7 +1,7 @@
 ---
 title: "Timestamp Extraction Foundations"
 part: "03-incremental-patterns"
-partTitle: "Part III — Incremental Extraction Patterns"
+partTitle: "Part III - Incremental Extraction Patterns"
 order: 21
 description: "`updated_at` is the obvious signal for incremental extraction -- and it's exactly as reliable as your application team's discipline."
 ---

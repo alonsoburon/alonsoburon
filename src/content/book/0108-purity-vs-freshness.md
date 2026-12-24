@@ -1,7 +1,7 @@
 ---
 title: "Purity vs. Freshness"
 part: "01-foundations-and-archetypes"
-partTitle: "Part I — Foundations & Source Archetypes"
+partTitle: "Part I - Foundations & Source Archetypes"
 order: 10
 description: "The fundamental tradeoff in batch ECL: perfectly stable data requires full replaces at low frequency. Fresher data requires incremental complexity. The right answer depends on the table, the consumer, and the SLA."
 ---

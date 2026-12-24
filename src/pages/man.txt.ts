@@ -49,7 +49,7 @@ export const GET: APIRoute = async () => {
     '',
     'EXPERIENCE',
     ...visibleRoles.flatMap((r) => [
-      `       ${r.title} — ${r.org} (${r.dates})`,
+      `       ${r.title} - ${r.org} (${r.dates})`,
       ...r.bullets.map((b) => wrap(`* ${b}`, 64, '         ')),
       '',
     ]),

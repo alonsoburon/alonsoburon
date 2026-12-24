@@ -1,7 +1,7 @@
 ---
 title: "Detail Without Timestamp"
 part: "03-incremental-patterns"
-partTitle: "Part III — Incremental Extraction Patterns"
+partTitle: "Part III - Incremental Extraction Patterns"
 order: 28
 description: "`order_lines` and `invoice_lines` have no `updated_at`. They depend on the header for change detection -- but what if the detail changes without the header changing?"
 ---

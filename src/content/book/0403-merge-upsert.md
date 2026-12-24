@@ -1,7 +1,7 @@
 ---
 title: "Merge / Upsert"
 part: "04-load-strategies"
-partTitle: "Part IV — Load Strategies"
+partTitle: "Part IV - Load Strategies"
 order: 33
 description: "Match on a key, update if exists, insert if new. The workhorse of incremental loading -- and the most expensive operation in columnar engines."
 ---

@@ -1,7 +1,7 @@
 ---
 title: "Point-in-Time from Events"
 part: "07-serving-the-destination"
-partTitle: "Part VII — Serving the Destination"
+partTitle: "Part VII - Serving the Destination"
 order: 64
 description: "Reconstruct past state from event tables, not snapshots. Events are cheaper to store and replay than periodic copies of the full state."
 ---

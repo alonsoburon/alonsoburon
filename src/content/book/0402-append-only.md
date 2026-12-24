@@ -1,7 +1,7 @@
 ---
 title: "Append-Only Load"
 part: "04-load-strategies"
-partTitle: "Part IV — Load Strategies"
+partTitle: "Part IV - Load Strategies"
 order: 32
 description: "Source is immutable -- rows are inserted, never updated or deleted. Append to the destination with pure INSERT, no MERGE needed."
 ---

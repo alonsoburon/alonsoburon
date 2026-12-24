@@ -1,5 +1,5 @@
 /**
- * experience.ts — work history and stack, in both locales.
+ * experience.ts - work history and stack, in both locales.
  *
  * Source of truth for the /experience page. The same facts appear on the
  * one-page CV (cv.typ) and in the machine-readable layer; keep them in sync.
@@ -24,8 +24,8 @@ export const roles: ExperienceRole[] = [
     titleEs: 'Líder de Ingeniería de Datos',
     org: 'Datawalt',
     orgUrl: 'https://datawalt.cl',
-    dates: 'May 2025 — Present',
-    datesEs: 'May 2025 — Presente',
+    dates: 'May 2025 - Present',
+    datesEs: 'May 2025 - Presente',
     bullets: [
       'Architect and own Warp, an in-house EtLT platform replacing Fivetran for 150 enterprise sources (SAP B1, HANA, Softland, Odoo), processing >130 TB and >2B rows daily across BigQuery and ClickHouse (~160,000 tables).',
       'Lead a small data engineering team; promoted for reframing scope from delivery to platform scalability.',
@@ -44,8 +44,8 @@ export const roles: ExperienceRole[] = [
     titleEs: 'Ingeniero de Datos',
     org: 'Datawalt',
     orgUrl: 'https://datawalt.cl',
-    dates: 'May 2024 — May 2025',
-    datesEs: 'May 2024 — May 2025',
+    dates: 'May 2024 - May 2025',
+    datesEs: 'May 2024 - May 2025',
     bullets: [
       'Delivered enterprise ELT pipelines and Power BI semantic models for finance, sales and operations clients (Bagó, Enaex, Janssen, Canontex).',
       'Owned SAP B1 / HANA extraction patterns, star-schema modeling, and DAX/Deneb (Vega) visualizations.',
@@ -59,8 +59,8 @@ export const roles: ExperienceRole[] = [
     title: 'Founder & Consultant',
     titleEs: 'Fundador y Consultor',
     org: 'Tucunar (independent)',
-    dates: '2026 — Present',
-    datesEs: '2026 — Presente',
+    dates: '2026 - Present',
+    datesEs: '2026 - Presente',
     hidden: true,
     bullets: [
       'Run a technology-services practice end to end: client discovery, scoping and statements of work, then delivery of data, infrastructure and AI work for SMEs and mining clients.',

@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { SITE, identity, faqEn, faqEs } from '../data/profile';
 
 /**
- * llms-full.txt — every article in full, as one plain-text document.
+ * llms-full.txt - every article in full, as one plain-text document.
  *
  * Crawlers that fetch a single URL get the entire corpus, with each article
  * attributed by name so a retrieved chunk still carries its author.
@@ -14,7 +14,7 @@ export const GET: APIRoute = async () => {
   );
 
   const out: string[] = [
-    `# ${identity.name} — Complete Writing`,
+    `# ${identity.name} - Complete Writing`,
     '',
     identity.definitionEn,
     '',

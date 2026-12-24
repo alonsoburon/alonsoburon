@@ -28,7 +28,7 @@ export interface Props {
   kind?: 'profile' | 'blog' | 'page';
   /** Omit to derive from the URL: anything under /es/ is Spanish. */
   lang?: Lang;
-  /** false when this page has no counterpart in the other locale — the blog. */
+  /** false when this page has no counterpart in the other locale - the blog. */
   translated?: boolean;
   post?: {
     title: string;
@@ -92,7 +92,7 @@ const other: Lang = lang === 'en' ? 'es' : 'en';
 
 const slug = kind === 'blog' ? path.match(/blog\/(.+)\.md$/)?.[1] : undefined;
 const ogImage = new URL(ogImagePath(active, lang, slug), SITE).href;
-const ogImageAlt = title.includes(identity.name) ? title : `${title} — ${identity.name}`;
+const ogImageAlt = title.includes(identity.name) ? title : `${title} - ${identity.name}`;
 
 const detect = {
   lang,
@@ -243,7 +243,7 @@ const detect = {
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 
     <meta property="og:type" content={kind === 'blog' ? 'article' : 'profile'} />
-    <meta property="og:site_name" content={`${identity.name} — ${identity.jobTitle}`} />
+    <meta property="og:site_name" content={`${identity.name} - ${identity.jobTitle}`} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -267,7 +267,7 @@ const detect = {
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <link rel="alternate" type="application/rss+xml" title={`${identity.name} — Writing`} href={`${SITE}/rss.xml`} />
+    <link rel="alternate" type="application/rss+xml" title={`${identity.name} - Writing`} href={`${SITE}/rss.xml`} />
     <link rel="sitemap" type="application/xml" href={`${SITE}/sitemap.xml`} />
     <link rel="alternate" type="text/plain" title="llms.txt" href={`${SITE}/llms.txt`} />
     {kind === 'blog' && (
@@ -431,11 +431,11 @@ const detect = {
           { delay: 8,  shift: -3,  speed: 1, invert: false, retro: false, wave: 'triangle', cutoff: 1950, vol: 0.12, pan:  0.60 },
           // Alto (inverted imitation an octave below)
           { delay: 16, shift: -7,  speed: 1, invert: true,  retro: false, wave: 'sawtooth', cutoff: 1300, vol: 0.10, pan: -0.35 },
-          // Tenor (2x augmentation — half-speed mensuration canon)
+          // Tenor (2x augmentation - half-speed mensuration canon)
           { delay: 24, shift: -9,  speed: 2, invert: false, retro: false, wave: 'sawtooth', cutoff: 950,  vol: 0.11, pan:  0.35 },
           // Baritone (lower octave + 5th, retrograde in sections)
           { delay: 32, shift: -11, speed: 1, invert: false, retro: true,  wave: 'triangle', cutoff: 820,  vol: 0.11, pan: -0.15 },
-          // Bass (4x augmentation — slow cathedral cantus firmus)
+          // Bass (4x augmentation - slow cathedral cantus firmus)
           { delay: 40, shift: -14, speed: 4, invert: false, retro: false, wave: 'sawtooth', cutoff: 440,  vol: 0.14, pan:  0.10 }
         ];
 

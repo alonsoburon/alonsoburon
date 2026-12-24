@@ -1,7 +1,7 @@
 ---
 title: "Reliable Loads"
 part: "04-load-strategies"
-partTitle: "Part IV — Load Strategies"
+partTitle: "Part IV - Load Strategies"
 order: 36
 description: "Checkpointing, partial failure recovery, idempotent loads. How to make the load step survive failures without losing or duplicating data."
 ---

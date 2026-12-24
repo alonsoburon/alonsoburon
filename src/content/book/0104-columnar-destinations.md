@@ -1,7 +1,7 @@
 ---
 title: "Columnar Destinations"
 part: "01-foundations-and-archetypes"
-partTitle: "Part I — Foundations & Source Archetypes"
+partTitle: "Part I - Foundations & Source Archetypes"
 order: 6
 description: "Append-optimized, partitioned, cost-per-query. The terrain when you're loading into an analytical engine."
 ---

@@ -1,7 +1,7 @@
 ---
 title: "The EL Myth"
 part: "01-foundations-and-archetypes"
-partTitle: "Part I — Foundations & Source Archetypes"
+partTitle: "Part I - Foundations & Source Archetypes"
 order: 3
 description: "Pure EL doesn't exist. The moment data crosses between systems, you're conforming whether you admit it or not."
 ---

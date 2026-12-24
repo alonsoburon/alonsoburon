@@ -1,7 +1,7 @@
 ---
 title: "Open/Closed Documents"
 part: "03-incremental-patterns"
-partTitle: "Part III — Incremental Extraction Patterns"
+partTitle: "Part III - Incremental Extraction Patterns"
 order: 27
 description: "Mutable drafts vs immutable posted documents. Extraction strategy should differ based on document lifecycle state."
 ---

@@ -1,6 +1,6 @@
 ---
 /**
- * HomeBody.astro — the home/CV page, in whichever locale it is handed.
+ * HomeBody.astro - the home/CV page, in whichever locale it is handed.
  */
 import { getCollection } from 'astro:content';
 import { projects, localizeProject } from '../data/projects';
@@ -86,7 +86,7 @@ function shortDate(d: string) {
   {selectedPosts.map((post) => (
     <li>
       <span class="meta">{shortDate(post.data.date)}</span>
-      {' — '}
+      {' - '}
       <a href={`/blog/${post.slug}`}>{post.data.title}</a>
     </li>
   ))}

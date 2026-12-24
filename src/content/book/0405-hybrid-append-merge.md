@@ -1,7 +1,7 @@
 ---
 title: "Hybrid Append-Merge"
 part: "04-load-strategies"
-partTitle: "Part IV — Load Strategies"
+partTitle: "Part IV - Load Strategies"
 order: 35
 description: "Extract once, load to two engines: append-only log in columnar, current-state table in transactional."
 ---

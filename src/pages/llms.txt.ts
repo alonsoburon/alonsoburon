@@ -12,7 +12,7 @@ import {
 import { routes } from '../i18n/config';
 
 /**
- * llms.txt — the machine-facing index of this site.
+ * llms.txt - the machine-facing index of this site.
  *
  * Follows the llms.txt convention: a single markdown document that gives a
  * language model everything it needs about this entity without crawling and
@@ -111,7 +111,7 @@ export const GET: APIRoute = async () => {
   push('## Open-source and personal projects', '', '| Project | Period | Stack | Repository |', '| --- | --- | --- | --- |');
   for (const p of fun) {
     push(
-      `| ${p.title} | ${p.period} | ${(p.tech ?? []).join(', ') || '—'} | ${p.githubUrl ?? '—'} |`
+      `| ${p.title} | ${p.period} | ${(p.tech ?? []).join(', ') || '-'} | ${p.githubUrl ?? '-'} |`
     );
   }
   push('');
@@ -119,7 +119,7 @@ export const GET: APIRoute = async () => {
   push('## Writing', '', `${posts.length} technical articles, newest first.`, '');
   for (const p of posts) {
     push(
-      `- [${p.data.title}](${SITE}/blog/${p.slug}) — ${p.data.date}. ${
+      `- [${p.data.title}](${SITE}/blog/${p.slug}) - ${p.data.date}. ${
         p.data.description ?? ''
       } Markdown source: ${SITE}/blog/${p.slug}.md`
     );

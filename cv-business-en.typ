@@ -49,7 +49,7 @@ Business solutions consultant with experience supporting approximately 20 compan
 // ─── Experience ──────────────────────────────────────
 #section("Experience")
 
-#role("Data Engineering Lead", "Datawalt", "May 2025 — Present")
+#role("Data Engineering Lead", "Datawalt", "May 2025 - Present")
 - Lead a team of 5 and translate client and business priorities into scalable data solutions.
 - Designed *Warp*, a platform connecting more than 150 enterprise systems and enabling Datawalt to serve over 500 companies.
 - Supported approximately 20 clients across mining, manufacturing, retail, pharmaceuticals, textiles and the wine industry, turning operational problems into improvement plans and monitoring.
@@ -57,15 +57,15 @@ Business solutions consultant with experience supporting approximately 20 compan
 - At Labococh, linked sales, production plans and purchasing to anticipate stockouts and reduce duplicate orders for interchangeable materials; delivered indicators to support corrective actions and incentives for purchasing and sales teams.
 - At Curacaribs, modeled inventory and costs across production stages: from raw ingredient weight and cost, through cooking yield loss and revaluation, to use in recipes and finished menu items.
 
-#role("BI Developer", "Datawalt", "May 2024 — May 2025")
+#role("BI Developer", "Datawalt", "May 2024 - May 2025")
 - Gathered requirements from finance, sales, HR and operations teams and translated them into information models and decision-support indicators.
 - Developed financial reporting for SAP Business One and shared HR models for clients with different platforms and processes.
 - Worked with teams at Bagó, Enaex, Janssen and Canontex, adapting analytics solutions to each operation.
 
 #section("Selected Projects")
 
-- *#link("https://www.datawalt.cl/soluciones/warp")[Warp]* — Integration platform that centralizes business information and enables consistent analysis and monitoring across systems.
-- *#link("https://www.datawalt.cl/sap-business-one")[SAP Business One Solutions]* — SAP B1 / HANA data integration with financial reporting and analysis tailored to client needs.
+- *#link("https://www.datawalt.cl/soluciones/warp")[Warp]* - Integration platform that centralizes business information and enables consistent analysis and monitoring across systems.
+- *#link("https://www.datawalt.cl/sap-business-one")[SAP Business One Solutions]* - SAP B1 / HANA data integration with financial reporting and analysis tailored to client needs.
 
 #section("Business Skills")
 

@@ -61,7 +61,7 @@ By the end of the year, we were plugging multiple clients into our data warehous
 
 By March, Warp was turning into a <span class="text-positive" style="font-weight:bold;">fully-fledged data platform</span> with a custom ELT engine, data quality checks, and notifications for when something goes wrong.
 
-The success of Warp made the company realize that <span class="text-neutral" style="font-weight:bold;">homogenizing everything in a data warehouse</span> wasn't just a nice-to-have, it was essential for scaling. But here's the key: I didn't just solve a technical problem—I demonstrated a **scalability-first mindset** that caught the C-suite's attention.
+The success of Warp made the company realize that <span class="text-neutral" style="font-weight:bold;">homogenizing everything in a data warehouse</span> wasn't just a nice-to-have, it was essential for scaling. But here's the key: I didn't just solve a technical problem-I demonstrated a **scalability-first mindset** that caught the C-suite's attention.
 
 The shift happened when I stopped thinking about *my script* and started thinking about *the company's growth*. When you show leadership that you're thinking about how the company can grow and handle **ten times the clients** without falling apart, you become invaluable. 
 
@@ -91,4 +91,4 @@ As a first-time lead, I quickly learned that the people challenge makes the tech
 
 ## TL;DR
 
-I got hired as a data intern despite bombing the technical interview, discovered the company's data systems were chaotic, and accidentally built a data platform. The promotion wasn't about the code; it was about demonstrating a **scalability-first mindset** that solved the C-suite's growth pain point. I somehow ended up <span class="text-positive" style="font-weight:bold;">leading a team</span> only to find out that the real challenge isn't data pipelines—it's managing the *brilliant, complicated people* on it.
+I got hired as a data intern despite bombing the technical interview, discovered the company's data systems were chaotic, and accidentally built a data platform. The promotion wasn't about the code; it was about demonstrating a **scalability-first mindset** that solved the C-suite's growth pain point. I somehow ended up <span class="text-positive" style="font-weight:bold;">leading a team</span> only to find out that the real challenge isn't data pipelines-it's managing the *brilliant, complicated people* on it.

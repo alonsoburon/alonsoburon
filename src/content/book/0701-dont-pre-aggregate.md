@@ -1,7 +1,7 @@
 ---
 title: "Don't Pre-Aggregate"
 part: "07-serving-the-destination"
-partTitle: "Part VII — Serving the Destination"
+partTitle: "Part VII - Serving the Destination"
 order: 59
 description: "Land the movements, build the photo downstream. Resist the pressure to transform at extraction."
 ---

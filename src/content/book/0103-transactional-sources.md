@@ -1,7 +1,7 @@
 ---
 title: "Transactional Sources"
 part: "01-foundations-and-archetypes"
-partTitle: "Part I — Foundations & Source Archetypes"
+partTitle: "Part I - Foundations & Source Archetypes"
 order: 5
 description: "Row-oriented, mutable, ACID. The terrain you're extracting from most of the time."
 ---

@@ -1,7 +1,7 @@
 ---
 title: "Reconciliation Patterns"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 57
 description: "Source count vs destination count -- row-level, hash-level, and aggregate reconciliation."
 ---

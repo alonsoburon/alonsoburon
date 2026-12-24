@@ -1,10 +1,10 @@
 /**
- * render.ts — build-time social cards.
+ * render.ts - build-time social cards.
  *
  * Every page and every article gets a 1200×630 PNG in the site's own
  * terminal palette, so a shared link carries the brand instead of a bare
  * text preview. Satori lays the card out with the vendored JetBrains Mono
- * (subset to Latin, OFL — see ./fonts/OFL.txt) and emits an SVG of glyph
+ * (subset to Latin, OFL - see ./fonts/OFL.txt) and emits an SVG of glyph
  * outlines; sharp rasterizes it. No system fonts are consulted, so the card
  * is byte-identical on a laptop and on CI.
  */
@@ -148,7 +148,7 @@ export async function renderOgPng(card: OgCard): Promise<Buffer> {
           [
             el('div', { display: 'flex' }, [
               el('div', { display: 'flex', color: C.str, marginRight: 12 }, '●'),
-              el('div', { display: 'flex' }, 'Alonso Burón — Lead Data Engineer'),
+              el('div', { display: 'flex' }, 'Alonso Burón - Lead Data Engineer'),
             ]),
             el('div', { display: 'flex', color: C.dim }, 'Santiago, Chile'),
           ]

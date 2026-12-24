@@ -1,7 +1,7 @@
 ---
 title: "Metadata Column Injection"
 part: "05-conforming-playbook"
-partTitle: "Part V — The Conforming Playbook"
+partTitle: "Part V - The Conforming Playbook"
 order: 37
 description: "`_extracted_at`, `_batch_id`, `_source_hash` -- columns the source doesn't have that your pipeline needs for debugging, dedup, and reconciliation."
 ---

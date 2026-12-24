@@ -1,5 +1,5 @@
 /**
- * /og/blog/[slug].png — one social card per article, titled with the post
+ * /og/blog/[slug].png - one social card per article, titled with the post
  * itself so every shared link previews its own headline.
  */
 import type { APIRoute } from 'astro';

@@ -1,7 +1,7 @@
 ---
 title: "Full Replace Load"
 part: "04-load-strategies"
-partTitle: "Part IV — Load Strategies"
+partTitle: "Part IV - Load Strategies"
 order: 31
 description: "Drop and reload. The simplest load strategy and the default -- stateless, idempotent, no merge logic."
 ---

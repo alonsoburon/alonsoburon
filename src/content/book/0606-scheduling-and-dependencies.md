@@ -1,7 +1,7 @@
 ---
 title: "Scheduling and Dependencies"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 49
 description: "Most tables are independent. For the ones that aren't, group them so they update together -- but don't enforce strict ordering unless you have a real reason."
 ---

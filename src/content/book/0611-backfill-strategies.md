@@ -1,7 +1,7 @@
 ---
 title: "Backfill Strategies"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 54
 description: "Reloading 6 months of data without breaking prod -- how to backfill safely alongside live pipelines."
 ---

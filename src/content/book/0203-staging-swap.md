@@ -1,7 +1,7 @@
 ---
 title: "Staging Swap"
 part: "02-full-replace-patterns"
-partTitle: "Part II — Full Replace Patterns"
+partTitle: "Part II - Full Replace Patterns"
 order: 14
 description: "Load into a staging table, validate, then atomically swap to production. Zero downtime, trivial rollback."
 ---

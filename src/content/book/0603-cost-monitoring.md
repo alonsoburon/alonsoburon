@@ -1,7 +1,7 @@
 ---
 title: "Cost Monitoring"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 46
 description: "Per-table, per-query, per-consumer -- know where the money goes before the invoice arrives."
 ---

@@ -1,7 +1,7 @@
 ---
 title: "Partitioning, Clustering, and Pruning"
 part: "07-serving-the-destination"
-partTitle: "Part VII — Serving the Destination"
+partTitle: "Part VII - Serving the Destination"
 order: 60
 description: "Partition by business date, cluster by consumer filters, enforce partition filters. The physical layout decisions that protect every downstream query."
 ---

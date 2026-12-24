@@ -1,7 +1,7 @@
 ---
 title: 'The three metadata columns I add to every extraction'
 date: '2026-03-14'
-description: "_extracted_at, _batch_id, _source_hash — what each one costs and what it buys."
+description: "_extracted_at, _batch_id, _source_hash - what each one costs and what it buys."
 ---
 
 Metadata columns are just new columns added to the extraction query. Every destination supports them, columnar or transactional doesn't matter, and you're not changing what the data means -- you're <span class="text-positive" style="font-weight:bold;">tagging</span> each row with information about how and when it arrived.

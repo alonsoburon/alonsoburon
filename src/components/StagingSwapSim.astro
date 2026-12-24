@@ -1,6 +1,6 @@
 ---
 /**
- * StagingSwapSim.astro — interactive ASCII simulator comparing naive
+ * StagingSwapSim.astro - interactive ASCII simulator comparing naive
  * TRUNCATE + INSERT against atomic staging swap. Zero dependencies.
  */
 ---
@@ -44,7 +44,7 @@
       var srcRows = '162,400 rows (fresh)';
       var stg = 'not used';
       var prod = '160,000 rows (yesterday)';
-      var dash = 'OK — serving yesterday snapshot';
+      var dash = 'OK - serving yesterday snapshot';
       var sql = '-- idle. Press [Step] or [Crash mid-load].';
 
       if (mode === 'naive') {
@@ -62,29 +62,29 @@
           sql = '2/3: INSERT INTO production SELECT * FROM source;  [45%...]';
         } else if (step >= 3) {
           prod = '162,400 rows (fresh)';
-          dash = 'OK — recovered (after downtime window)';
+          dash = 'OK - recovered (after downtime window)';
           sql = '3/3: COMMIT;  -- done, but consumers saw empty/partial data.';
         }
       } else {
         if (crashed) {
           stg = '74,100 rows (aborted & dropped)';
           prod = '160,000 rows (UNTOUCHED)';
-          dash = 'OK — 0 downtime! Readers never noticed the crash';
+          dash = 'OK - 0 downtime! Readers never noticed the crash';
           sql = 'ERR: network timeout while loading staging. Production untouched; safe to retry.';
         } else if (step === 1) {
           stg = '74,100 rows (loading...)';
           prod = '160,000 rows (UNTOUCHED)';
-          dash = 'OK — serving yesterday snapshot (0 downtime)';
+          dash = 'OK - serving yesterday snapshot (0 downtime)';
           sql = '1/3: CREATE OR REPLACE TABLE staging AS SELECT * FROM source;';
         } else if (step === 2) {
           stg = '162,400 rows (validated: row count OK)';
           prod = '160,000 rows (UNTOUCHED)';
-          dash = 'OK — serving yesterday snapshot (0 downtime)';
+          dash = 'OK - serving yesterday snapshot (0 downtime)';
           sql = '2/3: ASSERT count(staging) > 0 AND null_keys = 0;  -- PASS';
         } else if (step >= 3) {
           stg = '160,000 rows (previous snapshot, ready for rollback)';
-          prod = '162,400 rows (fresh — swapped atomically)';
-          dash = 'OK — instant cutover, 0 ms downtime';
+          prod = '162,400 rows (fresh - swapped atomically)';
+          dash = 'OK - instant cutover, 0 ms downtime';
           sql = '3/3: ALTER TABLE production SWAP WITH staging;  -- atomic metadata op';
         }
       }

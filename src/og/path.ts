@@ -1,5 +1,5 @@
 /**
- * path.ts — where a page's social card lives.
+ * path.ts - where a page's social card lives.
  *
  * Kept separate from render.ts so components can compute the URL without
  * pulling satori, sharp and the font files into their module graph.

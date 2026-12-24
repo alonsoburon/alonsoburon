@@ -1,7 +1,7 @@
 ---
 title: "Monitoring and Observability"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 44
 description: "Row counts tell you the pipeline ran. They don't tell you it ran *well*, or that the data it produced is worth trusting."
 ---

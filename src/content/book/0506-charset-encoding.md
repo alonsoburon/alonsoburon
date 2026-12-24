@@ -1,7 +1,7 @@
 ---
 title: "Charset and Encoding"
 part: "05-conforming-playbook"
-partTitle: "Part V — The Conforming Playbook"
+partTitle: "Part V - The Conforming Playbook"
 order: 42
 description: "Latin-1 source, UTF-8 destination. Let the library handle the conversion -- don't do it by hand."
 ---

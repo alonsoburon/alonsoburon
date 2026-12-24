@@ -1,7 +1,7 @@
 ---
 title: "Hard Delete Detection"
 part: "03-incremental-patterns"
-partTitle: "Part III — Incremental Extraction Patterns"
+partTitle: "Part III - Incremental Extraction Patterns"
 order: 26
 description: "The row was there yesterday, today it's gone. A cursor never sees a deleted row -- you need a separate mechanism."
 ---

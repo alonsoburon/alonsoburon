@@ -1,7 +1,7 @@
 ---
 title: "Cursor-Based Timestamp Extraction"
 part: "03-incremental-patterns"
-partTitle: "Part III — Incremental Extraction Patterns"
+partTitle: "Part III - Incremental Extraction Patterns"
 order: 22
 description: "Track a cursor -- the high-water mark of the last successful run. Each run extracts only rows updated after that point."
 ---

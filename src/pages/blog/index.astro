@@ -26,7 +26,7 @@ const essays = posts
   .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 ---
 
-<Layout title="Writing — Alonso Burón" path="~/blog/" active="blog" lang="en" translated={false}>
+<Layout title="Writing - Alonso Burón" path="~/blog/" active="blog" lang="en" translated={false}>
   <h1>Writing</h1>
   <p>
     Notes on data engineering, production pipelines, and the occasional detour
@@ -35,7 +35,7 @@ const essays = posts
 
   <h2>Production Pipeline Field Guide (ECL Series)</h2>
   <p class="meta">
-    {handbook.length} chapters on moving real, ugly enterprise data reliably — read in order or jump to a pattern.
+    {handbook.length} chapters on moving real, ugly enterprise data reliably - read in order or jump to a pattern.
   </p>
   <ol>
     {handbook.map((post) => (
@@ -61,7 +61,7 @@ const essays = posts
       <li>
         <p>
           <span class="meta">{post.data.date}</span>
-          {' — '}
+          {' - '}
           <a href={`/blog/${post.slug}`}>{post.data.title}</a>
           {post.data.description && (
             <>

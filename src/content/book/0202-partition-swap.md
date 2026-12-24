@@ -1,7 +1,7 @@
 ---
 title: "Partition Swap"
 part: "02-full-replace-patterns"
-partTitle: "Part II — Full Replace Patterns"
+partTitle: "Part II - Full Replace Patterns"
 order: 13
 description: "Replace data at partition granularity -- one partition or thirty, one extraction pass, without touching the rest of the table."
 ---

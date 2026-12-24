@@ -1,7 +1,7 @@
 ---
 title: "SLA Management"
 part: "06-operating-the-pipeline"
-partTitle: "Part VI — Operating the Pipeline"
+partTitle: "Part VI - Operating the Pipeline"
 order: 47
 description: "\"The data must be fresh by 8am\" -- how to define, measure, and enforce freshness commitments."
 ---
