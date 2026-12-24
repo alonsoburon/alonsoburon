@@ -29,14 +29,15 @@ export const ui = {
     /* ── home / cv ──────────────────────────────────── */
     home: {
       title: 'Alonso Burón - Lead Data Engineer in Santiago, Chile',
-      introBeforeLink: 'Data Engineering Lead at',
-      introAfterLink:
-        ' in Santiago, Chile. I built the data engineering team (3 engineers) and architect Warp, our in-house EtLT platform serving 500+ companies across 150+ enterprise systems (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365) - replacing Fivetran while processing >130 TB and >2 billion rows daily across ClickHouse and BigQuery at',
-      introCode: '>100x lower cost',
-      introEnd: '.',
-      bio: 'Classically trained composer turned systems & data engineer. Author of ECL Patterns (72-chapter book on production pipelines). Outside of work I ship open-source systems in Rust, Go, Python and Kotlin - from an Obsidian replacement and a 1,800-tag mining SCADA simulator to MCP servers and multi-agent harnesses. Employed full-time, open to selective consulting.',
+      p1BeforeLink: 'Data Engineering Lead at',
+      p1AfterLink:
+        ' in Santiago, Chile. I built the data engineering team (3 engineers) and architect Warp, our in-house replacement for Fivetran.',
+      p2: 'Warp serves 500+ companies across 150+ enterprise systems (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), processing >130 TB and >2B rows daily on ClickHouse and BigQuery at >100x lower cost.',
+      p3BeforeBook: 'Classically trained composer turned data & systems engineer. I wrote',
+      bookTitle: 'ECL Patterns',
+      p3AfterBook:
+        ' (72-chapter book, free) and build open-source tools in Rust, Go, Python, and Kotlin. Open to selective consulting:',
       cvPdf: 'CV (PDF)',
-      bookLink: 'Free book: ECL Patterns',
       contactLink: 'Contact',
 
       projectsTitle: 'Selected projects',
@@ -111,14 +112,15 @@ export const ui = {
     /* ── inicio / cv ────────────────────────────────── */
     home: {
       title: 'Alonso Burón - Líder de Ingeniería de Datos en Santiago, Chile',
-      introBeforeLink: 'Líder de Ingeniería de Datos en',
-      introAfterLink:
-        ', en Santiago, Chile. Armé desde cero el equipo de ingeniería de datos (3 ingenieros) y soy el arquitecto de Warp, nuestra plataforma EtLT interna que atiende a más de 500 empresas sobre 150+ sistemas empresariales (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), reemplazando a Fivetran mientras procesa más de 130 TB y más de 2.000 millones de filas al día en ClickHouse y BigQuery a un costo',
-      introCode: '>100x menor',
-      introEnd: '.',
-      bio: 'Compositor de formación clásica convertido en ingeniero de datos y sistemas. Autor de ECL Patterns (libro de 72 capítulos sobre pipelines en producción). Fuera del trabajo construyo software open-source en Rust, Go, Python y Kotlin - desde un reemplazo de Obsidian y un simulador SCADA minero de 1.800 tags hasta servidores MCP y sistemas multi-agente. Trabajo tiempo completo y tomo consultorías puntuales.',
+      p1BeforeLink: 'Líder de Ingeniería de Datos en',
+      p1AfterLink:
+        ', en Santiago, Chile. Armé el equipo de ingeniería de datos (3 ingenieros) y soy el arquitecto de Warp, nuestro reemplazo interno de Fivetran.',
+      p2: 'Warp atiende a más de 500 empresas sobre 150+ sistemas (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), procesando >130 TB y >2.000M de filas diarias en ClickHouse y BigQuery a un costo >100x menor.',
+      p3BeforeBook: 'Compositor clásico convertido en ingeniero de datos y sistemas. Escribí',
+      bookTitle: 'ECL Patterns',
+      p3AfterBook:
+        ' (libro de 72 capítulos, gratis, en inglés) y construyo herramientas open-source en Rust, Go, Python y Kotlin. Abierto a consultorías puntuales:',
       cvPdf: 'CV (PDF)',
-      bookLink: 'Libro gratis: ECL Patterns (EN)',
       contactLink: 'Contacto',
 
       projectsTitle: 'Proyectos destacados',

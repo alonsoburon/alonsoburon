@@ -39,14 +39,16 @@ function shortDate(d: string) {
 <h1>Alonso Burón</h1>
 
 <p>
-  {t.introBeforeLink}{' '}
-  <a href="https://datawalt.cl" target="_blank" rel="noopener">Datawalt</a>{t.introAfterLink}{' '}
-  {t.introCode}{t.introEnd}
+  {t.p1BeforeLink}{' '}
+  <a href="https://datawalt.cl" target="_blank" rel="noopener">Datawalt</a>{t.p1AfterLink}
 </p>
 
+<p>{t.p2}</p>
+
 <p>
-  {t.bio}{' '}
-  <a href={routes.book[lang]}>{t.bookLink}</a> · <a href={lang === 'es' ? '/cv-es.pdf' : '/cv.pdf'}>{t.cvPdf}</a> · <a href={routes.contact[lang]}>{t.contactLink}</a>
+  {t.p3BeforeBook}{' '}
+  <a href={routes.book[lang]}>{t.bookTitle}</a>{t.p3AfterBook}{' '}
+  <a href={lang === 'es' ? '/cv-es.pdf' : '/cv.pdf'}>{t.cvPdf}</a> · <a href={routes.contact[lang]}>{t.contactLink}</a>
 </p>
 
 <h2>{t.projectsTitle}</h2>
