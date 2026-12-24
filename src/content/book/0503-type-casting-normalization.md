@@ -94,8 +94,8 @@ The source stores boolean-like values in at least six different ways depending o
 | `BIT` (0/1) | SQL Server | True boolean. Safe to cast |
 | `TINYINT(1)` | MySQL | Pseudo-boolean. May contain 2, 3, or -1 |
 | `BOOLEAN` | PostgreSQL | True boolean |
-| `'Y'` / `'N'` | Various ORMs, SAP B1 (English) | String. Not a boolean at the engine level |
-| `'S'` / `'N'` | SAP B1 (Spanish/Portuguese install) | Same table, different literal depending on install language |
+| `'Y'` / `'N'` | Various ORMs, SBO (English) | String. Not a boolean at the engine level |
+| `'S'` / `'N'` | SBO (Spanish/Portuguese install) | Same table, different literal depending on install language |
 | `1` / `0` as `INTEGER` | Legacy systems | Integer semantics, boolean intent |
 
 The ECL layer *can* cast to the destination's native boolean, but only with good justification. "The destination has a `BOOL` type" isn't sufficient reason to reinterpret a `'Y'`/`'N'` string column -- the source stored a string, and reflecting the source faithfully means landing a string. Cast to `BOOLEAN` when the source type is already a boolean (`BIT`, `BOOLEAN`) and the destination has a native equivalent. Leave string representations as strings.

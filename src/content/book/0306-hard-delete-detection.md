@@ -97,7 +97,7 @@ The domain model case: open `invoices` get hard-deleted regularly. `invoice_line
 - **Header deletes:** compare `invoice_id` sets between source and destination. The open/closed split from [0307](/book/0307-open-closed-documents) helps -- the open-side full extract naturally reveals missing headers.
 - **Line deletes:** for each header that still exists, compare `line_num` sets. A header that hasn't changed can still have lines removed underneath it -- the header cursor from [0304](/book/0304-cursor-from-another-table) is blind to this.
 
-In SAP B1, removing a single `invoice_line` triggers a delete+reinsert of ALL surviving lines with new `LineNum` values. The old line numbers are gone, the new ones look like fresh inserts. A full ID comparison catches this while a cursor never will.
+In SBO, removing a single `invoice_line` triggers a delete+reinsert of ALL surviving lines with new `LineNum` values. The old line numbers are gone, the new ones look like fresh inserts. A full ID comparison catches this while a cursor never will.
 
 ---
 

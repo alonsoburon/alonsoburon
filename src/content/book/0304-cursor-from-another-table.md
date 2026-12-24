@@ -89,13 +89,13 @@ Everything above assumes that when a detail row changes, the header's `updated_a
 
 ### The header doesn't know the line changed
 
-`invoice_lines.status` changes from `approved` to `disputed` -- the invoice header's `updated_at` never fires. An admin script reprices 10,000 order lines without touching the header. In SAP B1, the header `UpdateDate` is a DATE field with no time component, though with a stateless window measured in days ([0303](/book/0303-stateless-window-extraction)) this particular issue is absorbed.
+`invoice_lines.status` changes from `approved` to `disputed` -- the invoice header's `updated_at` never fires. An admin script reprices 10,000 order lines without touching the header. In SBO, the header `UpdateDate` is a DATE field with no time component, though with a stateless window measured in days ([0303](/book/0303-stateless-window-extraction)) this particular issue is absorbed.
 
 The common thread: the line mutated, the header didn't, and the cursor is blind to it.
 
 ### The line disappears entirely
 
-`invoice_lines` get hard-deleted independently of the header -- not just via cascade. In SAP B1, removing a single line triggers a delete+reinsert of ALL surviving lines with new `LineNum` values. No tombstone, no change log entry. The cursor has nothing to detect because the row is gone and the header may not have registered the event. See [Hard Delete Detection](/book/0306-hard-delete-detection).
+`invoice_lines` get hard-deleted independently of the header -- not just via cascade. In SBO, removing a single line triggers a delete+reinsert of ALL surviving lines with new `LineNum` values. No tombstone, no change log entry. The cursor has nothing to detect because the row is gone and the header may not have registered the event. See [Hard Delete Detection](/book/0306-hard-delete-detection).
 
 When this happens, you have two good options:
 

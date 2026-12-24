@@ -65,7 +65,7 @@ Business solutions consultant with experience supporting approximately 20 compan
 #section("Selected Projects")
 
 - *#link("https://www.datawalt.cl/soluciones/warp")[Warp]* - Integration platform that centralizes business information and enables consistent analysis and monitoring across systems.
-- *#link("https://www.datawalt.cl/sap-business-one")[SAP Business One Solutions]* - SAP B1 / HANA data integration with financial reporting and analysis tailored to client needs.
+- *#link("https://www.datawalt.cl/sap-business-one")[SAP Business One Solutions]* - SBO / HANA data integration with financial reporting and analysis tailored to client needs.
 
 #section("Business Skills")
 
@@ -75,7 +75,7 @@ Business solutions consultant with experience supporting approximately 20 compan
   row-gutter: 0.35em,
   text(weight: "bold")[Consulting], [Requirements gathering | Process analysis | Translating needs into solutions],
   text(weight: "bold")[Processes], [Contracts | Maintenance | Procurement and sales | Production | Inventory and costing],
-  text(weight: "bold")[Systems], [SAP BO | S4/H | ECC | Softland | Odoo | Power BI],
+  text(weight: "bold")[Systems], [SBO | S4/H | ECC | Softland | Odoo | Power BI],
   text(weight: "bold")[Languages], [Spanish: native | English: expert proficiency],
 )
 

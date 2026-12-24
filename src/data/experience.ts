@@ -28,13 +28,13 @@ export const roles: ExperienceRole[] = [
     datesEs: 'May 2025 - Presente',
     bullets: [
       'Built Datawalt\'s first data engineering team (3 engineers), owning platform architecture, reliability, and connectors.',
-      'Architect of Warp, our in-house replacement for Fivetran: 500+ companies, 150+ enterprise sources (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB and >2B rows processed daily on ClickHouse and BigQuery at >100x lower cost.',
+      'Architect of Warp, our in-house replacement for Fivetran: 500+ companies, 150+ enterprise sources (SBO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB and >2B rows processed daily on ClickHouse and BigQuery at >100x lower cost.',
       'Engineered idempotent loads, atomic staging swaps, health tables, tiered freshness, bidirectional ERP connectors, and per-client isolation on GCP/Kubernetes.',
       'Built internal MCP servers and agentic workflows connecting LLMs to production data and automated SLA monitoring.',
     ],
     bulletsEs: [
       'Armé desde cero el primer equipo de ingeniería de datos de Datawalt (3 ingenieros), liderando arquitectura, confiabilidad y conectores.',
-      'Arquitecto de Warp, nuestro reemplazo interno de Fivetran: 500+ empresas, 150+ fuentes (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB y >2.000M de filas diarias en ClickHouse y BigQuery a un costo >100x menor.',
+      'Arquitecto de Warp, nuestro reemplazo interno de Fivetran: 500+ empresas, 150+ fuentes (SBO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB y >2.000M de filas diarias en ClickHouse y BigQuery a un costo >100x menor.',
       'Diseñé cargas idempotentes, staging swaps atómicos, tablas de salud, frescura por niveles, conectores bidireccionales de ERP y aislamiento por cliente en GCP/Kubernetes.',
       'Construí servidores MCP internos y flujos agénticos que conectan LLMs con datos en producción y monitoreo automático de SLAs.',
     ],
@@ -48,12 +48,12 @@ export const roles: ExperienceRole[] = [
     datesEs: 'May 2024 - May 2025',
     bullets: [
       'Built dozens of star schemas and Power BI semantic models integrating ERP, CRM, HR, and sell-out data for mining, finance, and operations clients (Bagó, Enaex, Janssen, Canontex).',
-      'Created parametrized Power BI / DAX financial templates for SAP B1 and a unified multi-client HR star schema (Talana, GeoVictoria, Buk), plus custom visuals in Deneb (Vega).',
+      'Created parametrized Power BI / DAX financial templates for SBO and a unified multi-client HR star schema (Talana, GeoVictoria, Buk), plus custom visuals in Deneb (Vega).',
       'Cut BigQuery spend via INFORMATION_SCHEMA query auditing, partitioning, and materialized staging layers.',
     ],
     bulletsEs: [
       'Construí decenas de esquemas estrella y modelos semánticos en Power BI integrando ERP, CRM, RRHH y sell-out para clientes de minería, finanzas y operaciones (Bagó, Enaex, Janssen, Canontex).',
-      'Creé plantillas financieras parametrizadas de Power BI / DAX para SAP B1 y un modelo estrella unificado multi-cliente de RRHH (Talana, GeoVictoria, Buk), además de visualizaciones a medida en Deneb (Vega).',
+      'Creé plantillas financieras parametrizadas de Power BI / DAX para SBO y un modelo estrella unificado multi-cliente de RRHH (Talana, GeoVictoria, Buk), además de visualizaciones a medida en Deneb (Vega).',
       'Reduje costos en BigQuery mediante auditoría de consultas sobre INFORMATION_SCHEMA, particionamiento y capas de staging materializadas.',
     ],
   },

@@ -33,7 +33,7 @@ The strategies below apply when that blind spot is too wide.
 
 ## Strategy 1: Computed Column Signals
 
-Some transactional systems maintain computed columns on the header that change when detail rows mutate -- `PaidToDate`, `DocTotal`, `GrossProfitPercent` in SAP B1, for example. These columns are recalculated by the engine whenever a line is added, removed, or modified, even if `updated_at` doesn't fire.
+Some transactional systems maintain computed columns on the header that change when detail rows mutate -- `PaidToDate`, `DocTotal`, `GrossProfitPercent` in SBO, for example. These columns are recalculated by the engine whenever a line is added, removed, or modified, even if `updated_at` doesn't fire.
 
 If such a column exists, use it as a change signal on the header: compare the current value against the last extracted value, and re-extract all detail lines for headers where it differs.
 
@@ -52,7 +52,7 @@ WHERE ol.order_id IN (
 This turns a header-level computed column into an indirect change detection signal for the detail table, without hashing anything yourself. The limitation is that it only detects changes that affect the computed column -- a line status change that doesn't alter the total remains invisible.
 
 > **Audit the computed columns before trusting them**
-> Verify which detail-level changes actually trigger a recalculation. In SAP B1, `DocTotal` changes when quantities or prices change, but `PaidToDate` only changes on payment linkage. Match the column to the mutations you care about.
+> Verify which detail-level changes actually trigger a recalculation. In SBO, `DocTotal` changes when quantities or prices change, but `PaidToDate` only changes on payment linkage. Match the column to the mutations you care about.
 
 ---
 

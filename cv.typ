@@ -50,7 +50,7 @@ Data Engineering Lead at Datawalt. Built and lead a team of 3 and designed *Warp
 #section("Experience")
 
 #role("Data Engineering Lead", "Datawalt", "May 2025 - Present")
-- Designed and lead *Warp*: 150 enterprise integrations (SAP BO, S4/H, ECC, Softland, Odoo) replacing Fivetran and centralizing data in BigQuery and ClickHouse through real-time and batch pipelines.
+- Designed and lead *Warp*: 150 enterprise integrations (SBO, S4/H, ECC, Softland, Odoo) replacing Fivetran and centralizing data in BigQuery and ClickHouse through real-time and batch pipelines.
 - Built Datawalt's first data engineering team, now 3 people, focused on scalability, reliability and connector development.
 - Designed idempotent loads, staging swaps and safe backfills, with pipeline health and data freshness monitoring.
 - Developed bidirectional connectors for SAP, QAD and Dynamics 365; maintain per-client isolation on GCP and deployments through GitHub Actions with self-hosted runners.
@@ -58,7 +58,7 @@ Data Engineering Lead at Datawalt. Built and lead a team of 3 and designed *Warp
 
 #role("BI Developer", "Datawalt", "May 2024 - May 2025")
 - Built dozens of star schemas integrating HR, CRM, ERP and sell-out data, and Power BI semantic models for finance, mining and operations clients (Bagó, Enaex, Janssen, Canontex).
-- Created parameterized Power BI / DAX templates for SAP B1 financial reporting and a unified HR model (Talana, GeoVictoria, Buk), reusable across clients.
+- Created parameterized Power BI / DAX templates for SBO financial reporting and a unified HR model (Talana, GeoVictoria, Buk), reusable across clients.
 - Optimized BigQuery costs using INFORMATION_SCHEMA and materialized staging tables.
 
 // #role("Founder & Consultant", "Tucunar (independent)", "2026 - Present")
@@ -76,7 +76,7 @@ Data Engineering Lead at Datawalt. Built and lead a team of 3 and designed *Warp
 #section("Selected Projects")
 
 - *#link("https://www.datawalt.cl/soluciones/warp")[Warp]* - Architecture and development of Datawalt's integration platform: extracting, normalizing and publishing enterprise data for analytics. _Python | Go | BigQuery | ClickHouse._
-- *#link("https://www.datawalt.cl/sap-business-one")[SAP Business One Integration]* - SAP B1 / HANA data extraction, star-schema modeling and reusable financial reporting templates for clients. _SQL | BigQuery | Power BI | DAX._
+- *#link("https://www.datawalt.cl/sap-business-one")[SAP Business One Integration]* - SBO / HANA data extraction, star-schema modeling and reusable financial reporting templates for clients. _SQL | BigQuery | Power BI | DAX._
 
 // ─── Skills ──────────────────────────────────────────
 #section("Skills")

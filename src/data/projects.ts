@@ -43,7 +43,7 @@ export const projects: Project[] = [
     period: '2024-10 -> now',
     role: 'Data Engineering Lead',
     description:
-      'In-house replacement for Fivetran: 500+ companies, 150+ enterprise sources (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB and >2B rows processed daily on ClickHouse and BigQuery at >100x lower cost.',
+      'In-house replacement for Fivetran: 500+ companies, 150+ enterprise sources (SBO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB and >2B rows processed daily on ClickHouse and BigQuery at >100x lower cost.',
     achievements: [
       '500+ companies served across 150+ enterprise systems (~160,000 tables)',
       '>130 TB processed, ~22 TB written, >2B rows ingested and ~740k queries daily',
@@ -55,7 +55,7 @@ export const projects: Project[] = [
     periodEs: '2024-10 -> ahora',
     roleEs: 'Líder de Ingeniería de Datos',
     descriptionEs:
-      'Reemplazo interno de Fivetran: 500+ empresas, 150+ fuentes (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB y >2.000M de filas diarias en ClickHouse y BigQuery a un costo >100x menor.',
+      'Reemplazo interno de Fivetran: 500+ empresas, 150+ fuentes (SBO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB y >2.000M de filas diarias en ClickHouse y BigQuery a un costo >100x menor.',
     achievementsEs: [
       '500+ empresas sobre 150+ sistemas empresariales (~160.000 tablas)',
       '>130 TB procesados, ~22 TB escritos, >2.000M de filas cargadas y ~740 mil consultas diarias',
@@ -105,13 +105,13 @@ export const projects: Project[] = [
     period: '2024-12 -> 2025-03',
     role: 'BI Developer',
     description:
-      'Parametrized Power BI template for SAP B1 - multi-source star schema for financial reporting.',
-    achievements: ['Parametrized Power BI', 'SAP B1 multi-source'],
+      'Parametrized Power BI template for SBO - multi-source star schema for financial reporting.',
+    achievements: ['Parametrized Power BI', 'SBO multi-source'],
     publishedAt: new Date('2024-12-01'),
     roleEs: 'Desarrollador BI',
     descriptionEs:
-      'Plantilla parametrizada de Power BI para SAP B1, con esquema estrella multi-fuente para reportería financiera.',
-    achievementsEs: ['Power BI parametrizado', 'SAP B1 multi-fuente'],
+      'Plantilla parametrizada de Power BI para SBO, con esquema estrella multi-fuente para reportería financiera.',
+    achievementsEs: ['Power BI parametrizado', 'SBO multi-fuente'],
   },
   {
     category: 'work',

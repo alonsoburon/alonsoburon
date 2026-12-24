@@ -68,7 +68,7 @@ The classic complication is any header-detail pair like `invoices` / `invoice_li
 
 For header deletes, compare `invoice_id` sets between source and destination. For line deletes, compare `(invoice_id, line_num)` sets within each header that still exists, because a header that hasn't changed can still have lines removed underneath it -- and a cursor on the header's `updated_at` is blind to that entirely.
 
-The SAP B1 version of this is particularly nasty: removing a single `invoice_line` triggers a delete-and-reinsert of <span class="text-negative" style="font-weight:bold;">all surviving lines</span> with new `LineNum` values. The old line numbers are gone, the new ones look like fresh inserts, and a full ID comparison catches it while a cursor never will.
+The SBO version of this is particularly nasty: removing a single `invoice_line` triggers a delete-and-reinsert of <span class="text-negative" style="font-weight:bold;">all surviving lines</span> with new `LineNum` values. The old line numbers are gone, the new ones look like fresh inserts, and a full ID comparison catches it while a cursor never will.
 
 ---
 

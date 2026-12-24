@@ -97,7 +97,7 @@ Single underscores already appear inside names (`order_lines`), so `__` is an un
 | SQL Server `crm_main`, schema `dbo` | `dbo.customers` | `crm_main__dbo.customers` |
 | SQL Server `crm_main`, schema `sales` | `sales.leads` | `crm_main__sales.leads` |
 | MySQL `shopify_prod` (database = schema) | `orders` | `shopify_prod.orders` |
-| SAP B1 `sap_prod`, schema `dbo` | `dbo.OACT` | `sap_prod__dbo.OACT` |
+| SBO `sap_prod`, schema `dbo` | `dbo.OACT` | `sap_prod__dbo.OACT` |
 
 For MySQL and other engines where database and schema are the same thing, `connection__schema` collapses naturally -- `shopify_prod.orders` instead of `shopify_prod__shopify_prod.orders`. But when a connection has a single schema that isn't the only one it *could* have (SQL Server with just `dbo`, PostgreSQL with just `public`), keep the full `connection__schema` form anyway. `erp_prod.orders` reads cleaner than `erp_prod__public.orders` today, but the moment that server gets a second schema you're facing a rename across every table and every downstream reference. Use `connection__schema` from day one and the second schema slots in without touching anything that already exists.
 
@@ -111,7 +111,7 @@ Prefixing schemas with `raw_`, `bronze_`, or `landing_` marks the data layer: `r
 
 Systems like SAP name every table with codes that mean nothing outside the source -- `OACT`, `OINV`, `INV1`. The temptation to rename `OACT` to `chart_of_accounts` at load time is strong, especially when your analysts keep asking "what's OACT?", but that rename is a semantic transformation that crosses the conforming boundary. Land the source name, use table metadata (column descriptions, table comments) to explain what it means, and let consumers discover the mapping without a separate lookup table.
 
-We run a SAP B1 deployment where we landed everything raw at first -- one schema, hundreds of opaque tables. It worked until it didn't scale. The approach that survived:
+We run a SBO deployment where we landed everything raw at first -- one schema, hundreds of opaque tables. It worked until it didn't scale. The approach that survived:
 
 | Schema                     | What lives here                                        | How tables are named                                           |
 | -------------------------- | ------------------------------------------------------ | -------------------------------------------------------------- |
