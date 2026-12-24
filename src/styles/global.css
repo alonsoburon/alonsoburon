@@ -1,5 +1,21 @@
 /* Minimal readable stylesheet - 90s internet aesthetic with dark, amber & netscape themes. */
 
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --bg: #121212;
@@ -69,13 +85,16 @@ body {
   padding: 0 1.25rem 3rem;
   background: var(--bg);
   color: var(--fg);
+  font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono NFP", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.94rem;
   line-height: 1.6;
   overflow-wrap: break-word;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "liga" 1, "calt" 1;
 }
 
 :root[data-theme="amber"] body {
-  font-family: ui-monospace, "Cascadia Mono", "Liberation Mono", Menlo, monospace;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
 }
 
 h1, h2, h3, h4 {
@@ -161,6 +180,12 @@ dt {
 
 dd {
   margin: 0 0 0.25rem 1.25rem;
+}
+
+code, pre {
+  font-family: "JetBrains Mono", ui-monospace, "Liberation Mono", Menlo, monospace;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "liga" 1, "calt" 1;
 }
 
 code {

@@ -138,7 +138,7 @@ export const projects: Project[] = [
     source: 'foss',
     title: 'Tachylite',
     period: '2026-10',
-    role: 'creator',
+    role: 'solo',
     description:
       'Open-source, Rust-based desktop drop-in replacement for Obsidian (Tauri 2). Reads the same .obsidian/ vault format, resolves wikilinks, embeds and backlinks, and runs community plugins via a custom Obsidian API shim.',
     achievements: [
@@ -150,7 +150,6 @@ export const projects: Project[] = [
     publishedAt: new Date('2026-12-22'),
     featured: true,
     periodEs: '2026-10',
-    roleEs: 'creador',
     descriptionEs:
       'Reemplazo open-source de Obsidian en Rust (Tauri 2). Lee el mismo formato de bóveda .obsidian/, resuelve wikilinks, embeds y backlinks, y ejecuta plugins de la comunidad con un shim propio de la API de Obsidian.',
     achievementsEs: [
@@ -163,7 +162,7 @@ export const projects: Project[] = [
     source: 'foss',
     title: 'SCADA Simulator',
     period: '2026-10',
-    role: 'creator',
+    role: 'solo',
     description:
       'Synthetic industrial & mining operations world modeling 32 areas, ~200 equipment units and ~1,800 tags (copper concentrator, haulage fleet, underground ventilation, power/water networks), publishing live telemetry over Modbus TCP, OPC UA, MQTT and MCP.',
     achievements: [
@@ -175,7 +174,6 @@ export const projects: Project[] = [
     publishedAt: new Date('2026-11-14'),
     featured: true,
     periodEs: '2026-10',
-    roleEs: 'creador',
     descriptionEs:
       'Simulador sintético de operaciones industriales y mineras que modela 32 áreas, ~200 equipos y ~1.800 tags (concentradora de cobre, flota de extracción, ventilación subterránea, redes eléctrica e hídrica), publicando telemetría en vivo vía Modbus TCP, OPC UA, MQTT y MCP.',
     achievementsEs: [
@@ -188,7 +186,7 @@ export const projects: Project[] = [
     source: 'foss',
     title: 'Duct',
     period: '2026-11',
-    role: 'creator',
+    role: 'solo',
     description:
       'Open-source, local-first data platform built on DuckDB and DuckLake, written in Go with a Python SDK for user code.',
     achievements: [
@@ -199,7 +197,6 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/tucunar-labs/duct',
     publishedAt: new Date('2026-12-20'),
     periodEs: '2026-11',
-    roleEs: 'creador',
     descriptionEs:
       'Plataforma de datos open-source local-first sobre DuckDB y DuckLake, escrita en Go con un SDK en Python para código de usuario.',
     achievementsEs: [
