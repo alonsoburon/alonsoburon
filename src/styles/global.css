@@ -80,13 +80,13 @@ html {
 }
 
 body {
-  max-width: 44rem;
+  max-width: 52rem;
   margin: 2rem auto;
   padding: 0 1.25rem 3rem;
   background: var(--bg);
   color: var(--fg);
   font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono NFP", "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   line-height: 1.6;
   overflow-wrap: break-word;
   font-variant-ligatures: common-ligatures contextual;
@@ -94,7 +94,7 @@ body {
 }
 
 :root[data-theme="amber"] body {
-  font-size: 0.94rem;
+  font-size: 0.92rem;
 }
 
 h1, h2, h3, h4 {
@@ -132,13 +132,14 @@ header nav {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.5rem 1.5rem;
+  gap: 0.4rem 1rem;
+  font-size: 0.88rem;
 }
 
 header .nav-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.9rem;
+  gap: 0.2rem 0.75rem;
 }
 
 header .nav-tools {
