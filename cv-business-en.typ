@@ -75,7 +75,7 @@ Business solutions consultant with experience supporting approximately 20 compan
   row-gutter: 0.35em,
   text(weight: "bold")[Consulting], [Requirements gathering · Process analysis · Translating needs into solutions],
   text(weight: "bold")[Processes], [Contracts · Maintenance · Procurement and sales · Production · Inventory and costing],
-  text(weight: "bold")[Systems], [SAP Business One · SAP HANA · Softland · Odoo · Power BI],
+  text(weight: "bold")[Systems], [SAP BO · S4/H · ECC · Softland · Odoo · Power BI],
   text(weight: "bold")[Languages], [Spanish: native · English: expert proficiency],
 )
 

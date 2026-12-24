@@ -43,7 +43,7 @@ export const projects: Project[] = [
     period: '2024-10 → now',
     role: 'Data Engineering Lead',
     description:
-      'In-house EtLT platform serving 500+ companies across 150+ enterprise sources (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365), replacing Fivetran while processing >130 TB and >2B rows daily across ClickHouse and BigQuery.',
+      'In-house EtLT platform serving 500+ companies across 150+ enterprise sources (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), replacing Fivetran while processing >130 TB and >2B rows daily across ClickHouse and BigQuery.',
     achievements: [
       '500+ companies served across 150+ enterprise systems (~160,000 tables)',
       '>130 TB processed, ~22 TB written, >2B rows ingested and ~740k queries daily',
@@ -55,7 +55,7 @@ export const projects: Project[] = [
     periodEs: '2024-10 → ahora',
     roleEs: 'Líder de Ingeniería de Datos',
     descriptionEs:
-      'Plataforma EtLT interna que atiende a más de 500 empresas sobre 150+ fuentes empresariales (SAP B1, HANA, Softland, Odoo, QAD, Dynamics 365), reemplazando a Fivetran mientras procesa >130 TB y >2.000M de filas al día en ClickHouse y BigQuery.',
+      'Plataforma EtLT interna que atiende a más de 500 empresas sobre 150+ fuentes empresariales (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), reemplazando a Fivetran mientras procesa >130 TB y >2.000M de filas al día en ClickHouse y BigQuery.',
     achievementsEs: [
       '500+ empresas sobre 150+ sistemas empresariales (~160.000 tablas)',
       '>130 TB procesados, ~22 TB escritos, >2.000M de filas cargadas y ~740 mil consultas diarias',

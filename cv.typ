@@ -50,7 +50,7 @@ Data Engineering Lead at Datawalt. Built and lead a team of 3 and designed *Warp
 #section("Experience")
 
 #role("Data Engineering Lead", "Datawalt", "May 2025 - Present")
-- Designed and lead *Warp*: 150 enterprise integrations (SAP B1, HANA, Softland, Odoo) replacing Fivetran and centralizing data in BigQuery and ClickHouse through real-time and batch pipelines.
+- Designed and lead *Warp*: 150 enterprise integrations (SAP BO, S4/H, ECC, Softland, Odoo) replacing Fivetran and centralizing data in BigQuery and ClickHouse through real-time and batch pipelines.
 - Built Datawalt's first data engineering team, now 3 people, focused on scalability, reliability and connector development.
 - Designed idempotent loads, staging swaps and safe backfills, with pipeline health and data freshness monitoring.
 - Developed bidirectional connectors for SAP, QAD and Dynamics 365; maintain per-client isolation on GCP and deployments through GitHub Actions with self-hosted runners.

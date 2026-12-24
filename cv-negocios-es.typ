@@ -75,7 +75,7 @@ Consultor de soluciones de negocio con experiencia acompañando a cerca de 20 em
   row-gutter: 0.35em,
   text(weight: "bold")[Consultoría], [Levantamiento de requerimientos · Análisis de procesos · Traducción de necesidades a soluciones],
   text(weight: "bold")[Procesos], [Contratos · Mantenimiento · Compras y ventas · Producción · Inventario y costos],
-  text(weight: "bold")[Sistemas], [SAP Business One · SAP HANA · Softland · Odoo · Power BI],
+  text(weight: "bold")[Sistemas], [SAP BO · S4/H · ECC · Softland · Odoo · Power BI],
   text(weight: "bold")[Idiomas], [Español: nativo · Inglés: experto],
 )
 
