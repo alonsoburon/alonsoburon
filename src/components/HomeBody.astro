@@ -46,9 +46,14 @@ function shortDate(d: string) {
 <p>{t.p2}</p>
 
 <p>
-  {t.p3BeforeBook}{' '}
-  <a href={routes.book[lang]}>{t.bookTitle}</a>{t.p3AfterBook}{' '}
+  {t.p3}{' '}
   <a href={lang === 'es' ? '/cv-es.pdf' : '/cv.pdf'}>{t.cvPdf}</a> | <a href={routes.contact[lang]}>{t.contactLink}</a>
+</p>
+
+<h2>{t.bookHeading}</h2>
+<p>
+  {t.bookDesc}{' '}
+  <a href={routes.book[lang]}>{t.bookRead} -></a> | <a href="/ecl-patterns.pdf">{t.bookPdf}</a>
 </p>
 
 <h2>{t.projectsTitle}</h2>

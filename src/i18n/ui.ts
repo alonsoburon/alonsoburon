@@ -33,12 +33,15 @@ export const ui = {
       p1AfterLink:
         ' in Santiago, Chile. I built the data engineering team (3 engineers) and architect Warp, our in-house replacement for Fivetran.',
       p2: 'Warp serves 500+ companies across 150+ enterprise systems (SBO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), processing >130 TB and >2B rows daily on ClickHouse and BigQuery at >100x lower cost.',
-      p3BeforeBook: 'Classically trained composer turned data & systems engineer. I wrote',
-      bookTitle: 'ECL Patterns',
-      p3AfterBook:
-        ' (72-chapter book, free) and build open-source tools in Rust, Go, Python, and Kotlin.',
+      p3: 'Classically trained composer turned data & systems engineer. Outside of work I build open-source tools in Rust, Go, Python, and Kotlin.',
       cvPdf: 'CV (PDF)',
       contactLink: 'Contact',
+
+      bookHeading: 'Book: ECL Patterns',
+      bookDesc:
+        'A free 72-chapter handbook on moving data from transactional systems to analytical warehouses without losing your mind. Covers full replace, incremental extraction, conforming, failure recovery, and cost control.',
+      bookRead: 'Read online',
+      bookPdf: 'PDF (4.2 MB)',
 
       projectsTitle: 'Selected projects',
       projectsAll: 'All projects',
@@ -116,12 +119,15 @@ export const ui = {
       p1AfterLink:
         ', en Santiago, Chile. Armé el equipo de ingeniería de datos (3 ingenieros) y soy el arquitecto de Warp, nuestro reemplazo interno de Fivetran.',
       p2: 'Warp atiende a más de 500 empresas sobre 150+ sistemas (SBO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), procesando >130 TB y >2.000M de filas diarias en ClickHouse y BigQuery a un costo >100x menor.',
-      p3BeforeBook: 'Compositor clásico convertido en ingeniero de datos y sistemas. Escribí',
-      bookTitle: 'ECL Patterns',
-      p3AfterBook:
-        ' (libro de 72 capítulos, gratis, en inglés) y construyo herramientas open-source en Rust, Go, Python y Kotlin.',
+      p3: 'Compositor clásico convertido en ingeniero de datos y sistemas. Fuera del trabajo construyo herramientas open-source en Rust, Go, Python y Kotlin.',
       cvPdf: 'CV (PDF)',
       contactLink: 'Contacto',
+
+      bookHeading: 'Libro: ECL Patterns (EN)',
+      bookDesc:
+        'Manual gratuito de 72 capítulos sobre cómo mover datos desde sistemas transaccionales hacia warehouses analíticos sin perder la cabeza. Cubre full replace, extracción incremental, conforming, recuperación ante fallas y control de costos.',
+      bookRead: 'Leer online',
+      bookPdf: 'PDF (4.2 MB)',
 
       projectsTitle: 'Proyectos destacados',
       projectsAll: 'Todos los proyectos',
