@@ -103,10 +103,10 @@ In SAP B1, removing a single `invoice_line` triggers a delete+reinsert of ALL su
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. any source → BigQuery)**
+> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
 > The source-side `SELECT id` is the bottleneck -- a full table scan on a transactional engine. The destination-side comparison is cheap (single-column scan). Land source IDs into a staging table and run the diff in the destination to avoid pulling large ID sets through the orchestrator. For propagation, soft-delete is a metadata update on the destination -- see [Merge / Upsert](/book/0403-merge-upsert).
 
-> **- Transactional → Transactional (e.g. any source → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
 > Both sides are cheap for ID extraction if the primary key is indexed (it always is). The comparison can run in either system. `DELETE FROM destination WHERE id IN (...)` is a natural fit here -- transactional engines handle point deletes efficiently.
 
 ---

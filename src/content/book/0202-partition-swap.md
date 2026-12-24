@@ -37,7 +37,7 @@ Load everything to a staging table on the destination. Validate. Then replace th
 
 ```mermaid
 flowchart TD
-    src_events["Source: events<br/>start_date → end_date"] -->|one extraction pass| gate{"Extraction<br/>succeeded?"}
+    src_events["Source: events<br/>start_date -> end_date"] -->|one extraction pass| gate{"Extraction<br/>succeeded?"}
     gate -->|error| abort1["Abort -- staging never touched"]
     gate -->|success| stg["Staging: stg_events"]
     stg -->|validate| checks{"Row count<br/>Null checks"}
@@ -160,10 +160,10 @@ Late-arriving data adds another dimension: rows for prior dates arriving today b
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. PostgreSQL → BigQuery)**
+> **- Transactional -> Columnar (e.g. PostgreSQL -> BigQuery)**
 > Primary use case. Columnar destinations are built for partitioned loads. One staging load + N partition operations per job. BigQuery partition copy is near-free compared to any DML option.
 
-> **- Transactional → Transactional (e.g. PostgreSQL → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. PostgreSQL -> PostgreSQL)**
 > Transactional destinations have no columnar partition concept. Equivalent: `DELETE WHERE partition_key BETWEEN :start AND :end` then bulk INSERT from staging, inside a transaction. Less elegant but achieves the same scoped replace with the same atomicity guarantee.
 
 ## Related Patterns

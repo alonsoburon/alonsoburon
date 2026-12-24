@@ -53,7 +53,7 @@ These conditions may or may not need attention depending on two filters: whether
 
 **Row count deviation** -- if the table uses hard-delete detection ([0306](/book/0306-hard-delete-detection)) or reconciliation with auto-recovery, the pipeline handles it. Alert when the discrepancy exceeds the threshold *and* no automatic pattern resolves it ([0614](/book/0614-reconciliation-patterns)). On low-importance tables, even an unhandled deviation can wait for the morning review.
 
-**Schema drift** is nuanced. New columns with an `evolve` policy are accepted automatically -- log them, don't alert. Dropped columns deserve an alert even with `evolve`, because a missing column can break downstream queries silently and an `evolve` policy should reject column removal anyway. Type changes depend on direction: widening (INT → BIGINT) is usually safe; narrowing or type-class changes (INT → VARCHAR) are probably a problem. See [0609](/book/0609-data-contracts) for the policy framework.
+**Schema drift** is nuanced. New columns with an `evolve` policy are accepted automatically -- log them, don't alert. Dropped columns deserve an alert even with `evolve`, because a missing column can break downstream queries silently and an `evolve` policy should reject column removal anyway. Type changes depend on direction: widening (INT -> BIGINT) is usually safe; narrowing or type-class changes (INT -> VARCHAR) are probably a problem. See [0609](/book/0609-data-contracts) for the policy framework.
 
 ### Never Alert
 
@@ -90,7 +90,7 @@ Every alert should tell the responder what to do next -- or at least where to lo
 > Schema drift on a lookup table and a total load failure on `orders` are not the same event. If everything is "Error," nothing is -- the on-call engineer can't prioritize and will eventually stop responding to any of them.
 
 > **Don't alert without an escalation path**
-> A warning that persists for 3 consecutive days is no longer a warning -- it's either a real problem being ignored or a miscalibrated threshold. Build automatic severity promotion: warning → error after N consecutive violations. If a threshold triggers daily and nobody investigates, the threshold is wrong, not the data.
+> A warning that persists for 3 consecutive days is no longer a warning -- it's either a real problem being ignored or a miscalibrated threshold. Build automatic severity promotion: warning -> error after N consecutive violations. If a threshold triggers daily and nobody investigates, the threshold is wrong, not the data.
 
 ## What Comes Next
 

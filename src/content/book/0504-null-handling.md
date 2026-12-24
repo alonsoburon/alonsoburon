@@ -66,10 +66,10 @@ These are real, and you should document them -- but they're not your problem to 
 
 ## By Corridor
 
-> **- Transactional → Columnar**
+> **- Transactional -> Columnar**
 > Columnar destinations are permissive with NULLs -- BigQuery, Snowflake, ClickHouse, and Redshift all accept NULL in any column regardless of the DDL. There's no NOT NULL enforcement to worry about, so NULLs from the source land without friction. The downstream behavior differences (GROUP BY, COUNT) are the consumer's responsibility.
 
-> **- Transactional → Transactional**
+> **- Transactional -> Transactional**
 > Transactional destinations *can* enforce NOT NULL. If the destination schema has NOT NULL constraints and the source has NULLs, the load fails -- and that's a schema mismatch to resolve by adjusting the destination DDL, not a reason to COALESCE in the extraction. If you genuinely need NOT NULL at the destination (for FK integrity or application requirements), make that a conscious decision and handle the NULLs explicitly in a documented transformation step, not silently in the ECL layer.
 
 ---

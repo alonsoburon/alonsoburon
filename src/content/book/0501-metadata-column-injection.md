@@ -126,10 +126,10 @@ For `_extracted_at` and `_batch_id`, the source query is almost always the right
 
 ## By Corridor
 
-> **- Transactional → Columnar**
+> **- Transactional -> Columnar**
 > No special considerations. Columnar destinations accept new columns without issue. If you're using [0404](/book/0404-append-and-materialize), `_extracted_at` is the dedup ordering key -- make sure it's populated on every row.
 
-> **- Transactional → Transactional**
+> **- Transactional -> Transactional**
 > Same approach. One advantage: if you need to add metadata columns to an existing destination table retroactively, `ALTER TABLE ADD COLUMN` is cheap and instant on most transactional engines. On columnar engines it's also cheap, but backfilling the column for historical rows is more expensive.
 
 ---

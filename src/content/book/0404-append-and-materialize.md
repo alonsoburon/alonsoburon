@@ -170,17 +170,17 @@ See [0706](/book/0706-point-in-time-from-events) for the full treatment of point
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. any source → BigQuery)**
+> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
 > This is the primary corridor for this pattern -- columnar engines are where MERGE is expensive and append is cheap. Partition `orders_log` by `_extracted_at` (date) for retention management and cluster by `order_id` for dedup performance. BigQuery storage at ~$0.02/GB/month means the log overhead is affordable when the window is a small fraction of the table, but monitor growth -- a large window on a large table accumulates fast.
 
-> **- Transactional → Transactional (e.g. any source → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
 > Less common here because `INSERT ... ON CONFLICT` is already cheap on transactional engines -- the MERGE cost ceiling that motivates this pattern doesn't exist. Use append-and-materialize on PostgreSQL when the auditing use case justifies the overhead.
 
 ---
 
 ## Related Patterns
 
-- [Purity vs. Freshness](/book/0108-purity-vs-freshness) -- the tradeoff this pattern optimizes: cheaper loads → higher frequency → less drift → more purity
+- [Purity vs. Freshness](/book/0108-purity-vs-freshness) -- the tradeoff this pattern optimizes: cheaper loads -> higher frequency -> less drift -> more purity
 - [Append-Only Load](/book/0402-append-only) -- the simpler case where the source is immutable and no dedup is needed
 - [Merge / Upsert](/book/0403-merge-upsert) -- the per-run cost ceiling this pattern removes
 - [Hybrid Append-Merge](/book/0405-hybrid-append-merge) -- append for history + MERGE for current state, when the read-side cost of the dedup view is too high

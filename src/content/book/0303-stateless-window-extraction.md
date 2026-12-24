@@ -100,10 +100,10 @@ Load with append-and-materialize ([0404](/book/0404-append-and-materialize)) to 
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. any source → BigQuery)**
+> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
 > The source query is cheap (indexed `updated_at` scan). The load cost is where window size and run frequency multiply -- see [Merge / Upsert](/book/0403-merge-upsert) and [Cost Monitoring](/book/0603-cost-monitoring). MySQL `DATETIME` second-level precision is a non-issue with a window measured in days.
 
-> **- Transactional → Transactional (e.g. any source → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
 > Cheap on both sides. The source query is the same indexed scan. Load cost scales with batch size, not table size -- high-frequency runs are viable here. See [Merge / Upsert](/book/0403-merge-upsert) for the upsert mechanics.
 
 ---

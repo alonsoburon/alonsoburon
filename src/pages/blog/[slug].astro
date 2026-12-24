@@ -51,16 +51,16 @@ const readMin = Math.max(1, Math.round(wordCount / 220));
   }}
 >
   <p class="meta">
-    <a href="/blog">← Writing</a>
-    {chapter && ` · ECL Field Guide - Chapter ${chapter} of 10`}
+    <a href="/blog"><- Writing</a>
+    {chapter && ` | ECL Field Guide - Chapter ${chapter} of 10`}
   </p>
 
   <h1>{post.data.title}</h1>
 
   <p class="meta">
-    {post.data.date} · {readMin} min read
-    {post.data.tags && post.data.tags.length > 0 && ` · ${post.data.tags.map((t: string) => `#${t}`).join(' ')}`}
-    {' · '}
+    {post.data.date} | {readMin} min read
+    {post.data.tags && post.data.tags.length > 0 && ` | ${post.data.tags.map((t: string) => `#${t}`).join(' ')}`}
+    {' | '}
     <a href={`/blog/${post.slug}.md`}>raw .md</a>
   </p>
 
@@ -74,13 +74,13 @@ const readMin = Math.max(1, Math.round(wordCount / 220));
 
   <nav class="chapter-nav" aria-label="Post navigation">
     <span>
-      {prev && <a href={`/blog/${prev.slug}`}>← {prev.data.title}</a>}
+      {prev && <a href={`/blog/${prev.slug}`}><- {prev.data.title}</a>}
     </span>
     <span>
       <a href="/blog">Index</a>
     </span>
     <span>
-      {next && <a href={`/blog/${next.slug}`}>{next.data.title} →</a>}
+      {next && <a href={`/blog/${next.slug}`}>{next.data.title} -></a>}
     </span>
   </nav>
 </Layout>

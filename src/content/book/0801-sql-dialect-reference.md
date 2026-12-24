@@ -410,7 +410,7 @@ See [0507](/book/0507-nested-data-and-json) for conforming strategy.
 | Operation | BigQuery | Snowflake | ClickHouse | Redshift |
 |---|---|---|---|---|
 | ADD COLUMN | Instant | Fast (metadata) | Metadata-only for MergeTree | Cheap if added at end |
-| Type widening | Compatible pairs (`INT64` → `NUMERIC`) | VARCHAR width increase OK | Some widening via `MODIFY COLUMN` | Requires full table rebuild |
+| Type widening | Compatible pairs (`INT64` -> `NUMERIC`) | VARCHAR width increase OK | Some widening via `MODIFY COLUMN` | Requires full table rebuild |
 | DROP COLUMN | Destructive (breaks `SELECT *` downstream) | Fast | Supported | Supported |
 | Column limit | 10,000 | No hard limit | No hard limit | 1,600 |
 | Key limitation | -- | CLONE picks up new columns automatically | `ORDER BY` key fixed at creation | Sort/dist keys fixed at creation |

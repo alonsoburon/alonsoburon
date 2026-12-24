@@ -31,8 +31,8 @@ flowchart TD
     A["Operation on data"] --> B{"Changes<br>business meaning?"}
     B -->|yes| C["Transforming<br>belong downstream"]
     B -->|no| D{"Only your pipeline<br>needs it?"}
-    D -->|yes| E["Conforming<br>_cursor_at · _header_id"]
-    D -->|no| F["Conforming<br>cast · null · tz · encode · hash"]
+    D -->|yes| E["Conforming<br>_cursor_at | _header_id"]
+    D -->|no| F["Conforming<br>cast | null | tz | encode | hash"]
 ```
 
 ## The Conforming Checklist

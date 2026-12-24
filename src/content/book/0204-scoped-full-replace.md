@@ -23,8 +23,8 @@ flowchart TD
     extract --> stg["Staging: stg_orders"]
     stg --> validate{"Validate"}
     validate -->|fail| abort["Abort -- production untouched"]
-    validate -->|pass| swap["Partition swap<br/>scope_start → today"]
-    swap --> managed["Managed zone replaced<br/>complete · idempotent"]
+    validate -->|pass| swap["Partition swap<br/>scope_start -> today"]
+    swap --> managed["Managed zone replaced<br/>complete | idempotent"]
     frozen["Frozen zone<br/>doc_date < scope_start<br/>loaded once, never touched"] -.->|left intact| managed
 ```
 
@@ -32,7 +32,7 @@ flowchart TD
 
 **Extract within scope.** Pull only rows where the scope field falls inside the declared window. The source query is bounded -- no full-table scan.
 
-**Replace the managed zone.** Use partition swap ([Partition Swap](/book/0202-partition-swap)) to replace every partition in `scope_start → today`. The frozen zone is never part of the destination operation.
+**Replace the managed zone.** Use partition swap ([Partition Swap](/book/0202-partition-swap)) to replace every partition in `scope_start -> today`. The frozen zone is never part of the destination operation.
 
 ## Defining the Scope
 
@@ -49,7 +49,7 @@ Three ways to anchor `scope_start`:
 
 | Anchor             | Definition                                             | When to use                                                                                                                         |
 | ------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Start of last year | `DATE_TRUNC('year', CURRENT_DATE - INTERVAL '1 year')` | Accounting data with open/closed fiscal years. Year boundaries are natural partition boundaries. Window grows Jan→Dec then resets.  |
+| Start of last year | `DATE_TRUNC('year', CURRENT_DATE - INTERVAL '1 year')` | Accounting data with open/closed fiscal years. Year boundaries are natural partition boundaries. Window grows Jan->Dec then resets.  |
 | Fixed date         | `'2025-01-01'`                                         | History before that date is known bad, migrated from another system, or simply not needed. Stable until you change it deliberately. |
 | Rolling offset     | Last N days                                            | Different pattern -- see [Rolling Window Replace](/book/0205-rolling-window-replace).                     |
 
@@ -116,7 +116,7 @@ flowchart LR
 
 **Cold zone** (2+ years ago): Data is almost certainly stable. Replace weekly -- one extraction pass covers the full cold range, partition swap replaces those partitions. Cost is low because the source query is bounded and runs once a week.
 
-**Warm zone** (current year including last 7 days): Daily full replace via partition swap, `scope_start → today`. The overlap with the hot zone is intentional -- the nightly warm run is the purity reset for the week. Hard deletes, retroactive corrections, and incremental drift all get wiped. Any row the intraday incremental got wrong is corrected by morning.
+**Warm zone** (current year including last 7 days): Daily full replace via partition swap, `scope_start -> today`. The overlap with the hot zone is intentional -- the nightly warm run is the purity reset for the week. Hard deletes, retroactive corrections, and incremental drift all get wiped. Any row the intraday incremental got wrong is corrected by morning.
 
 **Hot zone** (last 7 days): Intraday incremental runs every hour or few hours, merging only changed rows. It doesn't need delete detection, no lookback window, no complexity -- because the nightly warm replace corrects everything the incremental missed. The incremental is a freshness layer, not the source of truth.
 
@@ -127,10 +127,10 @@ Three pipelines, one table, each running at the cadence that matches the data's 
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. PostgreSQL → BigQuery)**
+> **- Transactional -> Columnar (e.g. PostgreSQL -> BigQuery)**
 > Natural fit. The frozen zone lives in historical partitions that are never touched. Partition swap handles the managed zone. Ensure `scope_start` aligns with a partition date -- splitting a partition between managed and frozen creates a partial-partition edge case on BigQuery.
 
-> **- Transactional → Transactional (e.g. PostgreSQL → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. PostgreSQL -> PostgreSQL)**
 > Same logic, different destination operation: `DELETE FROM orders WHERE created_at >= :scope_start` followed by bulk INSERT from staging, inside a transaction. Rows before `scope_start` are outside the DELETE range and untouched. The same scope documentation requirement applies.
 
 ## Related Patterns

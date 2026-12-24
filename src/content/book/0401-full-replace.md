@@ -43,7 +43,7 @@ flowchart TD
     src["Extracted data"] --> stg["Load to staging table"]
     stg --> validate{"Validate:<br>row count, nulls,<br>% change vs prod"}
     validate -->|fail| abort["Abort<br>staging left for inspection<br>prod untouched"]
-    validate -->|pass| swap["Swap staging → production"]
+    validate -->|pass| swap["Swap staging -> production"]
     swap --> tgt["Production replaced<br>no empty window"]
 ```
 
@@ -114,10 +114,10 @@ All three are idempotent -- rerunning the same extraction and load produces the 
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. any source → BigQuery)**
+> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
 > Staging swap is the standard for mutable tables. Partition swap for partitioned tables where only a slice needs replacing. Truncate + insert is viable for small reference tables loaded outside business hours. On BigQuery, prefer `bq cp` over DML for both staging swap and partition swap -- copy jobs are free (no slot consumption, no bytes-scanned charge) for same-region operations.
 
-> **- Transactional → Transactional (e.g. any source → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
 > All three mechanisms work cleanly. PostgreSQL's transactional TRUNCATE makes truncate + insert atomic for free -- a significant advantage over columnar destinations. For staging swap, the `RENAME` approach inside a transaction is atomic and instant. One caveat: foreign keys referencing the production table will break during the rename. Disable FK checks or drop and recreate constraints as part of the swap if other tables reference the target.
 
 ---

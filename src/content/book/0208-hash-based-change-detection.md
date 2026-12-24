@@ -54,7 +54,7 @@ FROM products;
 
 The naive implementation reads every source row to compute hashes -- the same cost as a full replace at source. The win is on the destination side: fewer writes, less DML cost, smaller staging loads.
 
-Combined with [0204](/book/0204-scoped-full-replace), the source scan shrinks too. Scope the hash comparison to the managed zone -- rows within `scope_start → today`. Frozen history is never read or compared. You get the source-side savings of scoped replace and the destination-side savings of hash filtering in one pipeline.
+Combined with [0204](/book/0204-scoped-full-replace), the source scan shrinks too. Scope the hash comparison to the managed zone -- rows within `scope_start -> today`. Frozen history is never read or compared. You get the source-side savings of scoped replace and the destination-side savings of hash filtering in one pipeline.
 
 ## Where Hash State Lives
 
@@ -111,14 +111,14 @@ The frozen zone's hashes don't need to be maintained -- those rows are immutable
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. PostgreSQL → BigQuery)**
+> **- Transactional -> Columnar (e.g. PostgreSQL -> BigQuery)**
 > Hash comparison reduces the set of rows you need to write -- but it does not reduce the cost of writing them. On BigQuery, a MERGE that touches 10 rows still rewrites the entire partition containing those rows. On Snowflake, a MERGE still consumes warehouse time proportional to the scan, not the row count. The win from hash detection in columnar is narrowing **which partitions** you touch, not the cost per partition once you do.
 >
 > The practical approach: after hash comparison, identify which partitions contain changed rows, then use partition swap ([0202](/book/0202-partition-swap)) to replace only those partitions via staging. You avoid the DML concurrency constraints (BigQuery's 2-concurrent MERGE limit) and replace entire partitions cleanly rather than doing in-place mutations. Reach for MERGE only when the changed rows span too many partitions to swap individually, and accept the cost explicitly.
 >
 > If using `_source_hash` on the destination for comparison, reading that column on BigQuery costs bytes scanned. For large tables, storing hashes in an orchestrator state store is cheaper.
 
-> **- Transactional → Transactional (e.g. PostgreSQL → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. PostgreSQL -> PostgreSQL)**
 > `_source_hash` on the destination is cheap -- a column scan on a transactional DB with an index is fast. Compare via JOIN, upsert changed rows by PK with `ON CONFLICT DO UPDATE`, delete missing PKs. The destination enforces the PK, so the upsert is safe. Simpler than the columnar case.
 
 ## Related Patterns

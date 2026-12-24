@@ -109,10 +109,10 @@ For detail tables where even these approaches aren't enough, see [Detail Without
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. any source → BigQuery)**
+> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
 > The join runs on the source, so extraction cost is a source-side index scan. Wide detail tables (many columns per line) amplify the load cost even for moderate row counts -- see [Merge / Upsert](/book/0403-merge-upsert) and [Cost Monitoring](/book/0603-cost-monitoring).
 
-> **- Transactional → Transactional (e.g. any source → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
 > Cheap on both sides. Extraction is the same index scan. The composite key (`order_id, line_num`) must be indexed on the destination for the upsert to perform -- see [Merge / Upsert](/book/0403-merge-upsert).
 
 ---

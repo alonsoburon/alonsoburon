@@ -24,7 +24,7 @@
   grid(
     columns: (1fr, auto),
     align: (left, right),
-    [*#title* · #text(fill: accent, org)],
+    [*#title* | #text(fill: accent, org)],
     text(fill: muted, dates)
   )
 }
@@ -34,9 +34,9 @@
   #text(size: 20pt, weight: "bold")[Alonso Burón Ardiles]
   #v(-0.4em)
   #text(size: 9pt)[
-    Santiago, Chile · #link("tel:+56959058121")[+56 9 5905 8121] · #link("mailto:alonso.buron@proton.me")[alonso.buron\@proton.me] \
-    #link("https://alonsoburon.cl")[alonsoburon.cl] ·
-    #link("https://linkedin.com/in/alonsoburon")[linkedin/alonsoburon] ·
+    Santiago, Chile | #link("tel:+56959058121")[+56 9 5905 8121] | #link("mailto:alonso.buron@proton.me")[alonso.buron\@proton.me] \
+    #link("https://alonsoburon.cl")[alonsoburon.cl] |
+    #link("https://linkedin.com/in/alonsoburon")[linkedin/alonsoburon] |
     #link("https://github.com/alonsoburon")[github/alonsoburon]
   ]
 ]
@@ -73,10 +73,10 @@ Business solutions consultant with experience supporting approximately 20 compan
   columns: (auto, 1fr),
   column-gutter: 0.6em,
   row-gutter: 0.35em,
-  text(weight: "bold")[Consulting], [Requirements gathering · Process analysis · Translating needs into solutions],
-  text(weight: "bold")[Processes], [Contracts · Maintenance · Procurement and sales · Production · Inventory and costing],
-  text(weight: "bold")[Systems], [SAP BO · S4/H · ECC · Softland · Odoo · Power BI],
-  text(weight: "bold")[Languages], [Spanish: native · English: expert proficiency],
+  text(weight: "bold")[Consulting], [Requirements gathering | Process analysis | Translating needs into solutions],
+  text(weight: "bold")[Processes], [Contracts | Maintenance | Procurement and sales | Production | Inventory and costing],
+  text(weight: "bold")[Systems], [SAP BO | S4/H | ECC | Softland | Odoo | Power BI],
+  text(weight: "bold")[Languages], [Spanish: native | English: expert proficiency],
 )
 
 // ─── Education ───────────────────────────────────────

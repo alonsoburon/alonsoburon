@@ -111,10 +111,10 @@ A pipeline that fails silently is worse than one that fails loudly. Your orchest
 
 ## By Corridor
 
-> **- Transactional → Columnar**
+> **- Transactional -> Columnar**
 > The cursor-and-confirmation gap is wider here because columnar engines don't support cross-table transactions -- you can't atomically write data and advance a cursor in a single commit. Rely on idempotent loads (MERGE or append + dedup view) so the reprocessing path after a gap is always safe. External freshness monitoring is especially important because columnar loads are often async (BigQuery load jobs, Snowflake COPY INTO) and can fail silently.
 
-> **- Transactional → Transactional**
+> **- Transactional -> Transactional**
 > Transactional engines allow atomic cursor advancement: write the data and update the cursor in the same transaction, making the confirmation gap effectively zero. This is the simplest path to reliable loads -- if you can use it, do. Partial load recovery is also simpler because you can wrap the entire batch in a single transaction and roll back on failure.
 
 ---

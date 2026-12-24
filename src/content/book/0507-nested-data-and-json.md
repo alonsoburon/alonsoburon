@@ -64,7 +64,7 @@ Not all BI tools handle nested data the same way, and that's worth understanding
 
 **Tools that struggle with JSON.** Power BI's handling of nested fields is limited -- it can expand JSON into columns, but the experience is clunky and the performance degrades with deeply nested structures. Some reporting tools expect flat tabular data and have no JSON path support at all.
 
-But here's the thing: the same consumers who can't handle JSON often can't handle joins either. Normalizing the JSON into 5 relational tables and expecting a business analyst to JOIN `order` → `order__details` → `order__details__items` correctly is optimistic. You've traded one problem (they can't query JSON) for another (they can't join tables), and the second problem is arguably worse because wrong joins produce silently incorrect results while failing to query JSON produces an error.
+But here's the thing: the same consumers who can't handle JSON often can't handle joins either. Normalizing the JSON into 5 relational tables and expecting a business analyst to JOIN `order` -> `order__details` -> `order__details__items` correctly is optimistic. You've traded one problem (they can't query JSON) for another (they can't join tables), and the second problem is arguably worse because wrong joins produce silently incorrect results while failing to query JSON produces an error.
 
 If the consumer truly can't work with JSON, the answer is a downstream transformation -- a view or materialized table that flattens the JSON into the shape the consumer needs. That's a serving concern ([0703](/book/0703-pre-built-views)), not an ECL concern. The ECL layer lands the data; the serving layer shapes it for consumption.
 
@@ -91,17 +91,17 @@ If you must use a typed `STRUCT` (because the destination requires it or because
 
 ## By Corridor
 
-> **- Transactional → Columnar**
+> **- Transactional -> Columnar**
 > Native JSON support varies significantly:
 > - **BigQuery**: `JSON` type (schema-on-read, recommended) or `STRUCT`/`REPEATED` (typed, schema-on-write). Use `JSON` for mutating data, `STRUCT` only when the schema is genuinely stable and you need the query performance. Landing as `STRING` is always safe.
 > - **Snowflake**: `VARIANT` is schema-on-read and handles arbitrary JSON natively. The natural choice -- it's flexible, queryable, and doesn't break on schema changes.
 > - **ClickHouse**: `JSON` type (experimental in recent versions) or `String`. ClickHouse's JSON support is less mature -- `String` with `JSONExtract*` functions is the safe choice.
 > - **Redshift**: `SUPER` type accepts semi-structured data. Queryable with `PartiQL` syntax.
 
-> **- Transactional → Transactional**
+> **- Transactional -> Transactional**
 > Usually straightforward:
-> - **PostgreSQL → PostgreSQL**: `JSONB` → `JSONB`. Native, queryable, indexed with GIN indexes. Zero conversion needed.
-> - **MySQL → MySQL / PostgreSQL**: MySQL `JSON` → PostgreSQL `JSONB`. Both accept arbitrary JSON. The query syntax differs (`->` vs `->>` semantics) but the data transfers as-is.
+> - **PostgreSQL -> PostgreSQL**: `JSONB` -> `JSONB`. Native, queryable, indexed with GIN indexes. Zero conversion needed.
+> - **MySQL -> MySQL / PostgreSQL**: MySQL `JSON` -> PostgreSQL `JSONB`. Both accept arbitrary JSON. The query syntax differs (`->` vs `->>` semantics) but the data transfers as-is.
 > - Both engines accept arbitrary JSON without schema definition, so schema mutation within the JSON is never a load problem.
 
 ---

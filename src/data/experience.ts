@@ -83,31 +83,31 @@ export const stackRows: StackRow[] = [
   {
     key: 'warehouses',
     keyEs: 'warehouses',
-    items: 'BigQuery · ClickHouse · DuckDB · Snowflake · SAP HANA · Apache Iceberg · Delta',
+    items: 'BigQuery | ClickHouse | DuckDB | Snowflake | SAP HANA | Apache Iceberg | Delta',
   },
   {
     key: 'orchestration',
     keyEs: 'orquestación',
-    items: 'Custom (self-built) · Dagster · Prefect · dbt · dlt · Kafka',
+    items: 'Custom (self-built) | Dagster | Prefect | dbt | dlt | Kafka',
   },
   {
     key: 'languages',
     keyEs: 'lenguajes',
-    items: 'Python · Go · Rust · SQL · TypeScript · Kotlin',
+    items: 'Python | Go | Rust | SQL | TypeScript | Kotlin',
   },
   {
     key: 'infra',
     keyEs: 'infra',
-    items: 'GCP · Kubernetes · Docker · GitHub Actions · CI/CD · Linux · Tailscale',
+    items: 'GCP | Kubernetes | Docker | GitHub Actions | CI/CD | Linux | Tailscale',
   },
   {
     key: 'ai / agents',
     keyEs: 'ia / agentes',
-    items: 'Claude Code · Agent Skills · MCP · Multi-agent orchestration · Claude Agent SDK (ACP) · LLMOps/observability',
+    items: 'Claude Code | Agent Skills | MCP | Multi-agent orchestration | Claude Agent SDK (ACP) | LLMOps/observability',
   },
   {
     key: 'bi',
     keyEs: 'bi',
-    items: 'Power BI · DAX · Deneb (Vega) · Plotly · D3.js',
+    items: 'Power BI | DAX | Deneb (Vega) | Plotly | D3.js',
   },
 ];

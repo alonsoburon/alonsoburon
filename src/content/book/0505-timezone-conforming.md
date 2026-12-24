@@ -79,17 +79,17 @@ This matters more than partition alignment. A row in the wrong partition is an i
 
 ## By Corridor
 
-> **- Transactional → Columnar**
+> **- Transactional -> Columnar**
 > BigQuery and Snowflake handle timezone-aware timestamps well, but only if you give them the right data. BigQuery `TIMESTAMP` = always UTC; use `DATETIME` for naive values. Snowflake has `TIMESTAMP_NTZ` (naive), `TIMESTAMP_LTZ` (session-local), and `TIMESTAMP_TZ` (explicit offset) -- pick the one that matches what the source actually stores. Landing a naive value as an aware type silently assigns a wrong timezone with no error and no warning.
 
-> **- Transactional → Transactional**
-> If source is naive PostgreSQL and destination is naive PostgreSQL, no conversion needed -- the naive value transfers as-is. Document the assumption but don't add complexity. If the destination is a different engine (PostgreSQL → MySQL), check whether the naive type behavior differs -- PostgreSQL's `TIMESTAMP WITHOUT TIME ZONE` and MySQL's `DATETIME` are equivalent in practice, but SQL Server's `DATETIME2` has different precision (see [0503](/book/0503-type-casting-normalization)).
+> **- Transactional -> Transactional**
+> If source is naive PostgreSQL and destination is naive PostgreSQL, no conversion needed -- the naive value transfers as-is. Document the assumption but don't add complexity. If the destination is a different engine (PostgreSQL -> MySQL), check whether the naive type behavior differs -- PostgreSQL's `TIMESTAMP WITHOUT TIME ZONE` and MySQL's `DATETIME` are equivalent in practice, but SQL Server's `DATETIME2` has different precision (see [0503](/book/0503-type-casting-normalization)).
 
 ---
 
 ## Related Patterns
 
-- [0503](/book/0503-type-casting-normalization) -- DATETIME2 → TIMESTAMP casting and precision truncation
+- [0503](/book/0503-type-casting-normalization) -- DATETIME2 -> TIMESTAMP casting and precision truncation
 - [0504](/book/0504-null-handling) -- same principle: reflect the source, don't add information that isn't there
 - [0202](/book/0202-partition-swap) -- partition boundaries and timezone alignment
 - [0105](/book/0105-the-lies-sources-tell) -- "timestamps have timezones" as a common lie

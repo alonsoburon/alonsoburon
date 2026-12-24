@@ -147,9 +147,9 @@ Parquet is the fastest and most type-safe bulk load format. But BigQuery's JSON 
 | CSV     | Varies | Low (everything is string) | Must quote/escape                     | Type inference can surprise you                                                 |
 
 > **Default format recommendation**
-> BigQuery → Avro.
-> Every other columnar destination with no JSON columns → Parquet.
-> When you hit edge cases (JSON columns on BigQuery, Snowflake DECFLOAT, Redshift Avro block size limit) → JSONL.
+> BigQuery -> Avro.
+> Every other columnar destination with no JSON columns -> Parquet.
+> When you hit edge cases (JSON columns on BigQuery, Snowflake DECFLOAT, Redshift Avro block size limit) -> JSONL.
 > **Avoid CSV like the plague** unless your destination gives you no other choice.
 
 ## Loading Strategies
@@ -159,7 +159,7 @@ Your write disposition determines how data lands. The choice affects cost, compl
 ```mermaid
 flowchart TD
     A["Data to load"] --> B{"Source<br>mutable?"}
-    B -->|no| C["Append<br>cheapest · no dedup needed"]
+    B -->|no| C["Append<br>cheapest | no dedup needed"]
     B -->|yes| D{"Full scan fits<br>schedule window?"}
     D -->|yes| E["Full replace<br>staging swap"]
     D -->|no| F{"Partition-<br>aligned batch?"}
@@ -182,9 +182,9 @@ flowchart TD
 
 New columns appear in the source. What happens when they land?
 
-**BigQuery.** Column additions via `ALTER TABLE ADD COLUMN` are instant. If you're loading Avro or Parquet, schema auto-detection can add new columns automatically. Type widening is allowed for compatible pairs (`INT64` → `NUMERIC`, `DATE` → `TIMESTAMP`). Incompatible changes require recreating the table. `DROP COLUMN` exists but is destructive -- any downstream `SELECT *` query will silently return fewer columns after the drop.
+**BigQuery.** Column additions via `ALTER TABLE ADD COLUMN` are instant. If you're loading Avro or Parquet, schema auto-detection can add new columns automatically. Type widening is allowed for compatible pairs (`INT64` -> `NUMERIC`, `DATE` -> `TIMESTAMP`). Incompatible changes require recreating the table. `DROP COLUMN` exists but is destructive -- any downstream `SELECT *` query will silently return fewer columns after the drop.
 
-**Snowflake.** `ALTER TABLE ADD COLUMN` is a fast metadata operation. VARCHAR width increases work (`VARCHAR(100)` → `VARCHAR(500)`). Incompatible type changes -- anything that requires rewriting data -- require a full table recreation. The CLONE-based replace pattern picks up new columns automatically if your staging query produces them.
+**Snowflake.** `ALTER TABLE ADD COLUMN` is a fast metadata operation. VARCHAR width increases work (`VARCHAR(100)` -> `VARCHAR(500)`). Incompatible type changes -- anything that requires rewriting data -- require a full table recreation. The CLONE-based replace pattern picks up new columns automatically if your staging query produces them.
 
 **ClickHouse.** `ALTER TABLE ADD COLUMN` is metadata-only for MergeTree -- existing parts don't change physically, the column just gets its default value when read. Fast. `MODIFY COLUMN` supports some widening but heavy type changes require table recreation. The `ORDER BY` key is fixed at creation and cannot be changed without recreating the table.
 

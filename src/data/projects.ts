@@ -34,13 +34,13 @@ export interface Project {
 
 export const projects: Project[] = [
   // ────────────────────────────────────────────────────
-  //  WORK · clients & employers (mostly closed-source)
+  //  WORK | clients & employers (mostly closed-source)
   // ────────────────────────────────────────────────────
   {
     category: 'work',
     source: 'closed',
     title: 'Warp Data Platform',
-    period: '2024-10 → now',
+    period: '2024-10 -> now',
     role: 'Data Engineering Lead',
     description:
       'In-house replacement for Fivetran: 500+ companies, 150+ enterprise sources (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB and >2B rows processed daily on ClickHouse and BigQuery at >100x lower cost.',
@@ -52,7 +52,7 @@ export const projects: Project[] = [
     tech: ['Python', 'Go', 'ClickHouse', 'BigQuery', 'Kubernetes', 'GCP'],
     publishedAt: new Date('2024-10-01'),
     featured: true,
-    periodEs: '2024-10 → ahora',
+    periodEs: '2024-10 -> ahora',
     roleEs: 'Líder de Ingeniería de Datos',
     descriptionEs:
       'Reemplazo interno de Fivetran: 500+ empresas, 150+ fuentes (SAP BO, S4/H, ECC, Softland, Odoo, QAD, Dynamics 365), >130 TB y >2.000M de filas diarias en ClickHouse y BigQuery a un costo >100x menor.',
@@ -66,7 +66,7 @@ export const projects: Project[] = [
     category: 'work',
     source: 'closed',
     title: 'HR Multi-Platform Integration',
-    period: '2025-03 → 2025-09',
+    period: '2025-03 -> 2025-09',
     role: 'Data Engineer',
     description:
       'Homogenizing data from multiple HR platforms (Talana, GeoVictoria, Buk, more) into a single star-schema for reporting.',
@@ -87,7 +87,7 @@ export const projects: Project[] = [
     category: 'work',
     source: 'closed',
     title: 'Mining Analytics Platform',
-    period: '2024-06 → 2025-06',
+    period: '2024-06 -> 2025-06',
     role: 'BI Developer',
     description:
       'Deep visualization platform for a mining client - custom visuals and dashboards with row-level security.',
@@ -102,7 +102,7 @@ export const projects: Project[] = [
     category: 'work',
     source: 'closed',
     title: 'Financial Reporting Template',
-    period: '2024-12 → 2025-03',
+    period: '2024-12 -> 2025-03',
     role: 'BI Developer',
     description:
       'Parametrized Power BI template for SAP B1 - multi-source star schema for financial reporting.',
@@ -117,27 +117,27 @@ export const projects: Project[] = [
     category: 'work',
     source: 'closed',
     title: 'Tucunar',
-    period: '2026 → now',
+    period: '2026 -> now',
     role: 'Founder',
     hidden: true,
     description:
       'Independent technology-services practice: discovery, scoping and delivery of data, infrastructure and AI work for SMEs and mining clients.',
-    achievements: ['Client discovery & SOWs', 'Data · infra · AI delivery'],
+    achievements: ['Client discovery & SOWs', 'Data | infra | AI delivery'],
     publishedAt: new Date('2026-01-05'),
-    periodEs: '2026 → ahora',
+    periodEs: '2026 -> ahora',
     roleEs: 'Fundador',
     descriptionEs:
       'Práctica independiente de servicios tecnológicos: discovery, alcance y entrega de proyectos de datos, infraestructura e IA para PYMEs y clientes mineros.',
-    achievementsEs: ['Discovery y SOW con clientes', 'Entrega de datos · infra · IA'],
+    achievementsEs: ['Discovery y SOW con clientes', 'Entrega de datos | infra | IA'],
   },
   // ────────────────────────────────────────────────────
-  //  FUN · personal, open-source & systems projects
+  //  FUN | personal, open-source & systems projects
   // ────────────────────────────────────────────────────
   {
     category: 'fun',
     source: 'foss',
     title: 'Tachylite',
-    period: '2026-10 → now',
+    period: '2026-10',
     role: 'creator',
     description:
       'Open-source, Rust-based desktop drop-in replacement for Obsidian (Tauri 2). Reads the same .obsidian/ vault format, resolves wikilinks, embeds and backlinks, and runs community plugins via a custom Obsidian API shim.',
@@ -149,7 +149,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/tucunar-labs/tachylite',
     publishedAt: new Date('2026-12-22'),
     featured: true,
-    periodEs: '2026-10 → ahora',
+    periodEs: '2026-10',
     roleEs: 'creador',
     descriptionEs:
       'Reemplazo open-source de Obsidian en Rust (Tauri 2). Lee el mismo formato de bóveda .obsidian/, resuelve wikilinks, embeds y backlinks, y ejecuta plugins de la comunidad con un shim propio de la API de Obsidian.',
@@ -162,7 +162,7 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'SCADA Simulator',
-    period: '2026-10 → now',
+    period: '2026-10',
     role: 'creator',
     description:
       'Synthetic industrial & mining operations world modeling 32 areas, ~200 equipment units and ~1,800 tags (copper concentrator, haulage fleet, underground ventilation, power/water networks), publishing live telemetry over Modbus TCP, OPC UA, MQTT and MCP.',
@@ -174,7 +174,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/alonsoburon/scada-simulator',
     publishedAt: new Date('2026-11-14'),
     featured: true,
-    periodEs: '2026-10 → ahora',
+    periodEs: '2026-10',
     roleEs: 'creador',
     descriptionEs:
       'Simulador sintético de operaciones industriales y mineras que modela 32 áreas, ~200 equipos y ~1.800 tags (concentradora de cobre, flota de extracción, ventilación subterránea, redes eléctrica e hídrica), publicando telemetría en vivo vía Modbus TCP, OPC UA, MQTT y MCP.',
@@ -187,7 +187,7 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'Duct',
-    period: '2026-11 → now',
+    period: '2026-11',
     role: 'creator',
     description:
       'Open-source, local-first data platform built on DuckDB and DuckLake, written in Go with a Python SDK for user code.',
@@ -198,7 +198,7 @@ export const projects: Project[] = [
     tech: ['Go', 'DuckDB', 'DuckLake', 'Python'],
     githubUrl: 'https://github.com/tucunar-labs/duct',
     publishedAt: new Date('2026-12-20'),
-    periodEs: '2026-11 → ahora',
+    periodEs: '2026-11',
     roleEs: 'creador',
     descriptionEs:
       'Plataforma de datos open-source local-first sobre DuckDB y DuckLake, escrita en Go con un SDK en Python para código de usuario.',
@@ -211,7 +211,7 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'LedgerLab',
-    period: '2026-09 → now',
+    period: '2026-09',
     role: 'solo',
     description:
       'Banking ledger written four times (Python, Rust, C, COBOL), plus a load test that measures how many concurrent users each version holds.',
@@ -223,7 +223,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/alonsoburon/ledgerlab',
     publishedAt: new Date('2026-09-29'),
     featured: true,
-    periodEs: '2026-09 → ahora',
+    periodEs: '2026-09',
     descriptionEs:
       'Backend bancario escrito cuatro veces (Python, Rust, C, COBOL), más una prueba de carga que mide cuántos usuarios concurrentes aguanta cada versión.',
     achievementsEs: [
@@ -235,7 +235,7 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'libreKanban',
-    period: '2026-09 → now',
+    period: '2026-09',
     role: 'solo',
     description:
       'Self-hosted Trello-style boards: a vendored fork of Kan (AGPL-3.0) with a Trello look, board backgrounds, card modals and Garage instead of MinIO for attachments.',
@@ -246,7 +246,7 @@ export const projects: Project[] = [
       { src: '/screenshots/kanban/kanban-02-card.png', alt: 'Card opened as a modal over the board' },
     ],
     publishedAt: new Date('2026-09-30'),
-    periodEs: '2026-09 → ahora',
+    periodEs: '2026-09',
     descriptionEs:
       'Tableros estilo Trello autoalojados: fork vendorizado de Kan (AGPL-3.0) con aspecto Trello, fondos de tablero, tarjetas en modal y Garage en vez de MinIO para adjuntos.',
     achievementsEs: ['UI estilo Trello sobre Kan', 'Autoalojado con Podman + Postgres'],
@@ -255,7 +255,7 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'vintage',
-    period: '2026-09 → now',
+    period: '2026-09',
     role: 'solo',
     description:
       'Point-in-time macroeconomic data for Chile, exposed as an open REST API and an MCP server so AI agents can query series without look-ahead bias.',
@@ -269,7 +269,7 @@ export const projects: Project[] = [
     ],
     publishedAt: new Date('2026-09-21'),
     featured: true,
-    periodEs: '2026-09 → ahora',
+    periodEs: '2026-09',
     descriptionEs:
       'Datos macroeconómicos point-in-time de Chile, expuestos como API REST abierta y servidor MCP para que agentes de IA consulten series sin look-ahead bias.',
     achievementsEs: ['Servidor MCP para agentes', 'Vintages point-in-time'],
@@ -278,7 +278,7 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'toka',
-    period: '2026-09 → now',
+    period: '2026-09',
     role: 'solo',
     description:
       'Shared household chores: an offline-first Android client over Firebase Auth + Firestore (replaces my earlier PWA), with security rules as the only boundary between homes.',
@@ -298,7 +298,7 @@ export const projects: Project[] = [
       { src: '/screenshots/toka/toka-06-widget.png', alt: 'Toka home-screen widget' },
     ],
     publishedAt: new Date('2026-09-20'),
-    periodEs: '2026-09 → ahora',
+    periodEs: '2026-09',
     descriptionEs:
       'Tareas domésticas compartidas: cliente Android offline-first sobre Firebase Auth + Firestore (reemplaza mi PWA anterior), con reglas de seguridad como única frontera entre hogares.',
     achievementsEs: [
@@ -311,7 +311,7 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'Finanzas',
-    period: '2026-10 → now',
+    period: '2026-10',
     role: 'solo',
     description:
       'Open-source household finance Android app: quick entry, budgets with a traffic-light indicator and a launcher widget - offline-first over Firebase with F-Droid/Fastlane CI.',
@@ -325,7 +325,7 @@ export const projects: Project[] = [
       { src: '/screenshots/finance/finance-04-resumen.png', alt: 'Monthly summary: income, expenses and spending by category' },
     ],
     publishedAt: new Date('2026-10-04'),
-    periodEs: '2026-10 → ahora',
+    periodEs: '2026-10',
     descriptionEs:
       'App Android open-source de finanzas del hogar: ingreso rápido, presupuestos con semáforo y widget de launcher - offline-first sobre Firebase con CI para F-Droid.',
     achievementsEs: ['Sincronización offline-first', 'Widget de launcher', 'Android open-source + CI F-Droid'],
@@ -369,7 +369,7 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'libreGantt',
-    period: '2026-04 → now',
+    period: '2026-04',
     role: 'solo',
     description:
       'Local-first Gantt chart editor - no login, no backend, fully persisted in the browser.',
@@ -382,7 +382,7 @@ export const projects: Project[] = [
       { src: '/screenshots/gantt/gantt-02-semanas.png', alt: 'libreGantt week view with a milestone' },
     ],
     publishedAt: new Date('2026-04-28'),
-    periodEs: '2026-04 → ahora',
+    periodEs: '2026-04',
     descriptionEs:
       'Editor de cartas Gantt local-first: sin cuenta, sin backend, todo persistido en el navegador.',
   },
@@ -420,16 +420,16 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'ECL Patterns (libro_el)',
-    period: '2026-03 → now',
+    period: '2026-03',
     role: 'author',
     description:
       'Free 72-chapter book on production data pipelines (Extract, Conform, Load), typeset in Typst - readable online or downloadable as PDF.',
-    periodEs: '2026-03 → ahora',
+    periodEs: '2026-03',
     roleEs: 'autor',
     descriptionEs:
       'Libro gratuito de 72 capítulos sobre pipelines de datos en producción (Extract, Conform, Load), compuesto en Typst - legible online o descargable en PDF.',
-    achievements: ['72 chapters · free online & PDF', '810 cross-linked patterns'],
-    achievementsEs: ['72 capítulos · gratis online y PDF', '810 enlaces cruzados entre patrones'],
+    achievements: ['72 chapters | free online & PDF', '810 cross-linked patterns'],
+    achievementsEs: ['72 capítulos | gratis online y PDF', '810 enlaces cruzados entre patrones'],
     tech: ['Typst', 'Markdown', 'SQL'],
     githubUrl: 'https://github.com/alonsoburon/libro_el',
     homepage: 'https://alonsoburon.cl/book',
@@ -471,13 +471,13 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'Real-time E-commerce Analytics',
-    period: 'Portfolio · 2025-10',
+    period: 'Portfolio | 2025-10',
     role: 'solo',
     hidden: true,
     description:
       'Real-time streaming analytics with Kafka, anomaly detection, and an interactive Streamlit dashboard.',
     achievements: ['Real-time processing', 'Anomaly detection'],
-    periodEs: 'Portafolio · 2025-10',
+    periodEs: 'Portafolio | 2025-10',
     descriptionEs:
       'Analítica de streaming en tiempo real con Kafka, detección de anomalías y un dashboard interactivo en Streamlit.',
     achievementsEs: ['Procesamiento en tiempo real', 'Detección de anomalías'],
@@ -489,13 +489,13 @@ export const projects: Project[] = [
     category: 'fun',
     source: 'foss',
     title: 'NYC Taxi Analytics Pipeline',
-    period: 'Portfolio · 2025-10',
+    period: 'Portfolio | 2025-10',
     role: 'solo',
     hidden: true,
     description:
       'Medallion-architecture batch ELT with Dagster, dlt, dbt, DuckDB and Plotly storytelling on top.',
     achievements: ['Medallion architecture', 'Dynamic viz'],
-    periodEs: 'Portafolio · 2025-10',
+    periodEs: 'Portafolio | 2025-10',
     descriptionEs:
       'ELT por lotes con arquitectura medallion en Dagster, dlt, dbt y DuckDB, con narrativa visual en Plotly.',
     achievementsEs: ['Arquitectura medallion', 'Visualización dinámica'],
@@ -524,7 +524,7 @@ export const projects: Project[] = [
     source: 'foss',
     title: 'Habit Tracker',
     period: '2024-08',
-    role: 'solo · school',
+    role: 'solo | school',
     hidden: true,
     description:
       'Habit tracker built for IU International Hochschule coursework.',
@@ -532,7 +532,7 @@ export const projects: Project[] = [
     tech: ['Python'],
     githubUrl: 'https://github.com/alonsoburon/habit_tracker',
     publishedAt: new Date('2024-08-05'),
-    roleEs: 'solo · universidad',
+    roleEs: 'solo | universidad',
     descriptionEs:
       'Seguidor de hábitos hecho para un curso de IU International Hochschule.',
   },

@@ -32,7 +32,7 @@ flowchart TD
     stg --> validate{"Validate"}
     validate -->|fail| abort["Abort -- production untouched"]
     validate -->|pass| swap["Replace window in destination"]
-    swap --> managed["Window zone replaced<br/>complete · idempotent"]
+    swap --> managed["Window zone replaced<br/>complete | idempotent"]
     frozen["Frozen zone<br/>updated_at < window_start<br/>never touched"] -.->|left intact| managed
 ```
 
@@ -105,10 +105,10 @@ FROM stg_orders;
 Optionally, compare the window row count against the prior run. A large drop in row count (e.g. >20% fewer rows than yesterday's window) likely signals a source issue, not a real change in data volume.
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. PostgreSQL → BigQuery)**
+> **- Transactional -> Columnar (e.g. PostgreSQL -> BigQuery)**
 > Columnar destinations should partition by a stable (hopefully unchangeable) business date -- `created_at`, `doc_date`, `event_date`. Never by `updated_at`: a row that gets updated moves to a different partition on each edit, creating duplicates across partition boundaries -- deduplication requires a full table scan to resolve. This means the filter field (`updated_at`) and the partition key are misaligned. An order created two years ago that was updated yesterday lives in a two-year-old partition -- to replace it, you'd need to replace that partition too. Without scanning the whole table, you can't know which historical partitions are affected. The pattern becomes expensive and unpredictable in columnar. Prefer [0204](/book/0204-scoped-full-replace) for columnar destinations.
 
-> **- Transactional → Transactional (e.g. PostgreSQL → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. PostgreSQL -> PostgreSQL)**
 > Natural fit. DELETE by PK from staging, then INSERT -- or upsert with `ON CONFLICT (id) DO UPDATE`. Precise, no partition mismatch, no overshoot. The destination PK constraint is the safety net. See mechanics above for the full SQL.
 
 ## Related Patterns

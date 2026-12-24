@@ -20,10 +20,10 @@ Staging swap eliminates both problems. Consumers see complete data throughout. R
 ```mermaid
 flowchart TD
     src["Source table"] --> stg["Load to staging<br>stg_orders / orders_staging.orders"]
-    stg --> validate{"Validate<br>row count · nulls · % change"}
-    validate -->|fail| abort["Abort<br>drop staging · prod untouched"]
-    validate -->|pass| swap["Swap staging → production"]
-    swap --> tgt["Production: orders<br>complete · no empty window"]
+    stg --> validate{"Validate<br>row count | nulls | % change"}
+    validate -->|fail| abort["Abort<br>drop staging | prod untouched"]
+    validate -->|pass| swap["Swap staging -> production"]
+    swap --> tgt["Production: orders<br>complete | no empty window"]
 ```
 
 Three steps:
@@ -65,9 +65,9 @@ ALTER TABLE stg_orders SWAP WITH orders;
 
 ### BigQuery
 
-BigQuery has no native SWAP. In BigQuery, schema = dataset, so the parallel schema convention means `orders_staging.orders` → `orders.orders`.
+BigQuery has no native SWAP. In BigQuery, schema = dataset, so the parallel schema convention means `orders_staging.orders` -> `orders.orders`.
 
-**Table prefix convention** (`dataset.stg_orders` → `dataset.orders`):
+**Table prefix convention** (`dataset.stg_orders` -> `dataset.orders`):
 
 ```bash
 bq cp --write_disposition=WRITE_TRUNCATE \
@@ -84,7 +84,7 @@ ALTER TABLE `project.dataset.stg_orders` RENAME TO orders;
 DROP TABLE IF EXISTS `project.dataset.orders_old`;
 ```
 
-**Parallel dataset convention** (`orders_staging.orders` → `orders.orders`):
+**Parallel dataset convention** (`orders_staging.orders` -> `orders.orders`):
 
 ```bash
 bq cp --write_disposition=WRITE_TRUNCATE \
@@ -175,10 +175,10 @@ If the swap itself fails mid-operation (rare, but possible on non-atomic engines
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. PostgreSQL → BigQuery)**
+> **- Transactional -> Columnar (e.g. PostgreSQL -> BigQuery)**
 > Primary use case for this pattern. Columnar destinations have no cheap in-place UPDATE, so full replace via staging swap is the standard approach for any mutable table that fits the schedule window. On BigQuery, prefer `bq cp` over DDL rename for live tables. On Snowflake, use `SWAP WITH` and re-grant permissions after.
 
-> **- Transactional → Transactional (e.g. PostgreSQL → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. PostgreSQL -> PostgreSQL)**
 > Equally valid. The PostgreSQL RENAME-within-transaction approach is clean and atomic. One additional concern: foreign keys referencing the production table. If other tables have FK constraints pointing to `orders`, the rename sequence may fail or temporarily break referential integrity. Disable FK checks or use `CASCADE` options with care before swapping.
 
 ## Related Patterns

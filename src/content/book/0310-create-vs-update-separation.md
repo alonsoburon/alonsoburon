@@ -178,10 +178,10 @@ In all cases, the periodic full replace from [0301](/book/0301-timestamp-extract
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. any source → BigQuery)**
+> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
 > The dual cursor produces two result sets that get UNIONed before loading. The duplicate rows from the overlap between insert and update cursors are handled by the destination's MERGE -- see [Merge / Upsert](/book/0403-merge-upsert). The COALESCE approach benefits from a functional index on the source side; without one, the extraction query is a full scan on every run.
 
-> **- Transactional → Transactional (e.g. any source → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
 > Both cursors should be cheap indexed range scans on the source. The destination upsert (`ON CONFLICT ... DO UPDATE`) absorbs overlap duplicates naturally -- see [Merge / Upsert](/book/0403-merge-upsert).
 
 ---

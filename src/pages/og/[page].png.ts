@@ -17,19 +17,19 @@ const cards: Record<Page, (lang: Lang) => OgCard> = {
       lang === 'es'
         ? 'Alonso Burón - Líder de Ingeniería de Datos'
         : 'Alonso Burón - Lead Data Engineer',
-    meta: lang === 'es' ? 'Warp · pipelines confiables · agentes de IA' : 'Warp · reliable pipelines · AI agents',
+    meta: lang === 'es' ? 'Warp | pipelines confiables | agentes de IA' : 'Warp | reliable pipelines | AI agents',
     path: '~/cv.md',
   }),
   experience: (lang) => ({
     kicker: lang === 'es' ? 'trayectoria' : 'work history',
     title: lang === 'es' ? 'Experiencia' : 'Experience',
-    meta: lang === 'es' ? 'Datawalt · minería · BI' : 'Datawalt · mining · BI',
+    meta: lang === 'es' ? 'Datawalt | minería | BI' : 'Datawalt | mining | BI',
     path: lang === 'es' ? '~/experiencia.md' : '~/experience.md',
   }),
   projects: (lang) => ({
     kicker: lang === 'es' ? 'trabajo seleccionado' : 'selected work',
     title: lang === 'es' ? 'Proyectos' : 'Projects',
-    meta: 'Warp · vintage · toka · libreGantt',
+    meta: 'Warp | vintage | toka | libreGantt',
     path: lang === 'es' ? '~/proyectos.md' : '~/projects.md',
   }),
   contact: (lang) => ({
@@ -41,7 +41,7 @@ const cards: Record<Page, (lang: Lang) => OgCard> = {
   blog: () => ({
     kicker: 'writing',
     title: 'Notes on data engineering',
-    meta: 'reliable pipelines · agents · observability',
+    meta: 'reliable pipelines | agents | observability',
     path: '~/blog/',
   }),
 };

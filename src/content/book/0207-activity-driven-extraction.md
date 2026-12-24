@@ -86,11 +86,11 @@ The monthly full scan is the safety net. It's expensive but infrequent. The dail
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. any source → BigQuery)**
+> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
 > Columnar destinations don't enforce PKs or maintain useful indexes for point lookups. MERGE is expensive without them. Inventory tables also rarely have a natural partition key -- a stock snapshot has no obvious business date to partition by.
 > If the filtered set is small enough after activity-driven extraction, the cleanest option is a full staging swap ([0203](/book/0203-staging-swap)): replace the entire destination table, which is now small. The monthly full scan runs the same way. The destination stays small because the extraction is always activity-filtered -- the staging swap cost scales with active rows, not total rows.
 
-> **- Transactional → Transactional (e.g. any source → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
 > Natural fit. The destination has a composite PK on `(sku_id, warehouse_id)`. Load staging and upsert:
 > ```sql
 > -- engine: postgresql

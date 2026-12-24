@@ -49,9 +49,9 @@ FROM invoice_lines;
 
 Two approaches, with a clear winner for most cases:
 
-**Concatenation.** `CONCAT(order_id, '-', line_number)` → `'1001-3'`. Readable and debuggable -- you can look at the key and know which entity it represents. The problem is fragility: if the delimiter (`-`) appears in the data, `CONCAT('100', '-', '13')` and `CONCAT('1001', '-', '3')` are distinguishable, but `CONCAT('10-0', '-', '13')` isn't what you expected. Column ordering matters too -- reversing the concat order produces different keys for the same entity across pipeline versions.
+**Concatenation.** `CONCAT(order_id, '-', line_number)` -> `'1001-3'`. Readable and debuggable -- you can look at the key and know which entity it represents. The problem is fragility: if the delimiter (`-`) appears in the data, `CONCAT('100', '-', '13')` and `CONCAT('1001', '-', '3')` are distinguishable, but `CONCAT('10-0', '-', '13')` isn't what you expected. Column ordering matters too -- reversing the concat order produces different keys for the same entity across pipeline versions.
 
-**Hash.** `MD5(CONCAT(col1, '|', col2, '|', col3))` → `'a3f2b8c1...'`. Opaque but safe. The output is always the same length, the delimiter problem effectively disappears (collisions from delimiter confusion are astronomically unlikely in the hash space), and column ordering is consistent as long as the pipeline code doesn't change. The downside is that you can't read the key and know which entity it represents -- debugging requires recomputing the hash from the source columns.
+**Hash.** `MD5(CONCAT(col1, '|', col2, '|', col3))` -> `'a3f2b8c1...'`. Opaque but safe. The output is always the same length, the delimiter problem effectively disappears (collisions from delimiter confusion are astronomically unlikely in the hash space), and column ordering is consistent as long as the pipeline code doesn't change. The downside is that you can't read the key and know which entity it represents -- debugging requires recomputing the hash from the source columns.
 
 For most pipelines, hash wins. You look at the key rarely; the pipeline matches on it constantly.
 
@@ -59,7 +59,7 @@ For most pipelines, hash wins. You look at the key rarely; the pipeline matches 
 
 ## NULL in Key Columns
 
-Most hash functions return NULL if any input is NULL. A row with `company_code = 'ACME'` and `document_number = NULL` produces `MD5(CONCAT('ACME', '|', NULL))` → NULL. Every row with a NULL in the same position produces the same NULL hash, and the MERGE treats them all as the same entity -- or worse, misses them entirely because `NULL != NULL` in the match condition.
+Most hash functions return NULL if any input is NULL. A row with `company_code = 'ACME'` and `document_number = NULL` produces `MD5(CONCAT('ACME', '|', NULL))` -> NULL. Every row with a NULL in the same position produces the same NULL hash, and the MERGE treats them all as the same entity -- or worse, misses them entirely because `NULL != NULL` in the match condition.
 
 COALESCE every column to a sentinel before hashing:
 
@@ -93,10 +93,10 @@ If you're hashing across multiple tables and worry about cross-table collisions,
 
 ## By Corridor
 
-> **- Transactional → Columnar**
+> **- Transactional -> Columnar**
 > Columnar destinations don't enforce UNIQUE, so a bad synthetic key doesn't produce an error -- it produces silent duplicates. A key built from mutable columns, or a key that doesn't COALESCE NULLs, will generate multiple rows for the same entity with no warning from the engine. The dedup is entirely your responsibility, and the only way to catch it is to monitor for duplicate `_source_key` values after load.
 
-> **- Transactional → Transactional**
+> **- Transactional -> Transactional**
 > Transactional destinations can enforce UNIQUE on `_source_key`. Add a unique index or constraint on the column, and a collision or a badly constructed key gets rejected at the database level with an explicit error. This is a genuine safety net that columnar destinations can't offer -- use it.
 
 ---

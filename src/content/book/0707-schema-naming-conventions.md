@@ -70,7 +70,7 @@ No naming scheme saves you from these -- they need explicit handling regardless 
 
 **Spaces** require quoting on every engine without exception. Replace with underscores -- the one normalization everyone agrees on.
 
-**Accented characters** like `línea_factura` or `straße` are valid UTF-8 and every modern engine supports them, but BI tools and older ODBC connectors can choke. Replace accents at load time (`línea` → `linea`, `straße` → `strasse`) -- the readability cost is negligible, and you avoid discovering the incompatibility at the worst possible moment.
+**Accented characters** like `línea_factura` or `straße` are valid UTF-8 and every modern engine supports them, but BI tools and older ODBC connectors can choke. Replace accents at load time (`línea` -> `linea`, `straße` -> `strasse`) -- the readability cost is negligible, and you avoid discovering the incompatibility at the worst possible moment.
 
 **Collisions after normalization** happen when a case-sensitive source has columns like `OrderID` and `orderid` that collapse to the same string after any normalization. Detect these at load time and fail loudly -- a silent overwrite is worse than a broken load. Resolve by suffixing (`orderid`, `orderid_1`) and document the original-to-normalized mapping in column descriptions or a schema contract ([0609](/book/0609-data-contracts)). Ugly, but it preserves every source column.
 
@@ -147,7 +147,7 @@ Don't do it if you can avoid it. If you can't, treat it as a formal breaking cha
 > Changing from camelCase to snake_case across 200 tables means rebuilding every table and updating every downstream query, view, and dashboard. The only thing better than perfect is **standardized**.
 
 > **Don't rename source tables for readability in the ECL layer**
-> `OACT` → `chart_of_accounts` is a semantic rename that crosses the conforming boundary. The pipeline lands what the source calls it. If consumers need readable names, build an alias layer downstream.
+> `OACT` -> `chart_of_accounts` is a semantic rename that crosses the conforming boundary. The pipeline lands what the source calls it. If consumers need readable names, build an alias layer downstream.
 
 > **Don't mix conventions across the same destination**
 > Tables from source A in snake_case and tables from source B in camelCase within the same dataset confuses every consumer. Avoid when possible.

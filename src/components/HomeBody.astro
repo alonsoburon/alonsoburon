@@ -48,7 +48,7 @@ function shortDate(d: string) {
 <p>
   {t.p3BeforeBook}{' '}
   <a href={routes.book[lang]}>{t.bookTitle}</a>{t.p3AfterBook}{' '}
-  <a href={lang === 'es' ? '/cv-es.pdf' : '/cv.pdf'}>{t.cvPdf}</a> · <a href={routes.contact[lang]}>{t.contactLink}</a>
+  <a href={lang === 'es' ? '/cv-es.pdf' : '/cv.pdf'}>{t.cvPdf}</a> | <a href={routes.contact[lang]}>{t.contactLink}</a>
 </p>
 
 <h2>{t.projectsTitle}</h2>
@@ -67,7 +67,7 @@ function shortDate(d: string) {
             )}
           </strong>
           {' '}
-          <span class="meta">({l.period}{l.role ? ` · ${l.role}` : ''})</span>
+          <span class="meta">({l.period}{l.role ? ` | ${l.role}` : ''})</span>
           <br />
           {l.description}
           {p.tech && p.tech.length > 0 && (
@@ -81,7 +81,7 @@ function shortDate(d: string) {
     );
   })}
 </ul>
-<p><a href={routes.projects[lang]}>{t.projectsAll} →</a></p>
+<p><a href={routes.projects[lang]}>{t.projectsAll} -></a></p>
 
 <h2>{t.selectedWriting}</h2>
 <ul>
@@ -93,4 +93,4 @@ function shortDate(d: string) {
     </li>
   ))}
 </ul>
-<p><a href={routes.blog[lang]}>{t.allWriting} →</a></p>
+<p><a href={routes.blog[lang]}>{t.allWriting} -></a></p>

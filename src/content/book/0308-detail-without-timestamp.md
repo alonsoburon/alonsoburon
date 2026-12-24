@@ -115,10 +115,10 @@ Since the header cursor misses these changes entirely, two responses are worth c
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. any source → BigQuery)**
+> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
 > Hash-based detection requires landing hashes into a staging table in the destination for comparison -- the cost is a source-side full scan plus a staging load. If that cost approaches a full replace, the full replace is simpler. See [0403](/book/0403-merge-upsert) for load cost.
 
-> **- Transactional → Transactional (e.g. any source → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
 > Hash comparison can run as a cross-database query if both systems are accessible, or via staging tables. Strategy 1 (re-extract all details for changed headers) is the simplest default here -- see [0403](/book/0403-merge-upsert) for the upsert mechanics.
 
 ---

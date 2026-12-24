@@ -107,10 +107,10 @@ Late-arriving data is one of the hardest pipeline problems to explain to non-tec
 
 ## By Corridor
 
-> **- Transactional → Columnar (e.g. any source → BigQuery)**
+> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
 > The source-side extraction cost scales with the overlap (wider window = more rows scanned on an indexed `updated_at`). The destination-side cost depends on how many partitions the overlap touches -- see [Merge / Upsert](/book/0403-merge-upsert) and [0104](/book/0104-columnar-destinations) for partition rewrite behavior per engine.
 
-> **- Transactional → Transactional (e.g. any source → PostgreSQL)**
+> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
 > Both sides scale with batch size, not table size, so wider overlaps are cheap. A 7-day overlap on a table with 1,000 changes per day re-extracts ~7,000 rows per run -- negligible for a transactional upsert.
 
 ---

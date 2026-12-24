@@ -16,12 +16,12 @@ export const GET: APIRoute = async ({ props }) => {
 
   const words = post.body ? post.body.split(/\s+/).length : 0;
   const readMin = Math.max(1, Math.round(words / 220));
-  const tags = post.data.tags?.length ? ` · ${post.data.tags.map((t) => `#${t}`).join(' ')}` : '';
+  const tags = post.data.tags?.length ? ` | ${post.data.tags.map((t) => `#${t}`).join(' ')}` : '';
 
   const png = await renderOgPng({
     kicker: 'blog',
     title: post.data.title,
-    meta: `${post.data.date} · ${readMin} min read${tags}`,
+    meta: `${post.data.date} | ${readMin} min read${tags}`,
     path: `~/blog/${post.slug}.md`,
   });
 

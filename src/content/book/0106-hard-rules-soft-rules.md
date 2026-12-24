@@ -53,7 +53,7 @@ These are all real-world patterns disguised as fictional tables. Every one of th
 | Table | Soft Rule | How It Breaks |
 |---|---|---|
 | `orders` | "Always has at least one line" | Empty order saved by a UI bug, or created programmatically before lines are added |
-| `orders` | "Status goes `pending` → `confirmed` → `shipped`" | Support team manually resets a status; migration script backdates records |
+| `orders` | "Status goes `pending` -> `confirmed` -> `shipped`" | Support team manually resets a status; migration script backdates records |
 | `order_lines` | "Quantities are always positive" | Return entered as `-1`; bulk correction script uses negative values |
 | `invoices` | "Only open invoices get deleted" | Year-end cleanup script deletes incorrectly posted invoices |
 | `invoice_lines` | "Line status always matches header status" | One line disputed while the rest are approved; partial cancellation |

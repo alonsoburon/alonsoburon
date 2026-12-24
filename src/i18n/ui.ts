@@ -24,7 +24,7 @@ export const ui = {
       current: 'Currently reading in English',
       blogOnlyEn: 'The blog is written in English only',
     },
-    foot: { copy: '© 2026 Alonso Burón · MIT' },
+    foot: { copy: '© 2026 Alonso Burón | MIT' },
 
     /* ── home / cv ──────────────────────────────────── */
     home: {
@@ -107,7 +107,7 @@ export const ui = {
       current: 'Estás leyendo en español',
       blogOnlyEn: 'El blog está escrito solo en inglés',
     },
-    foot: { copy: '© 2026 Alonso Burón · MIT' },
+    foot: { copy: '© 2026 Alonso Burón | MIT' },
 
     /* ── inicio / cv ────────────────────────────────── */
     home: {

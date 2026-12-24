@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
     '',
     identity.definitionEs,
     '',
-    `Source: ${SITE} · Author: ${identity.name}, ${identity.jobTitle}, ${identity.city}, ${identity.country} · Contact: ${identity.email}`,
+    `Source: ${SITE} | Author: ${identity.name}, ${identity.jobTitle}, ${identity.city}, ${identity.country} | Contact: ${identity.email}`,
     '',
     '---',
     '',

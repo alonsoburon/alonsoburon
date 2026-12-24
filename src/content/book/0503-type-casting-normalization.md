@@ -23,7 +23,7 @@ The central reference for type conforming across engines. Every source-destinati
 
 | Source type | Source engine | Destination type | Destination engine | Notes |
 |---|---|---|---|---|
-| `DATETIME2(7)` | SQL Server | `TIMESTAMP` | BigQuery | Nanosecond → microsecond truncation. Rarely matters |
+| `DATETIME2(7)` | SQL Server | `TIMESTAMP` | BigQuery | Nanosecond -> microsecond truncation. Rarely matters |
 | `DATETIME` | MySQL | `TIMESTAMP` | BigQuery | Second precision. Fine for most business data |
 | `NUMERIC(18,6)` | PostgreSQL | `NUMERIC(38,9)` | BigQuery | Safe. Explicit DDL required -- loader defaults to `FLOAT64` |
 | `NUMERIC(18,6)` | PostgreSQL | `FLOAT64` | BigQuery | **Dangerous.** Implicit cast loses decimal precision |
@@ -125,16 +125,16 @@ A few combinations that produce surprising behavior:
 
 **SAP HANA `NVARCHAR` vs `VARCHAR`.** HANA defaults to `NVARCHAR` (Unicode) for most string columns. When extracting to a destination that distinguishes between Unicode and non-Unicode strings (SQL Server, MySQL), you need to match the encoding or risk truncation on characters outside the ASCII range. When extracting to BigQuery or Snowflake (UTF-8 everywhere), this distinction vanishes.
 
-**Schema evolution interaction.** A new column appears in the source with a type your cast map doesn't cover. If your extraction uses `SELECT *`, the column arrives with whatever type the loader infers -- which might be wrong. If your extraction uses an explicit column list, the column is silently dropped. Both are problems. See [0403](/book/0403-merge-upsert)'s schema evolution section for the detect → decide → apply workflow.
+**Schema evolution interaction.** A new column appears in the source with a type your cast map doesn't cover. If your extraction uses `SELECT *`, the column arrives with whatever type the loader infers -- which might be wrong. If your extraction uses an explicit column list, the column is silently dropped. Both are problems. See [0403](/book/0403-merge-upsert)'s schema evolution section for the detect -> decide -> apply workflow.
 
 ---
 
 ## By Corridor
 
-> **- Transactional → Columnar**
+> **- Transactional -> Columnar**
 > The widest type gap. Type systems are fundamentally different -- transactional engines have dozens of specific types (`MONEY`, `SMALLINT`, `NCHAR(10)`, `DATETIME2(7)`) that columnar engines collapse into a handful (`INT64`, `FLOAT64`, `STRING`, `TIMESTAMP`). Explicit casting is mandatory because the loader's inference maps everything to the broadest compatible type, which is almost always `FLOAT64` for numbers and `STRING` for text. Define your destination DDL explicitly for every table.
 
-> **- Transactional → Transactional**
+> **- Transactional -> Transactional**
 > Narrower gap, but dialect differences still bite. PostgreSQL `BOOLEAN` vs MySQL `TINYINT(1)`, SQL Server `DATETIME2` vs PostgreSQL `TIMESTAMP`, MySQL `UNSIGNED INT` vs PostgreSQL (no unsigned types). If source and destination run the same engine, the type mapping is nearly 1:1 and explicit casting is rarely needed.
 
 ---

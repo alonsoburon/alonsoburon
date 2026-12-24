@@ -96,7 +96,7 @@ Related but distinct concern: the characters in table and column *names*, not in
 
 **The problem.** SQL Server allows `[Emojis 👽]` as a column name. PostgreSQL allows `"@Table"` with quotes. SAP tables are named `OACT`, `OINV`, `INV1`. These identifiers may contain spaces, special characters, brackets, or characters that are reserved words in the destination engine. A column named `order` in the source breaks every query on the destination unless quoted -- and nobody quotes consistently.
 
-**What the ECL layer should do.** Normalize identifiers for *safety*: lowercase, replace spaces with underscores, strip characters that require quoting on the destination engine. This isn't semantic renaming (`OACT` → `chart_of_accounts`) -- it's making sure the identifier doesn't break SQL on the other side. `[Order Lines]` → `order_lines`, `@Status` → `status`, `Column Name With Spaces` → `column_name_with_spaces`.
+**What the ECL layer should do.** Normalize identifiers for *safety*: lowercase, replace spaces with underscores, strip characters that require quoting on the destination engine. This isn't semantic renaming (`OACT` -> `chart_of_accounts`) -- it's making sure the identifier doesn't break SQL on the other side. `[Order Lines]` -> `order_lines`, `@Status` -> `status`, `Column Name With Spaces` -> `column_name_with_spaces`.
 
 This deserves its own full treatment -- see [0707](/book/0707-schema-naming-conventions) for the complete naming convention discussion, including when to rename vs. preserve, schema prefixes, and how to handle identifiers that are reserved words on the destination.
 
@@ -104,11 +104,11 @@ This deserves its own full treatment -- see [0707](/book/0707-schema-naming-conv
 
 ## By Corridor
 
-> **- Transactional → Columnar**
-> Usually Latin-1 or Windows-1252 → UTF-8, one direction. BigQuery, Snowflake, ClickHouse, and Redshift are all UTF-8 natively. The driver handles the conversion as long as the source encoding is declared correctly. Collation mismatches are more common here because columnar engines default to binary (case-sensitive, accent-sensitive) comparison, while many transactional sources run case-insensitive collations.
+> **- Transactional -> Columnar**
+> Usually Latin-1 or Windows-1252 -> UTF-8, one direction. BigQuery, Snowflake, ClickHouse, and Redshift are all UTF-8 natively. The driver handles the conversion as long as the source encoding is declared correctly. Collation mismatches are more common here because columnar engines default to binary (case-sensitive, accent-sensitive) comparison, while many transactional sources run case-insensitive collations.
 
-> **- Transactional → Transactional**
-> Can be UTF-8 → UTF-8 with no encoding conversion needed, but collation differences between engines still bite. PostgreSQL's default collation depends on the OS locale at `initdb` time. MySQL's default depends on the server config and can vary per table. Moving data between them without checking collation equivalence leads to subtle query behavior differences that don't show up until someone reports a missing JOIN match.
+> **- Transactional -> Transactional**
+> Can be UTF-8 -> UTF-8 with no encoding conversion needed, but collation differences between engines still bite. PostgreSQL's default collation depends on the OS locale at `initdb` time. MySQL's default depends on the server config and can vary per table. Moving data between them without checking collation equivalence leads to subtle query behavior differences that don't show up until someone reports a missing JOIN match.
 
 ---
 

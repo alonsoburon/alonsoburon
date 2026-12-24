@@ -62,11 +62,11 @@ Store the results in the health table ([0602](/book/0602-health-table)): table n
 
 ## By Corridor
 
-> **- Transactional → Columnar**
+> **- Transactional -> Columnar**
 > - Source count: `SELECT COUNT(*) FROM schema.table` at source
 > - Destination count: `SELECT COUNT(*)` -- BigQuery bills 0 bytes for it (resolved from table metadata internally); Snowflake resolves it from micro-partition headers without scanning data. Both engines also expose row counts in `INFORMATION_SCHEMA`, but those update asynchronously and can lag after a recent load, making them unreliable for post-load verification.
 
-> **- Transactional → Transactional**
+> **- Transactional -> Transactional**
 > - Both sides support `COUNT(*)` efficiently -- no reason not to use it.
 
 ## Anti-Pattern

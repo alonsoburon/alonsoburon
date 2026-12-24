@@ -100,7 +100,7 @@ The three standalone tables -- `events`, `sessions`, and `metrics_daily` -- have
 The domain model is designed so that every "always true" business rule is, in fact, a soft rule. None of them have a constraint enforcing them:
 
 - `orders` -- "Always has at least one line." Until a UI bug creates an empty order.
-- `orders` -- "Status goes `pending` → `confirmed` → `shipped`." Until support resets one manually.
+- `orders` -- "Status goes `pending` -> `confirmed` -> `shipped`." Until support resets one manually.
 - `order_lines` -- "Quantities are always positive." Until a return is entered as `-1`.
 - `invoices` -- "Only open invoices get deleted." Until a year-end cleanup script runs.
 - `invoice_lines` -- "Line status always matches the header." Until one line is disputed.

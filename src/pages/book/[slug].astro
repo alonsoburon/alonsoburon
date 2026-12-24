@@ -32,12 +32,12 @@ const readMin = Math.max(1, Math.round(wordCount / 220));
   translated={false}
 >
   <p class="meta">
-    <a href="/book">← ECL Patterns (TOC)</a>
-    {' · '}
+    <a href="/book"><- ECL Patterns (TOC)</a>
+    {' | '}
     {chapter.data.partTitle}
-    {' · '}
+    {' | '}
     {chapter.data.order} / {total}
-    {' · '}
+    {' | '}
     <a href="/ecl-patterns.pdf">PDF</a>
   </p>
 
@@ -54,13 +54,13 @@ const readMin = Math.max(1, Math.round(wordCount / 220));
 
   <nav class="chapter-nav" aria-label="Chapter navigation">
     <span>
-      {prev && <a href={`/book/${prev.slug}`}>← {prev.data.title}</a>}
+      {prev && <a href={`/book/${prev.slug}`}><- {prev.data.title}</a>}
     </span>
     <span>
       <a href="/book">Table of Contents</a>
     </span>
     <span>
-      {next && <a href={`/book/${next.slug}`}>{next.data.title} →</a>}
+      {next && <a href={`/book/${next.slug}`}>{next.data.title} -></a>}
     </span>
   </nav>
 </Layout>
