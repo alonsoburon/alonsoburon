@@ -3,9 +3,11 @@ title: "Purity vs. Freshness"
 part: "01-foundations-and-archetypes"
 partTitle: "Part I - Foundations & Source Archetypes"
 order: 10
-description: "The fundamental tradeoff in batch ECL: perfectly stable data requires full replaces at low frequency. Fresher data requires incremental complexity. The right answer depends on the table, the consumer, and the SLA."
+number: "1.8"
+description: "The fundamental tradeoff in batch replication: perfectly stable data requires full replaces at low frequency. Fresher data requires incremental complexity. The right answer depends on the table, the consumer, and the SLA."
 ---
-> **One-liner:** The fundamental tradeoff in batch ECL: perfectly stable data requires full replaces at low frequency. Fresher data requires incremental complexity. The right answer depends on the table, the consumer, and the SLA.
+
+> **One-liner:** The fundamental tradeoff in batch replication: perfectly stable data requires full replaces at low frequency. Fresher data requires incremental complexity. The right answer depends on the table, the consumer, and the SLA.
 
 Every pipeline decision -- how to extract, how often to run, how to load -- is a position on this tradeoff. Most pipelines take a position without realizing it, and then you inherit someone else's unexamined defaults six months later when something breaks.
 
@@ -25,7 +27,7 @@ A full replace has properties that incremental extraction fundamentally can't ma
 
 **It's stateless and idempotent.** Run it twice, same result. No cursor state persisting between runs, no checkpoint files to manage, no accumulated decisions from prior executions. If something goes wrong, rerun -- the destination will be correct.
 
-**It catches everything.** Hard deletes, retroactive corrections, soft rule violations, schema drift, rows that were missed by a prior incremental -- a full replace picks up all of it because it doesn't rely on the source to signal changes. It reads the current state of every row.
+**It catches everything.** Hard deletes, retroactive corrections, soft rule violations, schema drift, rows that were missed by a prior incremental -- a full replace picks up all of it by reading the current state of every row directly, without relying on the source to signal changes.
 
 **It has no drift accumulation.** An incremental pipeline that misses a row today still has that wrong row tomorrow, and the day after. A full replace that runs tonight corrects everything that was wrong since the last full replace.
 
@@ -39,9 +41,9 @@ The cost is real and often underestimated:
 
 **Cursor reliability is a soft rule.** The assumption that every write to a row bumps `updated_at` is an expectation, not an enforcement. Bulk scripts bypass it. ORM hooks miss it. Back-office tools don't know it exists. Every row that changes without bumping the cursor is a row your pipeline will never see update. See [Hard Rules, Soft Rules](/book/0106-hard-rules-soft-rules).
 
-**Hard deletes are invisible.** A deleted row leaves no trace for a cursor-based extraction to find. You need a separate delete detection mechanism -- a full ID comparison, a count reconciliation, a tombstone table -- which adds complexity and its own failure modes. [Hard Delete Detection](/book/0306-hard-delete-detection)
+**Hard deletes are invisible.** A deleted row leaves no trace for a cursor-based extraction to find. You need a separate delete detection mechanism -- a full ID comparison, a count reconciliation, a tombstone table -- which adds complexity and its own failure modes. See [Hard Delete Detection](/book/0306-hard-delete-detection).
 
-**High frequency has a monetary cost.** 288 extractions per day (every 5 minutes) means 288 load jobs, 288 sets of DML operations on the destination, 288 opportunities for partial failures. On BigQuery, that's 288 jobs counting against your DML quota. On Snowflake, that's warehouse time burning through the day. The cost of freshness is real.
+**High frequency has a monetary cost.** 288 extractions per day (every 5 minutes) means 288 load jobs, 288 sets of DML operations on the destination, 288 opportunities for partial failures. On BigQuery, that's 288 load jobs counting against the 1,500 modifications a table gets per day. On Snowflake, that's warehouse time burning through the day.
 
 **Drift accumulates silently.** A missed row today is still wrong tomorrow. An incremental that has been running for 6 months with a slightly unreliable cursor has 6 months of accumulated drift that nobody has quantified. The destination looks correct -- it has data -- but it doesn't match the source.
 
@@ -59,33 +61,24 @@ How you classify the table determines everything that follows. Work through thes
 
 **5. Is the cursor reliable?** Verify it before committing. Query for NULL `updated_at` values. Run EXPLAIN on the cursor query and confirm it hits an index. Create a row and update it and confirm the timestamp changes both times. If any check fails, the cursor is a soft rule and your incremental will accumulate drift.
 
-```mermaid
-flowchart TD
-    A["New table"] --> B{"Full scan fits<br>schedule window?"}
-    B -->|yes| C["Full replace<br>every run"]
-    B -->|no| D{"Reliable<br>cursor?"}
-    D -->|no| E["Scoped replace<br>or hash detection"]
-    D -->|yes| F{"Hard<br>deletes?"}
-    F -->|no| G["Incremental<br>cursor-based"]
-    F -->|yes| H{"Freshness<br>SLA?"}
-    H -->|daily| I["Full replace<br>handles deletes automatically"]
-    H -->|"sub-daily"| J["Incremental + delete detection<br>+ periodic full reset"]
-```
+![Decision flow for classifying a table, ordered from simplest to most complex. Does a full scan fit the window? Yes: full replace. If not, do changes cluster in a recent window? Yes: scoped replace. If not, is the cursor reliable? No: scoped replace plus a periodic full. If it is reliable, look at the destination: when writes dominate, append and materialize; when reads dominate, merge. Move down only when the table forces you.](/book/0108-purity-freshness.svg)
 
-| Table type                       | Hard deletes?    | Freshness SLA | Recommendation                               |
-| -------------------------------- | ---------------- | ------------- | -------------------------------------------- |
-| Dimension / config               | Rare             | Daily         | Full replace every run                       |
-| Large mutable (`orders`)         | Soft-delete only | Daily         | Full replace (if scan fits window); else incremental + nightly full |
-| Large mutable (`orders`)         | Hard deletes     | Hourly        | Incremental + delete detection + weekly full |
-| Append-only (`events`)           | Never            | Sub-hourly    | Incremental append                           |
-| Pre-aggregated (`metrics_daily`) | N/A              | Daily         | Partition-level replace                      |
-| History-rewriting source         | Frequent         | Daily         | Full replace always                          |
+| Table type | Full scan fits window? | Reliable cursor? | Recommendation |
+| --- | --- | --- | --- |
+| Dimension / config (`products`) | Yes | -- | Full replace every run |
+| Pre-aggregated (`metrics_daily`) | Yes | -- | Partition-level replace |
+| Append-only (`events`) | No | Yes (immutable) | Append |
+| Large mutable (`orders`) | No | Yes | Scoped replace (if changes cluster); else A+M or merge by read/write profile |
+| Large mutable, hard deletes (`invoices`) | No | Yes | Scoped replace + delete detection + periodic full |
+| Large mutable, unreliable cursor | No | No | Scoped replace + periodic full |
 
 ## The Hybrid: Periodic Full + Intraday Incremental
 
-For tables where you need both purity and freshness -- mutable, large, sub-daily SLA -- the hybrid is the answer. Run a full replace nightly to reset purity. Run incremental extractions intraday to deliver freshness.
+For tables where you need both purity and freshness -- mutable, large, sub-daily SLA -- the hybrid is the answer. Run a full or scoped replace nightly to reset purity. Run incremental extractions intraday to deliver freshness.
 
-> **The incremental doesn't need to be perfect**
+> [!WARNING]
+> **The incremental doesn't need perfection**
+>
 > It doesn't need to catch hard deletes. It doesn't need to handle retroactive corrections. It doesn't need a lookback window. The nightly full replace will correct everything the incremental missed. Design the intraday incremental to be fast and simple -- a tight cursor window, no delete detection, no complexity -- because it's not the source of truth. The full replace is.
 
 This also means the incremental's failure mode is manageable. If it misses a run, the data is stale by one interval until the next incremental or the nightly full. If it accumulates drift, the nightly full resets it. The incremental is a freshness layer on top of a reliable foundation.
@@ -96,18 +89,13 @@ See [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction) for 
 
 Have this conversation before you build anything.
 
-"We need the data in real time" is a starting position, not a requirement. When someone says "real time," they usually mean "faster than it is now." The real question is: what decision does this data inform, and how stale can it be before that decision is wrong? A sales dashboard reviewed at 9am every morning is not harmed by a nightly full replace that completes at 6am. A fraud detection system that needs to act on transactions within minutes is a genuinely different animal -- and also not a batch problem.
+"We need the data in real time" is a starting position, not a requirement. When someone says "real time," they usually mean "faster than it is now." The real question is: what decision does this data inform, and how stale can it be before that decision is wrong? A sales dashboard reviewed at 9am every morning is not harmed by a nightly full replace that completes at 6am. A fraud detection system that needs to act on transactions within minutes is a genuinely different animal -- and also not a batch problem (see [When Batch Is Not Enough](/book/0801-when-batch-is-not-enough)).
 
 Most business SLAs, when pressed to a concrete number, land somewhere between 30 minutes and daily. And most of the time the actual need is "no more than X delay" rather than "updated every X minutes" -- the distinction matters because on-demand extraction (a sensor or manual trigger in your orchestrator) can satisfy the former without the cost of continuous scheduling.
 
 When the SLA genuinely requires sub-hourly continuous refresh: accept it, build for it, and document the purity cost explicitly. The business is choosing freshness over purity. They should understand that the destination may drift, that hard deletes won't be reflected immediately, and that the pipeline complexity -- and the infrastructure cost -- is higher as a result. That's a valid business decision. Make sure it's a conscious one.
 
-> **Start with full replace and document why you deviated**
-> The default position is full replace. Every deviation toward incremental should be a documented decision: what made full replace infeasible, what purity tradeoffs were accepted, and what the plan is for correcting drift. If you can't articulate why you need incremental, you probably don't.
-
-## Related Patterns
-
-- [Hard Rules, Soft Rules](/book/0106-hard-rules-soft-rules)
-- [Full Scan Strategies](/book/0201-full-scan-strategies)
-- [Scoped Full Replace](/book/0204-scoped-full-replace)
-- [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction)
+> [!TIP]
+> **Start with full replace**
+>
+> Document why you deviated. The default position is full replace. Every deviation toward incremental should be a documented decision: what made full replace infeasible, what purity tradeoffs were accepted, and what the plan is for correcting drift. If you can't articulate why you need incremental, you probably don't.

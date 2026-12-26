@@ -32,6 +32,7 @@
   --pos: #8fd18f;
   --neg: #f08080;
   --neu: #c8c8c8;
+  --warn: #e0b050;
 }
 
 :root[data-theme="amber"] {
@@ -50,6 +51,7 @@
   --pos: #ffd266;
   --neg: #ff6b35;
   --neu: #cc8e00;
+  --warn: #ffb000;
 }
 
 :root[data-theme="netscape"] {
@@ -68,6 +70,7 @@
   --pos: #1b6b1b;
   --neg: #a61c1c;
   --neu: #444;
+  --warn: #8a5a00;
 }
 
 *, *::before, *::after {
@@ -232,6 +235,73 @@ blockquote {
 img {
   max-width: 100%;
   height: auto;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Wide tables scroll, so identifiers in them need not break mid-word. */
+.table-scroll code {
+  overflow-wrap: normal;
+}
+
+/* Book callouts. The color carries the kind; the label repeats it in words. */
+.alert {
+  --tone: var(--link);
+  border-left: 3px solid var(--tone);
+  background: var(--pre-bg);
+  color: var(--fg);
+  padding: 0.7rem 1rem;
+}
+
+.alert > :first-child {
+  margin-top: 0;
+}
+
+.alert > :last-child {
+  margin-bottom: 0;
+}
+
+.alert-tip { --tone: var(--pos); }
+.alert-warning { --tone: var(--warn); }
+.alert-caution { --tone: var(--neg); }
+.alert-story { --tone: var(--visited); }
+
+.alert-title {
+  margin-bottom: 0.5rem;
+}
+
+.alert-label {
+  color: var(--tone);
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 0.35rem;
+}
+
+/* The book's table of contents: each entry carries its own number. */
+.toc {
+  list-style: none;
+  padding-left: 0;
+}
+
+.toc li {
+  margin-bottom: 0.35rem;
+}
+
+/* Diagrams are drawn on white, as printed. */
+.diagram {
+  display: block;
+  margin: 1.5rem 0;
+}
+
+.diagram img {
+  display: block;
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--border);
 }
 
 .table-scroll {

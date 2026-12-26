@@ -3,29 +3,35 @@ title: "Alerting and Notifications"
 part: "06-operating-the-pipeline"
 partTitle: "Part VI - Operating the Pipeline"
 order: 48
+number: "6.5"
 description: "Schema drift, row count drops, partial failures -- calibrate severity so not everything is an incident."
 ---
+
 > **One-liner:** Schema drift, row count drops, partial failures -- calibrate severity so not everything is an incident.
 
-## The Problem
+## Fatigue vs. Blindness
 
-Pipelines fail silently. Zero rows extracted successfully, schema changed upstream, row counts drifting apart between source and destination -- all of these can happen while the orchestrator reports SUCCESS. The monitoring layer from [0601](/book/0601-monitoring-observability) and the health table from [0602](/book/0602-health-table) capture these signals; this pattern is about deciding which of them deserve to wake someone up.
+Pipelines fail silently. Zero rows extracted successfully, schema changed upstream, row counts drifting apart between source and destination -- all of these can happen while the orchestrator reports SUCCESS. The monitoring layer from [Monitoring and Observability](/book/0601-monitoring-observability) and the health table from [The Health Table](/book/0602-health-table) capture these signals; this pattern is about deciding which of them deserve to wake someone up.
 
 The calibration problem has two failure modes.
+
 1. Too many alerts -- every run sends a notification, every minor discrepancy triggers a warning -- produces alert fatigue, and alert fatigue produces ignored alerts, and ignored alerts produce missed failures.
-2. Too few alerts -- only page on total outages -- means silent data loss accumulates for days before anyone notices.  
-The goal is a narrow band between the two: alert on conditions that require human attention, monitor everything else on the dashboard. Your pipelines should be loud, so that you can rest comfortably when there is silence.
+2. Too few alerts -- only page on total outages -- means silent data loss accumulates for days before anyone notices.
+
+The goal is a narrow band between the two: alert on conditions that require human attention, monitor everything else on the dashboard -- loud enough that silence is genuinely reassuring.
 
 ## Severity Calibration
 
 Not every failure is equally urgent, and not every table is equally important. A load failure on `orders` during month-end close is a different severity than a stale `item_groups` lookup table on a Saturday. Calibrate on two axes: what broke and how much the table matters.
 
-| Severity     | Condition                                                   | Example                                                                                                              |
-| ------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Critical** | Destination data lost or significantly diverged from source | Table empty after load, row count dropped 80%, source/destination totals diverged beyond recovery                    |
-| **Error**    | Load failed, destination stale, SLA breach                  | Permission denied, query timeout, staleness exceeds SLA from 0604 |
-| **Warning**  | Anomaly detected but data is present and current            | Row count drop > threshold, schema drift (new columns), extraction duration 3x historical average                    |
-| **Info**     | Nothing wrong                                               | Successful run, counts in range, no drift. Log it, dashboard it, never notify                                        |
+![Matrix that picks the alert channel from severity and table importance. Critical failures page someone unless the table can wait (Slack); errors page on a critical table such as orders at month-end, go to Slack on an ordinary one, and stay on the dashboard for one that can wait. Warnings go to Slack, or to the dashboard for tables that can wait, and info never notifies.](/book/0605-alerting-severity.svg)
+
+| Severity | Condition | Example |
+| --- | --- | --- |
+| **Critical** | Destination data lost or significantly diverged from source | Table empty after load, row count dropped 80%, source/destination totals diverged beyond recovery |
+| **Error** | Load failed, destination stale, SLA breach | Permission denied, query timeout, staleness exceeds SLA from [SLA Management](/book/0604-sla-management) |
+| **Warning** | Anomaly detected but data is present and current | Row count drop > threshold, schema drift (new columns), extraction duration 3x historical average |
+| **Info** | Nothing wrong | Successful run, counts in range, no drift. Log it, dashboard it, never notify |
 
 Table importance is the second axis. Sales and receivables tables failing during end-of-month is critical; a dimension lookup table being 2 hours stale is a warning at most. Classify tables into importance tiers and let the combination of condition severity and table importance determine the alert routing -- a WARNING on a critical table might route the same as an ERROR on a low-priority one.
 
@@ -33,27 +39,27 @@ Table importance is the second axis. Sales and receivables tables failing during
 
 The rule: alert on things that need human attention before the next morning's monitoring review. At scale -- thousands of tables -- you can't afford to alert on every condition the pipeline doesn't handle automatically, because there are too many tables where a failure simply doesn't matter overnight. A warehouse dimension table that gets a new row every six months doesn't need to page anyone when it fails on a Tuesday; it'll still be there in the morning. The filter is urgency, not just "unhandled."
 
-If the pipeline already has a pattern that resolves the condition -- retry logic, automatic schema evolution, reconciliation with auto-recovery -- the alert is redundant. Monitor it, log it, but don't page on it. And if the pipeline *doesn't* handle it but the table can wait, that's a dashboard item, not a notification.
+If the pipeline already has a pattern that resolves the condition -- retry logic, automatic schema evolution, reconciliation with auto-recovery -- the alert is redundant. Log and monitor it, but don't notify if there's no urgency for its solution.
 
 ### Always Alert
 
 These are conditions where waiting until morning costs you something real -- data loss that compounds, costs that keep burning, or downstream consumers already seeing wrong results. Even here, table importance matters: a load failure on `orders` during month-end close is a page, the same failure on a warehouse lookup table is a line on tomorrow's dashboard.
 
-**Data didn't arrive and it matters now** -- load failure (quota exceeded, permission revoked, timeout) or extraction error on a table that was healthy yesterday. The distinction between "load rejected" and "source query failed" matters for triage but not for urgency -- either way, the destination is stale and nothing will fix it automatically. The health table's `status = 'FAILED'` with `error_message` gives you the starting point. Don't confuse extraction errors with "returned 0 rows," which can be normal for quiet incrementals ([0610](/book/0610-extraction-status-gates)).
+**Data didn't arrive and it matters now** -- load failure (quota exceeded, permission revoked, timeout) or extraction error on a table that was healthy yesterday. The distinction between "load rejected" and "source query failed" matters for triage but not for urgency -- either way, the destination is stale and nothing will fix it automatically. The health table's `status = 'FAILED'` with `error_message` gives you the starting point. Don't confuse extraction errors with "returned 0 rows," which can be normal for quiet incrementals ([Extraction Status Gates](/book/0610-extraction-status-gates)).
 
-**SLA breach on a table with consumers waiting** -- staleness exceeds the threshold defined in [0604](/book/0604-sla-management), and duration is trending in the same direction. A breach means someone downstream is already affected or about to be; check whether it's duration creep, an upstream delay, or a schedule that needs adjustment. Duration anomalies that haven't breached an SLA yet are an early warning -- worth surfacing as a warning, not a page, unless the trajectory makes the breach inevitable.
+**SLA breach on a table with consumers waiting** -- staleness exceeds the threshold defined in [SLA Management](/book/0604-sla-management), and duration is trending in the same direction. A breach means someone downstream is already affected or about to be; check whether it's duration creep, an upstream delay, or a schedule that needs adjustment. Duration anomalies that haven't breached an SLA yet are an early warning -- worth surfacing as a warning, not a page, unless the trajectory makes the breach inevitable.
 
-**Partial failure across a dependency group** -- some tables loaded, others didn't, and the successful ones depend on the failed ones or vice versa. This is particularly dangerous because the overall run may report partial success and fly under the radar ([0612](/book/0612-partial-failure-recovery)). Isolated failures on independent tables can wait for morning; failures that leave the destination in an inconsistent state can't.
+**Partial failure across a dependency group** -- some tables loaded, others didn't, and the successful ones depend on the failed ones or vice versa. This is particularly dangerous because the overall run may report partial success and fly under the radar ([Partial Failure Recovery](/book/0612-partial-failure-recovery)). Isolated failures on independent tables can wait for morning; failures that leave the destination in an inconsistent state can't.
 
-**Cost spike** -- daily compute cost exceeds threshold ([0603](/book/0603-cost-monitoring)). A runaway MERGE or an unpartitioned scan keeps burning money every run until someone intervenes, so this is one of the few conditions where urgency is about the pipeline itself rather than the data.
+**Cost spike** -- daily compute cost exceeds threshold ([Cost Monitoring](/book/0603-cost-monitoring)). A runaway MERGE or an unpartitioned scan keeps burning money every run until someone intervenes, so this is one of the few conditions where urgency is about the pipeline itself rather than the data.
 
 ### Alert Only When Unhandled
 
 These conditions may or may not need attention depending on two filters: whether the pipeline has automatic recovery, and whether the table's importance justifies a notification over a dashboard entry.
 
-**Row count deviation** -- if the table uses hard-delete detection ([0306](/book/0306-hard-delete-detection)) or reconciliation with auto-recovery, the pipeline handles it. Alert when the discrepancy exceeds the threshold *and* no automatic pattern resolves it ([0614](/book/0614-reconciliation-patterns)). On low-importance tables, even an unhandled deviation can wait for the morning review.
+**Row count deviation** -- if the table uses hard-delete detection ([Hard Delete Detection](/book/0306-hard-delete-detection)) or reconciliation with auto-recovery, the pipeline handles it. Alert when the discrepancy exceeds the threshold *and* no automatic pattern resolves it ([Reconciliation Patterns](/book/0614-reconciliation-patterns)). On low-importance tables, even an unhandled deviation can wait for the morning review.
 
-**Schema drift** is nuanced. New columns with an `evolve` policy are accepted automatically -- log them, don't alert. Dropped columns deserve an alert even with `evolve`, because a missing column can break downstream queries silently and an `evolve` policy should reject column removal anyway. Type changes depend on direction: widening (INT -> BIGINT) is usually safe; narrowing or type-class changes (INT -> VARCHAR) are probably a problem. See [0609](/book/0609-data-contracts) for the policy framework.
+**Schema drift** is nuanced. New columns with an `evolve` policy are accepted automatically -- log them, don't alert. Dropped columns deserve an alert even with `evolve`, because a missing column can break downstream queries silently and an `evolve` policy should reject column removal anyway. Type changes depend on direction: widening (INT → BIGINT) is usually safe; narrowing or type-class changes (INT → VARCHAR) are probably a problem. See [Data Contracts](/book/0609-data-contracts) for the policy framework.
 
 ### Never Alert
 
@@ -73,25 +79,31 @@ Your orchestrator's alerting layer handles the routing -- configure severity-bas
 
 Every alert should tell the responder what to do next -- or at least where to look. "Row count anomaly on `events`" is not actionable; the person reading it doesn't know if the anomaly is a 5% dip or a 90% drop, whether it's expected (month-end spike subsiding) or a real problem, or who should investigate. Include the metric value, the threshold it crossed, and a pointer to the relevant health table query or dashboard view. An alert that doesn't guide triage is just noise with a timestamp.
 
+> [!WARNING]
 > **Pre-filter before you fix**
+>
 > When multiple tables fail overnight, resist the urge to investigate all of them at once. Filter to critical failures first, fix those, then work down to warnings. A critical failure on `orders` that blocks month-end reporting matters more than a warning on `products` with a new column. If you try to process every alert in arrival order, the important ones get buried and you burn your morning on problems that could have waited.
 
 ## Tradeoffs
 
-| Pro                                           | Con                                                                        |
-| --------------------------------------------- | -------------------------------------------------------------------------- |
-| Severity tiers prevent alert fatigue          | Requires upfront classification of tables and conditions                   |
-| "Alert only when unhandled" reduces noise     | Under-alerting is a real risk if the automatic recovery pattern has a bug  |
+| Pro | Con |
+| --- | --- |
+| Severity tiers prevent alert fatigue | Requires upfront classification of tables and conditions |
+| "Alert only when unhandled" reduces noise | Under-alerting is a real risk if the automatic recovery pattern has a bug |
 | Channel routing keeps critical alerts visible | Warning thresholds need periodic tuning as tables grow and patterns change |
 
 ## Anti-Patterns
 
-> **Don't use the same severity for all failures**
+> [!CAUTION]
+> **Don't use one severity for everything**
+>
 > Schema drift on a lookup table and a total load failure on `orders` are not the same event. If everything is "Error," nothing is -- the on-call engineer can't prioritize and will eventually stop responding to any of them.
 
+> [!WARNING]
 > **Don't alert without an escalation path**
-> A warning that persists for 3 consecutive days is no longer a warning -- it's either a real problem being ignored or a miscalibrated threshold. Build automatic severity promotion: warning -> error after N consecutive violations. If a threshold triggers daily and nobody investigates, the threshold is wrong, not the data.
+>
+> A warning that persists for 3 consecutive days is no longer a warning -- it's either a real problem being ignored or a miscalibrated threshold. Build automatic severity promotion: warning → error after N consecutive violations. If a threshold triggers daily and nobody investigates, the threshold is wrong, not the data.
 
 ## What Comes Next
 
-[0606](/book/0606-scheduling-and-dependencies) covers the scheduling layer that determines when pipelines run and in what order -- the timing decisions that directly affect whether SLAs from [0604](/book/0604-sla-management) are achievable and which alert conditions fire.
+[Scheduling and Dependencies](/book/0606-scheduling-and-dependencies) covers the scheduling layer that determines when pipelines run and in what order -- the timing decisions that directly affect whether SLAs from [SLA Management](/book/0604-sla-management) are achievable and which alert conditions fire.

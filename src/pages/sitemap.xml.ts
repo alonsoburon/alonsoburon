@@ -7,6 +7,7 @@ import { routes, type PageKey } from '../i18n/config';
  *  integration would cost more than it saves. */
 export const GET: APIRoute = async () => {
   const posts = await getCollection('blog');
+  const chapters = (await getCollection('book')).sort((a, b) => a.data.order - b.data.order);
 
   interface Entry {
     loc: string;
@@ -34,6 +35,9 @@ export const GET: APIRoute = async () => {
       lastmod: p.data.date,
       priority: '0.7',
     })),
+    // The book is English-only too.
+    { loc: `${SITE}/book`, priority: '0.9' },
+    ...chapters.map((c) => ({ loc: `${SITE}/book/${c.slug}`, priority: '0.7' })),
   ];
 
   const altLinks = (page: PageKey) =>

@@ -3,89 +3,79 @@ title: "Open/Closed Documents"
 part: "03-incremental-patterns"
 partTitle: "Part III - Incremental Extraction Patterns"
 order: 27
+number: "3.7"
 description: "Mutable drafts vs immutable posted documents. Extraction strategy should differ based on document lifecycle state."
 ---
+
 > **One-liner:** Mutable drafts vs immutable posted documents. Extraction strategy should differ based on document lifecycle state.
 
-See [0304](/book/0304-cursor-from-another-table) for when the header cursor is enough. This pattern picks up where 0304's "when the header cursor lies" leaves off.
+See [Cursor from Another Table](/book/0304-cursor-from-another-table) for when the header cursor is enough. This pattern picks up where [Cursor from Another Table](/book/0304-cursor-from-another-table)'s "when the header cursor lies" leaves off.
 
----
-
-## The Problem
+## Mutable vs. Frozen
 
 `invoices` are mutable while open -- status changes, lines get added or removed, amounts are adjusted. Once posted or closed, they're frozen. Treating both sides the same either wastes resources (re-extracting millions of immutable rows) or misses changes (a cursor can't see mutations on open documents that didn't update the header timestamp).
 
 The business lifecycle itself is the scoping mechanism. Open documents need full re-extraction because anything can change. Closed documents are safe to extract once and never revisit.
-
----
 
 ## The Split
 
 Two extraction strategies for one table:
 
 - **Open documents:** re-extract the full set on every run. They're mutable -- lines change, statuses shift, amounts adjust. The only way to be sure you have the current state is to pull it again.
-- **Closed documents:** extract only the recently closed. Once posted, a closed invoice is frozen. In many jurisdictions, modifying a closed invoice is illegal -- this is one of the rare cases where a soft rule ("we never edit closed invoices") is backed by a hard rule (the law). See [0106](/book/0106-hard-rules-soft-rules).
+- **Closed documents:** extract only the recently closed. Once posted, a closed invoice is frozen. In many jurisdictions, modifying a closed invoice is illegal -- this is one of the rare cases where a soft rule ("we never edit closed invoices") is backed by a hard rule (the law). See [Hard Rules, Soft Rules](/book/0106-hard-rules-soft-rules).
 
----
+![The invoices table is split by lifecycle: one branch takes every open invoice on every run (INV-401, INV-405, INV-412) because open documents are mutable, the other takes only closed invoices with updated_at >= :last_run (INV-398). UNION ALL combines both into a batch of 4 rows out of 12,007, skipping the closed invoices that didn't change. At the destination, any key still marked open that is missing from the batch was hard-deleted at the source.](/book/0307-open-closed-split.svg)
 
 ## The Combination Query
 
-Two queries against the **source**, combined into one extraction:
+Query against the **source**, combined into one extraction:
 
 ```sql
 -- source: transactional
--- Open side: full set of currently open documents
-SELECT *
-FROM invoices
-WHERE status = 'open';
+SELECT * FROM invoices
+  WHERE status = 'open'
+
+UNION ALL
+
+SELECT * FROM invoices
+  WHERE status <> 'open'
+    AND updated_at >= :last_run;
 ```
 
-```sql
--- source: transactional
--- Closed side: recently closed only
-SELECT *
-FROM invoices
-WHERE status = 'closed'
-  AND updated_at >= :last_run;
-```
+`UNION ALL`, not `OR`. An `OR` across different columns forces the planner to merge index scans (BitmapOr in PostgreSQL, Index Merge in MySQL) -- mechanisms that are fragile, statistics-sensitive, and frequently fall back to a full table scan. `UNION ALL` lets each branch use its own optimal index independently: the open branch seeks on `status`, the closed branch seeks on `updated_at` (or a composite `(status, updated_at)`). The branches are mutually exclusive by construction, so no duplicates.
 
-UNION the results and load. See [0403](/book/0403-merge-upsert) for load options.
+The open set covers all mutations and line changes -- everything the header cursor in [Cursor from Another Table](/book/0304-cursor-from-another-table) couldn't see. The closed set is cheap because closed documents don't change.
 
-The open set covers all mutations and line changes -- everything the header cursor in [0304](/book/0304-cursor-from-another-table) couldn't see. The closed set is cheap because closed documents don't change.
+A client created draft invoices constantly, deleting and recreating them as documents got revised. We didn't notice from the pipeline -- we noticed because we were consistently reporting more sales than the source, since every transient draft landed as a real invoice and never got cleaned up when the source deleted it. The fix was exactly this split: re-scan every document still marked open (`DocStatus = 'O'`) in the **destination**, take those primary keys back to the source to see which ones survived, and `UNION` that with the incremental window of recently changed documents. One pass then covered everything mutable plus everything new, and the drafts that had vanished at the source dropped out of the destination instead of accumulating as phantom revenue.
 
-The **destination** still has documents that were open last run but have since closed or been deleted at the source. The open-side extract no longer includes them. The closed-side cursor catches transitions (the document appears with `status = 'closed'` and a recent `updated_at`). Deletes need [0306](/book/0306-hard-delete-detection).
-
----
+The **destination** still has documents that were open last run but have since closed or been deleted at the source. The open-side extract no longer includes them. The closed-side cursor catches transitions (the document appears with `status = 'closed'` and a recent `updated_at`). Deletes need [Hard Delete Detection](/book/0306-hard-delete-detection).
 
 ## Extending to Detail Tables
 
-The same split applies to `invoice_lines`: re-extract all lines for open invoices, cursor-only for closed.
+The same split applies to `invoice_lines`: re-extract all lines for open invoices, cursor-only for closed. Same `UNION ALL` structure:
 
 ```sql
 -- source: transactional
--- All lines for open invoices
 SELECT il.*
-FROM invoice_lines il
-JOIN invoices i ON il.invoice_id = i.invoice_id
-WHERE i.status = 'open';
+  FROM invoice_lines il
+  JOIN invoices i ON il.invoice_id = i.invoice_id
+  WHERE i.status = 'open'
+
+UNION ALL
+
+SELECT il.*
+  FROM invoice_lines il
+  JOIN invoices i ON il.invoice_id = i.invoice_id
+  WHERE i.status <> 'open'
+    AND i.updated_at >= :last_run;
 ```
 
-```sql
--- source: transactional
--- Lines for recently closed invoices only
-SELECT il.*
-FROM invoice_lines il
-JOIN invoices i ON il.invoice_id = i.invoice_id
-WHERE i.status = 'closed'
-  AND i.updated_at >= :last_run;
-```
+The line extraction joins to the header's status, not just its timestamp. This is the answer to [Cursor from Another Table](/book/0304-cursor-from-another-table)'s blind spot: open documents get full line coverage regardless of whether the header's `updated_at` fired.
 
-The line extraction query joins to the header's status, not just its timestamp. This is the answer to [0304](/book/0304-cursor-from-another-table)'s blind spot: open documents get full line coverage regardless of whether the header's `updated_at` fired.
-
-> **Detail-level status doesn't always match the header**
-> `invoice_lines` can have their own `status` -- a line marked `disputed` on an otherwise open invoice, or a line already `approved` while the header is still `open`. The split here is on the **header's** lifecycle, not the line's. An open invoice with a mix of approved and disputed lines is still in the open set and gets fully re-extracted. If the line status changes independently after the header closes, neither side of this pattern sees it -- that's [0308](/book/0308-detail-without-timestamp) territory.
-
----
+> [!WARNING]
+> **Line status can diverge from header**
+>
+> `invoice_lines` can have their own `status` -- a line marked `disputed` on an otherwise open invoice, or a line already `approved` while the header is still `open`. The split here is on the **header's** lifecycle, not the line's. An open invoice with a mix of approved and disputed lines is still in the open set and gets fully re-extracted. If the line status changes independently after the header closes, neither side of this pattern sees it -- [Detail Without Timestamp](/book/0308-detail-without-timestamp) covers the options.
 
 ## The Transition Moment
 
@@ -95,10 +85,10 @@ A document closes between runs. Two scenarios:
 
 **`updated_at` doesn't fire on status change.** The open-side extract had the document in the previous run (it was still open then). The next run's open set won't include it anymore -- and the closed-side cursor won't pick it up either (no `updated_at` change). The document falls out of both sides. The destination keeps the last open-side version -- with `status = 'open'` permanently. The actual `status = 'closed'` transition never syncs. Any modifications between the last open-side extract and the close are also lost. The periodic full replace is the only thing that corrects both problems.
 
-> **The dangerous edge case**
+> [!WARNING]
+> **Close plus hard delete in one window**
+>
 > A document closes AND a line gets hard-deleted in the same window. The open-side extract from the previous run had the line. The closed-side cursor picks up the header (if `updated_at` fired) but the deleted line is gone from the source. The destination keeps the stale line. Either accept this gap until the periodic full replace, or run a line-level reconciliation on recently transitioned documents.
-
----
 
 ## Reopening
 
@@ -106,54 +96,56 @@ A document closes between runs. Two scenarios:
 
 When it does happen (support manually reopens one, or the system allows it), a reopened document appears in the open set on the next run -- caught naturally.
 
-The gap is between close and reopen: the document was in neither set (closed cursor already passed it, open set didn't include it yet). The stateless window approach from [0303](/book/0303-stateless-window-extraction) absorbs this if the window covers the gap. If the reopen happens within days and the window is 7 days, the document is already covered.
-
----
+The gap is between close and reopen: the document was in neither set (closed cursor already passed it, open set didn't include it yet). The stateless window approach from [Stateless Window Extraction](/book/0303-stateless-window-extraction) absorbs this if the window covers the gap. If the reopen happens within days and the window is 7 days, the document is already covered.
 
 ## Hard Deletes on Open Documents
 
 Open `invoices` get hard-deleted regularly -- the domain model case.
 
-The open-side extract from the **source** gives you the current set of open IDs. The **destination** has the previous set, which includes documents deleted since the last run. The diff between destination open IDs and source open IDs reveals candidates -- but that diff also includes documents that transitioned to closed. Filter out the newly closed (they appear in the closed-side extract) to isolate the actual deletes.
+You already have everything you need from the combination query. The extracted batch contains all currently open documents and all recently changed non-open documents. Query the **destination** for the set of keys currently marked as open, then compare against the extracted batch:
+
+- Key is in the batch with `status = 'open'` → still open, normal upsert
+- Key is in the batch with `status <> 'open'` → recently closed, upsert updates the status
+- Key is **not in the batch at all** → hard-deleted from source, propagate the delete
+
+No extra staging tables, no second source query. The extracted batch is the source of truth for what exists right now.
 
 ```sql
 -- destination: columnar
--- IDs in destination marked as open, minus source open IDs, minus newly closed
+-- Keys marked open in destination that don't appear anywhere in the batch
 SELECT d.invoice_id
 FROM invoices d
+LEFT JOIN _stg_extracted_batch b ON d.invoice_id = b.invoice_id
 WHERE d.status = 'open'
-  AND d.invoice_id NOT IN (SELECT invoice_id FROM _stg_source_open_ids)
-  AND d.invoice_id NOT IN (SELECT invoice_id FROM _stg_source_closed_recent);
+  AND b.invoice_id IS NULL;
 ```
 
-Closed documents that get hard-deleted -- the soft rule violation from [0106](/book/0106-hard-rules-soft-rules) -- need the general mechanism from [0306](/book/0306-hard-delete-detection).
+> [!CAUTION]
+> **This assumes the cursor fires on close**
+>
+> The logic above depends on recently closed documents appearing in the batch -- which only happens if `updated_at` fires when the status changes. If closing a document doesn't bump `updated_at`, a closed document disappears from the open set without appearing in the closed-side cursor. The diff incorrectly classifies it as a hard delete, and the pipeline removes a row that still exists in the source. Verify that status transitions update the cursor before enabling delete propagation.
 
----
+> [!NOTE]
+> **Alternative: cursor + open + destination keys**
+>
+> If the cursor is unreliable on close, a safer extraction is `UNION ALL` of three branches: the normal cursor (`updated_at >= :last_run`), all open documents (`status = 'open'`), and the set of IDs currently marked open in the destination. The destination-side IDs ensure that anything the pipeline previously loaded as open gets re-checked against the source. The tradeoff: the branches are no longer mutually exclusive -- a row can appear in multiple branches -- so the load must handle duplicates (a dedup view, or `QUALIFY` in staging before the upsert -- see [Staging Deduplication](/book/0403-merge-upsert#staging-deduplication)).
+
+Closed documents that get hard-deleted -- the soft rule violation from [Hard Rules, Soft Rules](/book/0106-hard-rules-soft-rules) -- need the general mechanism from [Hard Delete Detection](/book/0306-hard-delete-detection).
 
 ## The Cost Equation
 
 The cost is relative to the alternative. The ratio of open to total matters more than the absolute number: 50,000 open invoices is 0.05% of a 100-million-row table -- a fraction of a full replace. The same 50,000 against a 60,000-row table is 83% -- at that point, a full replace is simpler.
 
-In systems with long-lived open documents -- consulting invoices open for months, construction contracts open for years -- the open set grows and the cost advantage over a scoped full replace ([0204](/book/0204-scoped-full-replace)) shrinks. Evaluate case by case.
-
----
+In systems with long-lived open documents -- consulting invoices open for months, construction contracts open for years -- the open set grows and the cost advantage over a scoped full replace ([Scoped Full Replace](/book/0204-scoped-full-replace)) shrinks. Evaluate case by case.
 
 ## By Corridor
 
-> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
-> Both queries run on the source as indexed scans (`status` should be indexed, or at least selective enough). The open set is small relative to the table, so the source cost is low. The destination load cost depends on the load strategy -- see [0403](/book/0403-merge-upsert). The delete detection query runs entirely in the destination and is cheap (single-column scans).
+> [!NOTE]
+> **Transactional to columnar corridor**
+>
+> Both queries run on the source as indexed scans (`status` should be indexed, or at least selective enough). The open set is small relative to the table, so the source cost is low. The destination load cost depends on the load strategy -- see [Merge / Upsert](/book/0403-merge-upsert). The delete detection query runs entirely in the destination and is cheap (single-column scans).
 
-> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
+> [!NOTE]
+> **Transactional to transactional corridor**
+>
 > Cheap on both sides. The open-side extract is a small indexed scan. The delete detection diff can run as a single query joining source and destination if both are accessible from the same connection, or via staging tables if they're not.
-
----
-
-## Related Patterns
-
-- [Cursor from Another Table](/book/0304-cursor-from-another-table) -- the simpler pattern that teases this one; this is where its blind spots get resolved
-- [Hard Delete Detection](/book/0306-hard-delete-detection) -- open documents are the ones most likely to get hard-deleted; closed-side deletes need this
-- [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction) -- the cursor for the closed-document side
-- [Stateless Window Extraction](/book/0303-stateless-window-extraction) -- absorbs the reopen gap if the window is wide enough
-- [Detail Without Timestamp](/book/0308-detail-without-timestamp) -- when even the open/closed split can't cover detail changes
-- [Hard Rules, Soft Rules](/book/0106-hard-rules-soft-rules) -- "closed invoices are immutable" is backed by law in most jurisdictions
-- [Scoped Full Replace](/book/0204-scoped-full-replace) -- the alternative when the open set grows too large

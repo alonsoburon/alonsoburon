@@ -44,7 +44,7 @@ export const GET: APIRoute = async () => {
     ),
     '',
     wrap(
-      'Classically trained composer (PUC Chile) turned systems & data engineer. Author of ECL Patterns (free 72-chapter book at alonsoburon.cl/book). Ships open-source systems in Rust, Go, Python and Kotlin: Tachylite (Rust Obsidian replacement), a 1,800-tag mining/industrial SCADA simulator (Modbus/OPC UA/MQTT/MCP), Duct (Go + DuckDB/DuckLake), MCP servers and multi-agent harnesses.'
+      'Classically trained composer (PUC Chile) turned systems & data engineer. Author of Battle-Tested Data Pipelines, a free book of patterns for moving data between systems (alonsoburon.cl/book). Ships open-source systems in Rust, Go, Python and Kotlin: Tachylite (Rust Obsidian replacement), a 1,800-tag mining/industrial SCADA simulator (Modbus/OPC UA/MQTT/MCP), Duct (Go + DuckDB/DuckLake), MCP servers and multi-agent harnesses.'
     ),
     '',
     'EXPERIENCE',

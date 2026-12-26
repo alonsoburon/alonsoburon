@@ -1,8 +1,12 @@
 ---
+import { statSync } from 'node:fs';
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import { BOOK_PDF, BOOK_REPO, BOOK_SUBTITLE, BOOK_TITLE } from '../../data/book';
 
 const chapters = (await getCollection('book')).sort((a, b) => a.data.order - b.data.order);
+const patternCount = chapters.filter((c) => c.data.number).length;
+const pdfSize = (statSync(`public${BOOK_PDF}`).size / 1e6).toFixed(1);
 
 // Group chapters by part in order.
 const parts: { part: string; title: string; items: typeof chapters }[] = [];
@@ -17,28 +21,39 @@ for (const ch of chapters) {
 ---
 
 <Layout
-  title="ECL Patterns (Free Book) - Alonso Burón"
-  description="ECL Patterns: a practical, free 72-chapter guide to moving data between transactional sources and analytical destinations without losing your mind."
+  title={`${BOOK_TITLE} (Free Book) - Alonso Burón`}
+  description={`${BOOK_TITLE}: ${BOOK_SUBTITLE.charAt(0).toLowerCase()}${BOOK_SUBTITLE.slice(1)}. A free book for people and AI agents.`}
   path="~/book/"
   active="book"
   lang="en"
   translated={false}
 >
-  <h1>ECL Patterns</h1>
+  <h1>{BOOK_TITLE}</h1>
   <p>
-    <em>A practical guide to moving data between systems without losing your mind.</em>
+    <em>{BOOK_SUBTITLE}.</em>
   </p>
   <p>
-    {chapters.length} chapters on Extract, Conform, and Load - war stories, SQL patterns,
-    failure recovery, and cost control from running 150+ enterprise pipelines in production.
-    Free to read here or download as a typeset PDF.
+    A free book in {patternCount} chapters about the data itself: how to get it out of one system
+    and into another, and know that what arrived is correct. SQL patterns, war stories, failure
+    recovery, and cost control, from running pipelines in production.
   </p>
   <p>
-    <strong><a href="/ecl-patterns.pdf">Download PDF (free, 4.2 MB)</a></strong>
+    <strong><a href={BOOK_PDF}>Download PDF (free, {pdfSize} MB)</a></strong>
     {' | '}
     <a href={`/book/${chapters[0].slug}`}>Start reading -></a>
     {' | '}
-    <a href="https://github.com/alonsoburon/libro_el" target="_blank" rel="noopener">Source on GitHub</a>
+    <a href={BOOK_REPO} target="_blank" rel="noopener">Source on GitHub</a>
+  </p>
+  <p>
+    <strong>For AI agents:</strong> every chapter is also plain markdown (add <code>.md</code> to its
+    URL), <a href="/llms.txt">llms.txt</a> lists them with a one-line description each, and the
+    repository is an <a href={`${BOOK_REPO}/blob/master/SKILL.md`} target="_blank" rel="noopener">Agent Skill</a>
+    that routes a problem to the pattern that covers it.
+  </p>
+  <p class="meta">
+    Text under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>: share
+    and adapt it with attribution. Code examples
+    are <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>: use them for anything.
   </p>
 
   <hr />
@@ -46,19 +61,20 @@ for (const ch of chapters) {
   {parts.map((group) => (
     <section>
       <h2>{group.title}</h2>
-      <ol>
+      <ul class="toc">
         {group.items.map((ch) => (
           <li>
+            {ch.data.number && <span class="meta">{ch.data.number} </span>}
             <a href={`/book/${ch.slug}`}>{ch.data.title}</a>
             {ch.data.description && (
               <>
                 {' - '}
-                <span class="meta">{ch.data.description}</span>
+                <span class="meta">{ch.data.description.replaceAll('--', '-\u2060-')}</span>
               </>
             )}
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   ))}
 </Layout>

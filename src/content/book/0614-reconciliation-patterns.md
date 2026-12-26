@@ -3,24 +3,27 @@ title: "Reconciliation Patterns"
 part: "06-operating-the-pipeline"
 partTitle: "Part VI - Operating the Pipeline"
 order: 57
+number: "6.14"
 description: "Source count vs destination count -- row-level, hash-level, and aggregate reconciliation."
 ---
+
 > **One-liner:** Source count vs destination count -- row-level, hash-level, and aggregate reconciliation.
 
-## The Problem
+## Undetected Drift
 
 A load that completes without errors can still produce wrong results: missing rows, duplicate rows, stale data, wrong values. The pipeline reports success; the destination is quietly wrong. Without a verification step, discrepancies surface only when a consumer notices something off -- a report that doesn't tie out, a dashboard metric that jumped overnight, an analyst who ran the numbers twice and got different answers.
 
-Reconciliation is the scheduled check that the destination actually reflects the source. It runs after the load, compares what arrived against what should have arrived, and alerts when the numbers don't add up. It's not a replacement for staging validation ([0201](/book/0201-full-scan-strategies)) or extraction gates ([0610](/book/0610-extraction-status-gates)) -- those catch failures before the load commits. Reconciliation catches what those gates didn't see: rows that fell within tolerance, drift that accumulated over multiple runs, or discrepancies that only surface after downstream queries start running.
+Reconciliation is the scheduled check that the destination actually reflects the source. It runs after the load, compares what arrived against what should have arrived, and alerts when the numbers don't add up. It's not a replacement for staging validation ([Full Scan Strategies](/book/0201-full-scan-strategies)) or extraction gates ([Extraction Status Gates](/book/0610-extraction-status-gates)) -- those catch failures before the load commits. Reconciliation catches what those gates didn't see: rows that fell within tolerance, drift that accumulated over multiple runs, or discrepancies that only surface after downstream queries start running.
 
 ## Reconciliation Levels
+
+![Three reconciliation levels from cheap to expensive: row counts (every table, daily) catch missing rows, duplicates and dropped partitions but miss wrong values; aggregates such as SUM(amount) (critical tables) catch wrong values that move a total but miss errors that cancel out; row hashes (periodic audits) catch any difference in any column.](/book/0614-reconciliation-levels.svg)
 
 ### Row Count Reconciliation (Cheapest)
 
 Compare `COUNT(*)` at the source against `COUNT(*)` at the destination. A count mismatch is the first and cheapest signal that something went wrong -- missing rows from a failed extraction, duplicates from a retry that double-wrote, a dropped partition that nobody noticed.
 
-**Catches:** missing rows, duplicates, dropped partitions, undetected hard deletes (destination surplus).
-**Misses:** rows with wrong values, rows updated at the source but not reloaded.
+**Catches:** missing rows, duplicates, dropped partitions, undetected hard deletes (destination surplus). **Misses:** rows with wrong values, rows updated at the source but not reloaded.
 
 ### Aggregate Reconciliation (Medium)
 
@@ -42,7 +45,7 @@ Two asymmetric rules drive threshold configuration:
 
 **Destination has more rows than source** -- interpretation depends on whether hard delete detection is running. If it is, a surplus means duplicates and warrants an immediate alert. If it isn't, the surplus is expected: rows deleted from the source still exist in the destination. Know which case you're in before alerting.
 
-When a deficit above threshold surfaces, the resolution depends on the gap size. A small gap is a candidate for pk-to-pk detection ([0306](/book/0306-hard-delete-detection)) to identify exactly which rows are missing without reloading the whole table. A large gap points to a structural failure -- a missed extraction window, a dropped partition, a load strategy mismatch -- and the right fix is a full reload or partition swap ([0201](/book/0201-full-scan-strategies), [0202](/book/0202-partition-swap)).
+When a deficit above threshold surfaces, the resolution depends on the gap size. A small gap is a candidate for PK-to-PK detection ([Hard Delete Detection](/book/0306-hard-delete-detection)) to identify exactly which rows are missing without reloading the whole table. A large gap points to a structural failure -- a missed extraction window, a dropped partition, a load strategy mismatch -- and the right fix is a full reload or partition swap ([Full Scan Strategies](/book/0201-full-scan-strategies), [Partition Swap](/book/0202-partition-swap)).
 
 ## Timing Matters
 
@@ -50,38 +53,31 @@ Source count and destination count must be taken as close together as possible. 
 
 The right approach: record the source count at extraction time, before new data arrives; record the destination count after the load completes; compare in your orchestrator. The comparison cannot happen inside either database -- source and destination are different engines with no shared query context.
 
-<!-- [ADD GRAPH HERE OF TIMING] -->
-
 ## Reconciliation Jobs
 
 A per-run inline reconciliation check is ideal but expensive at scale. An alternative is a dedicated reconciliation job on a schedule -- typically once daily -- that iterates all tables, compares counts against source, and produces a summary report. Run it before business hours: discrepancies surface to operators before downstream consumers act on bad data. 07:00 is a reasonable default if your pipeline runs overnight.
 
 The tradeoff: inline checks catch discrepancies before downstream queries run on bad data. A scheduled reconciliation job may surface an issue hours after downstream consumers have already seen it. For critical tables, inline is worth the overhead. For the long tail of lower-priority tables, a daily reconciliation job is the right balance.
 
-Store the results in the health table ([0602](/book/0602-health-table)): table name, source count, destination count, delta, status (OK / warning / critical). Storing results historically lets you detect drift trends -- a table that's consistently 50 rows short is a different problem from one that's suddenly 50,000 rows short. If you store per-run source and destination counts as part of normal pipeline operation, the dedicated reconciliation job becomes a comparison of already-collected numbers rather than a fresh round of queries against both systems -- which makes it cheap enough to run across everything, every morning.
+Store the results in the health table ([The Health Table](/book/0602-health-table)): table name, source count, destination count, delta, status (OK / warning / critical). Storing results historically lets you detect drift trends -- a table that's consistently 50 rows short is a different problem from one that's suddenly 50,000 rows short. If you store per-run source and destination counts as part of normal pipeline operation, the dedicated reconciliation job becomes a comparison of already-collected numbers rather than a fresh round of queries against both systems -- which makes it cheap enough to run across everything, every morning.
 
 ## By Corridor
 
-> **- Transactional -> Columnar**
-> - Source count: `SELECT COUNT(*) FROM schema.table` at source
-> - Destination count: `SELECT COUNT(*)` -- BigQuery bills 0 bytes for it (resolved from table metadata internally); Snowflake resolves it from micro-partition headers without scanning data. Both engines also expose row counts in `INFORMATION_SCHEMA`, but those update asynchronously and can lag after a recent load, making them unreliable for post-load verification.
+> [!NOTE]
+> **Transactional to columnar**
+>
+> Source count: `SELECT COUNT(*) FROM schema.table` at source. Destination count: `SELECT COUNT(*)` -- BigQuery bills 0 bytes for it (resolved from table metadata internally); Snowflake resolves it from micro-partition headers without scanning data. Both engines also expose row counts in metadata views, but BigQuery's `INFORMATION_SCHEMA.TABLE_STORAGE` and Snowflake's `ACCOUNT_USAGE.TABLES` update asynchronously and can lag after a recent load, making them unreliable for post-load verification.
 
-> **- Transactional -> Transactional**
-> - Both sides support `COUNT(*)` efficiently -- no reason not to use it.
+> [!NOTE]
+> **Transactional to transactional**
+>
+> Both sides support `COUNT(*)` -- no reason not to use it, except on the largest tables, where it scans a full index. Count those off-peak or use the statistics estimate from [The Health Table](/book/0602-health-table).
 
 ## Anti-Pattern
 
+> [!WARNING]
 > **Don't reconcile only on count**
+>
 > A table with 1M rows at source and 1M rows at destination can still be wrong: 1,000 rows missing, 1,000 duplicates. Count matches, data doesn't. Use aggregate reconciliation for critical tables.
 
-## Related Patterns
-
-- [Monitoring and Observability](/book/0601-monitoring-observability) -- reconciliation delta is a data health metric
-- [The Health Table](/book/0602-health-table) -- stores per-table counts for historical comparison
-- [Alerting and Notifications](/book/0605-alerting-and-notifications) -- threshold breaches trigger alerts
-- [Data Contracts](/book/0609-data-contracts) -- volume contracts are reconciliation expressed as a pre-load check
-- [Extraction Status Gates](/book/0610-extraction-status-gates) -- pre-load gating is reconciliation's inline cousin
-- [Duplicate Detection](/book/0613-duplicate-detection) -- count mismatch is often the first signal of duplication
-- [Hard Delete Detection](/book/0306-hard-delete-detection) -- pk-to-pk comparison for resolving small discrepancies
-- [Full Scan Strategies](/book/0201-full-scan-strategies) -- full reload for resolving large discrepancies
-- [Partition Swap](/book/0202-partition-swap) -- partition-scoped reload for resolving discrepancies in a date range
+I've had bulk inventory adjustments happen outside the ERP -- manual corrections that never generate movement records. Every time a new analyst starts exploring the data, they notice that the movement totals don't reconcile with current stock and file a support ticket about "missing movements." We asked for an `inventory_bulk_adjustments` table so we could join it into the consumption view downstream, and that fixes the numbers. It doesn't stop the tickets unless you also tell every new analyst that the table exists.

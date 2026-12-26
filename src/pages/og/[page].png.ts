@@ -8,7 +8,7 @@ import { getCollection } from 'astro:content';
 import { renderOgPng, type OgCard } from '../../og/render';
 import type { Lang, PageKey } from '../../i18n/config';
 
-type Page = Exclude<PageKey, 'blog'> | 'blog';
+type Page = PageKey;
 
 const cards: Record<Page, (lang: Lang) => OgCard> = {
   cv: (lang) => ({
@@ -44,15 +44,21 @@ const cards: Record<Page, (lang: Lang) => OgCard> = {
     meta: 'reliable pipelines | agents | observability',
     path: '~/blog/',
   }),
+  book: () => ({
+    kicker: 'free book',
+    title: 'Battle-Tested Data Pipelines',
+    meta: 'moving data between systems | batch and realtime',
+    path: '~/book/',
+  }),
 };
 
-const PAGES: Page[] = ['cv', 'experience', 'projects', 'contact', 'blog'];
+const PAGES: Page[] = ['cv', 'experience', 'projects', 'contact', 'blog', 'book'];
 const LANGS: Lang[] = ['en', 'es'];
 
 export function getStaticPaths() {
   return PAGES.flatMap((page) =>
-    page === 'blog'
-      ? [{ params: { page: 'blog' }, props: { page, lang: 'en' as Lang } }]
+    page === 'blog' || page === 'book'
+      ? [{ params: { page }, props: { page, lang: 'en' as Lang } }]
       : LANGS.map((lang) => ({ params: { page: `${page}-${lang}` }, props: { page, lang } }))
   );
 }

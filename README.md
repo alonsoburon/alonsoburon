@@ -28,6 +28,12 @@ Lead Data Engineer at [Datawalt](https://www.datawalt.cl/), where I architect an
 
 ---
 
+### 📖 Free Book
+
+**[Battle-Tested Data Pipelines](https://alonsoburon.cl/book)** - patterns for moving data between systems, in batch and in realtime, and having it arrive correct. Written for people and for AI agents: read it [online](https://alonsoburon.cl/book), as a [PDF](https://alonsoburon.cl/battle-tested-data-pipelines.pdf), or as [markdown with an Agent Skill](https://github.com/alonsoburon/libro_el). Text is CC BY 4.0, code examples are CC0.
+
+---
+
 ### ✍️ Latest Articles
 
 - [Incremental Ingestion Cheat-Sheet](https://alonsoburon.cl/blog/0003_incremental_loading_rules_for_multiple_cases) — Guide for batch ingestion with real (ugly) data

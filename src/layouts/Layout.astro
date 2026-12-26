@@ -30,6 +30,8 @@ export interface Props {
   lang?: Lang;
   /** false when this page has no counterpart in the other locale - the blog. */
   translated?: boolean;
+  /** true when `<canonical>.md` serves this page's markdown source. */
+  markdown?: boolean;
   post?: {
     title: string;
     description?: string;
@@ -46,6 +48,7 @@ const {
   kind = 'page',
   lang = langFromPath(Astro.url.pathname),
   translated = true,
+  markdown = kind === 'blog',
   post,
 } = Astro.props;
 
@@ -276,7 +279,7 @@ const detect = {
     <link rel="alternate" type="application/rss+xml" title={`${identity.name} - Writing`} href={`${SITE}/rss.xml`} />
     <link rel="sitemap" type="application/xml" href={`${SITE}/sitemap.xml`} />
     <link rel="alternate" type="text/plain" title="llms.txt" href={`${SITE}/llms.txt`} />
-    {kind === 'blog' && (
+    {markdown && (
       <link rel="alternate" type="text/markdown" title="Markdown source" href={`${canonical}.md`} />
     )}
 

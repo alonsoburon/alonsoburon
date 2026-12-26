@@ -3,17 +3,15 @@ title: "Hard Delete Detection"
 part: "03-incremental-patterns"
 partTitle: "Part III - Incremental Extraction Patterns"
 order: 26
+number: "3.6"
 description: "The row was there yesterday, today it's gone. A cursor never sees a deleted row -- you need a separate mechanism."
 ---
+
 > **One-liner:** The row was there yesterday, today it's gone. A cursor never sees a deleted row -- you need a separate mechanism.
 
----
+![Every invoice_id is extracted from the source (1001, 1002, 1004, 1005, 1006) and loaded into _stg_invoice_ids at the destination, where invoices is LEFT JOINed to it. Invoice 1003 finds no match and returns NULL, so it exists in the destination but was deleted at the source. The expensive part is the full SELECT of IDs on the source; the destination side is a single-column scan.](/book/0306-full-id-comparison.svg)
 
-## The Problem
-
-Every extraction pattern in this chapter -- cursors, stateless windows, borrowed timestamps -- detects rows that changed. A hard delete leaves nothing behind to detect. The row is gone from the source, still present in the destination, and every cursor-based run confirms zero about its absence. The count drifts silently.
-
----
+Every extraction pattern in this part -- cursors, stateless windows, borrowed timestamps -- detects rows that changed. A hard delete leaves nothing behind to detect. The row is gone from the source, still present in the destination, and every cursor-based run confirms zero about its absence. The count drifts silently.
 
 ## When the Source Cooperates
 
@@ -23,9 +21,7 @@ Two mechanisms make delete detection trivial:
 
 **Tombstone tables** -- the source writes a record to a separate `deletes` or `audit_log` table when a row is removed. Extract from both tables: the main table for current state, the tombstone table for delete events. Common in CDC-adjacent systems, rare in application databases.
 
-When neither exists -- and for most tables in most sources, neither does -- you need a detection mechanism that works from the outside.
-
----
+When neither exists -- and for most tables in most sources, neither does -- you need a detection mechanism that works from the outside. If you can read the database's transaction log, deletes show up there too -- see [Change Capture](/book/0802-change-capture).
 
 ## When It Doesn't
 
@@ -71,10 +67,10 @@ Run the source count immediately after the load completes -- the closer in time 
 
 For partitioned tables, compare counts per partition (`GROUP BY date_partition`) to narrow the scope before running a full ID comparison on only the divergent partitions.
 
+> [!WARNING]
 > **Count reconciliation as a gate**
+>
 > Run `COUNT(*)` on every incremental extraction as a cheap health check. It adds seconds to the run and catches drift early -- before it accumulates into a reconciliation problem. See [Reconciliation Patterns](/book/0614-reconciliation-patterns).
-
----
 
 ## Propagation
 
@@ -88,33 +84,23 @@ Three options, in order of preference:
 
 3. **Move to a `_deleted` table.** `INSERT INTO invoices_deleted SELECT *, CURRENT_TIMESTAMP AS _deleted_at FROM invoices WHERE id IN (...); DELETE FROM invoices WHERE id IN (...)`. Only when governance or audit requirements demand a record of what was deleted and when. Adds operational complexity.
 
----
-
 ## `invoices` / `invoice_lines`
 
 The domain model case: open `invoices` get hard-deleted regularly. `invoice_lines` get hard-deleted independently of their header -- not just via cascade. This creates two detection scopes:
 
-- **Header deletes:** compare `invoice_id` sets between source and destination. The open/closed split from [0307](/book/0307-open-closed-documents) helps -- the open-side full extract naturally reveals missing headers.
-- **Line deletes:** for each header that still exists, compare `line_num` sets. A header that hasn't changed can still have lines removed underneath it -- the header cursor from [0304](/book/0304-cursor-from-another-table) is blind to this.
+- **Header deletes:** compare `invoice_id` sets between source and destination. The open/closed split from [Open/Closed Documents](/book/0307-open-closed-documents) helps -- the open-side full extract naturally reveals missing headers.
+- **Line deletes:** for each header that still exists, compare `line_num` sets. A header that hasn't changed can still have lines removed underneath it -- the header cursor from [Cursor from Another Table](/book/0304-cursor-from-another-table) is blind to this.
 
-In SBO, removing a single `invoice_line` triggers a delete+reinsert of ALL surviving lines with new `LineNum` values. The old line numbers are gone, the new ones look like fresh inserts. A full ID comparison catches this while a cursor never will.
-
----
+In SAP B1, removing a single `invoice_line` triggers a delete+reinsert of ALL surviving lines with new `LineNum` values. The old line numbers are gone, the new ones look like fresh inserts. A full ID comparison catches this while a cursor never will.
 
 ## By Corridor
 
-> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
-> The source-side `SELECT id` is the bottleneck -- a full table scan on a transactional engine. The destination-side comparison is cheap (single-column scan). Land source IDs into a staging table and run the diff in the destination to avoid pulling large ID sets through the orchestrator. For propagation, soft-delete is a metadata update on the destination -- see [Merge / Upsert](/book/0403-merge-upsert).
+> [!NOTE]
+> **Transactional to columnar corridor**
+>
+> The source-side `SELECT id` is the bottleneck -- a full table scan on a transactional engine. The destination-side comparison is cheap (single-column scan). Land source IDs into a staging table and run the diff in the destination to avoid pulling large ID sets through the orchestrator. For propagation, soft-delete is an update to a metadata column on the destination -- see [Merge / Upsert](/book/0403-merge-upsert).
 
-> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
+> [!NOTE]
+> **Transactional to transactional corridor**
+>
 > Both sides are cheap for ID extraction if the primary key is indexed (it always is). The comparison can run in either system. `DELETE FROM destination WHERE id IN (...)` is a natural fit here -- transactional engines handle point deletes efficiently.
-
----
-
-## Related Patterns
-
-- [Timestamp Extraction Foundations](/book/0301-timestamp-extraction-foundations) -- periodic full replace as the ultimate safety net for undetected deletes
-- [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction) -- the cursor that can't see deletes
-- [Cursor from Another Table](/book/0304-cursor-from-another-table) -- blind to detail-level deletes when the header doesn't change
-- [Open/Closed Documents](/book/0307-open-closed-documents) -- open documents are the ones most likely to get hard-deleted
-- [Reconciliation Patterns](/book/0614-reconciliation-patterns) -- count and hash reconciliation as ongoing health checks

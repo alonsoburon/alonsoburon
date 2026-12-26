@@ -3,21 +3,23 @@ title: "Partitioning, Clustering, and Pruning"
 part: "07-serving-the-destination"
 partTitle: "Part VII - Serving the Destination"
 order: 60
+number: "7.2"
 description: "Partition by business date, cluster by consumer filters, enforce partition filters. The physical layout decisions that protect every downstream query."
 ---
-> **One-liner:** Partition by business date, cluster by consumer filters, enforce partition filters. The physical layout decisions that protect every downstream query.
 
-## The Problem
+> **One-liner:** Partition by business date, cluster by consumer filters, enforce partition filters. The physical layout decisions that protect every downstream query.
 
 A table without a partition scheme in a columnar engine forces a full scan on every query. An analyst filtering `orders` by last week's dates scans the entire table -- five years of history, every row, every column they selected -- and the bill reflects it. Partitioning by date means that same query reads only the seven partitions that contain last week's data, and the engine skips everything else. Clustering goes one level deeper: within those seven partitions, it organizes data so a filter on `customer_id` reads fewer blocks instead of scanning every row in the partition.
 
-Both decisions are made at load time, and both affect every downstream query for the lifetime of the table. The ECL engineer picks the partition key and the cluster keys -- two of the few load-time choices that directly shape what consumers pay.
+Both decisions are made at load time, and both affect every downstream query for the lifetime of the table. The engineer picks the partition key and the cluster keys -- two of the few load-time choices that directly shape what consumers pay.
+
+![The same query on an orders table with ten monthly partitions: without a partition filter it scans 10 of 10 partitions and 500 GB; with WHERE order_date >= '2024-09-01' it scans 2 of 10 and 100 GB, five times cheaper. In BigQuery, require_partition_filter = true rejects the unfiltered query instead of billing it.](/book/0702-partition-pruning.svg)
 
 ## Choosing the Partition Key
 
 Partition by the column consumers filter on most. For transactional data, that's almost always an immutable business date: `order_date`, `event_date`, `invoice_date`. These dates describe when the business event happened -- not when the row was last modified or when the pipeline extracted it -- and they never change. An order placed on March 5 always has `order_date = 2026-03-05` regardless of how many times its status, amount, or shipping address gets updated. That stability is what makes it safe as a partition key: the row stays in the same partition across every load.
 
-Never partition by `updated_at` or `_extracted_at`. These are mutable -- `updated_at` changes on every source modification, `_extracted_at` changes on every extraction. A row updated today lands in a different partition than its previous version, which forces the MERGE to touch both the old and new partition. In BigQuery, every partition touched in a DML statement is a full partition rewrite ([0403](/book/0403-merge-upsert)), so a batch of 10,000 rows scattered across 200 dates rewrites 200 partitions. If the load strategy doesn't clean up the old version in the previous partition, you also end up with cross-partition duplicates ([0613](/book/0613-duplicate-detection)).
+Never partition by `updated_at` or `_extracted_at`. These are mutable -- `updated_at` changes on every source modification, `_extracted_at` changes on every extraction. A row updated today lands in a different partition than its previous version, which forces the MERGE to touch both the old and new partition. In BigQuery, every partition touched in a DML statement is a full partition rewrite ([Merge / Upsert](/book/0403-merge-upsert)), so a batch of 10,000 rows scattered across 200 dates rewrites 200 partitions. If the load strategy doesn't clean up the old version in the previous partition, you also end up with cross-partition duplicates ([Duplicate Detection](/book/0613-duplicate-detection)).
 
 ## Partition Granularity
 
@@ -35,35 +37,35 @@ Partitioning controls which date slices a query reads. Clustering controls how d
 
 Choose cluster keys based on how consumers filter: `customer_id`, `product_id`, `status` -- the columns that appear in WHERE clauses and JOIN conditions. Column order matters on BigQuery: the first column clusters most effectively, so put the highest-cardinality filter first. Don't cluster by columns nobody filters on -- it costs storage reorganization for no query benefit, and don't cluster by pipeline metadata like `_extracted_at`.
 
-Clustering interacts with load strategy. Append-only loads naturally cluster by ingestion time -- good for time-series queries, bad for entity lookups. Full replace rebuilds clustering from scratch on every load. MERGE can fragment clustering over time as updates scatter across micro-partitions -- BigQuery auto-reclusters in the background, Snowflake reclustering costs warehouse credits.
+Clustering interacts with load strategy. Append-only loads naturally cluster by ingestion time -- good for time-series queries, bad for entity lookups. Full replace rebuilds clustering from scratch on every load. MERGE can fragment clustering over time as updates scatter across micro-partitions -- BigQuery auto-reclusters in the background, Snowflake reclustering consumes serverless compute credits.
 
 ## `require_partition_filter`
 
 BigQuery's `require_partition_filter = true` rejects any query that doesn't include the partition column in the `WHERE` clause. It's the single most effective cost-protection mechanism for large tables -- an analyst who forgets to filter by date gets an error instead of a bill for scanning 3TB.
 
-The tradeoff is friction. Consumers who are used to `SELECT * FROM orders LIMIT 100` for a quick look now get an error and have to add a date filter. BI tools that generate queries without partition awareness fail until someone configures the date filter in the tool's connection settings. For tables where consumers query frequently and know the schema, the protection is worth the friction. For tables where non-technical consumers explore ad hoc and the hand-holding cost is high, consider whether the enforcement helps more than it annoys -- and whether a pre-built view ([0703](/book/0703-pre-built-views)) with a built-in default date range is a better answer than forcing the filter on the raw table.
+The tradeoff is friction. Consumers who are used to `SELECT * FROM orders LIMIT 100` for a quick look now get an error and have to add a date filter. BI tools that generate queries without partition awareness fail until someone configures the date filter in the tool's connection settings. For tables where consumers query frequently and know the schema, the protection is worth the friction. For tables where non-technical consumers explore ad hoc and the hand-holding cost is high, consider whether the enforcement helps more than it annoys -- and whether a pre-built view ([Pre-Built Views](/book/0703-pre-built-views)) with a built-in default date range is a better answer than forcing the filter on the raw table.
 
-No other columnar engine has an equivalent enforcement mechanism. Snowflake, ClickHouse, and Redshift rely on documentation, query review, and cost monitoring ([0603](/book/0603-cost-monitoring)) to catch unfiltered scans after they happen.
+No other columnar engine has an equivalent table-level enforcement mechanism (ClickHouse has a session setting, `force_index_by_date`). Snowflake, ClickHouse, and Redshift rely on documentation, query review, and cost monitoring ([Cost Monitoring](/book/0603-cost-monitoring)) to catch unfiltered scans after they happen.
 
 ## Per Engine
 
 **BigQuery.** `PARTITION BY` on date, timestamp, datetime, or integer range. `CLUSTER BY col1, col2` up to 4 columns -- auto-reclusters in the background at no explicit cost. `require_partition_filter = true` for enforcement. Hard limit of 10,000 partitions per table and 4,000 partitions per DML job. Every DML statement rewrites every partition it touches in full.
 
-**Snowflake.** No explicit partition key -- Snowflake manages micro-partitions automatically based on ingestion order. `CLUSTER BY (col1, col2)` influences how micro-partitions are organized; pruning happens automatically when queries filter on clustered columns. Reclustering costs warehouse credits. No partition filter enforcement.
+**Snowflake.** No explicit partition key -- Snowflake manages micro-partitions automatically based on ingestion order. `CLUSTER BY (col1, col2)` influences how micro-partitions are organized; pruning happens automatically when queries filter on clustered columns. Reclustering costs serverless compute credits. No partition filter enforcement.
 
 **ClickHouse.** `PARTITION BY` expression in the MergeTree definition, fixed at table creation. `ORDER BY` in the MergeTree definition is the cluster key -- the most important physical layout decision in ClickHouse, also fixed at creation. Partition pruning and block skipping are automatic on filtered queries.
 
-**Redshift.** No native partitioning in the columnar sense. Sort keys determine scan efficiency for range queries (a sort key on `order_date` lets Redshift skip blocks outside the filtered range). Dist keys control how data is distributed across nodes for JOIN performance. Both are fixed at creation -- changing requires a full table rebuild.
+**Redshift.** No native partitioning in the columnar sense. Sort keys determine scan efficiency for range queries (a sort key on `order_date` lets Redshift skip blocks outside the filtered range). Dist keys control how data is distributed across nodes for JOIN performance. Both can be changed via `ALTER TABLE` (sort key, dist key, and dist style), but the operation rewrites data in the background -- plan them carefully at creation.
 
 ## Partition Alignment with Load Strategy
 
 The partition scheme and the load strategy interact directly -- a mismatch between them turns a cheap operation into an expensive one.
 
-**Full replace** via partition swap ([0202](/book/0202-partition-swap)) is partition-native: you replace entire partitions atomically, and the partition key determines which slices get swapped. BigQuery partition copies are near-free metadata operations; Snowflake and Redshift use DELETE + INSERT within a transaction scoped to the partition range.
+**Full replace** via partition swap ([Partition Swap](/book/0202-partition-swap)) is partition-native: you replace entire partitions atomically, and the partition key determines which slices get swapped. BigQuery partition copies are near-free metadata operations; Snowflake and Redshift use DELETE + INSERT within a transaction scoped to the partition range.
 
-**Incremental MERGE** cost scales with the number of partitions the batch touches ([0403](/book/0403-merge-upsert)). A batch aligned to a single day's partition rewrites one partition. A batch scattered across 30 dates rewrites 30. Keep load batches as aligned to partition boundaries as the data allows.
+**Incremental MERGE** cost scales with the number of partitions the batch touches ([Merge / Upsert](/book/0403-merge-upsert)). A batch aligned to a single day's partition rewrites one partition. A batch scattered across 30 dates rewrites 30. Keep load batches as aligned to partition boundaries as the data allows.
 
-**Append-and-materialize** ([0404](/book/0404-append-and-materialize)) introduces a split: partition the log table by `_extracted_at` for cheap retention drops (each day's extraction is its own partition, dropping old extractions is a metadata operation). The dedup view sits on top and can't be partitioned itself -- but if consumers filter by a business date in their query, the engine still prunes the underlying log's partitions. If read cost becomes a problem, materialize the dedup result into a separate table partitioned by business date ([0703](/book/0703-pre-built-views)).
+**Append-and-materialize** ([Append and Materialize](/book/0404-append-and-materialize)) introduces a split: partition the log table by business date, not by `_extracted_at`. The dedup view sits on top and can't be partitioned itself -- but if consumers filter by that business date in their query, and the date is part of the view's window, the engine still prunes the underlying log's partitions. If read cost becomes a problem, materialize the dedup result into a separate table partitioned by business date ([Pre-Built Views](/book/0703-pre-built-views)).
 
 ## Retrofitting a Partition Scheme
 
@@ -82,17 +84,14 @@ The rebuild is a full table rewrite, so it costs bytes scanned on the read and b
 
 ## Anti-Patterns
 
-> **Don't partition by `updated_at`**
+> [!WARNING]
+> **Don't partition by updated_at**
+>
 > A row that gets updated lands in a different partition than its previous version. The MERGE touches both partitions -- the old one to find the existing row and the new one to write the updated version. In BigQuery, both partitions are fully rewritten. The cost scales with how scattered the updates are across dates, not with how many rows changed.
 
-> **Don't cluster by `_extracted_at`**
+> [!CAUTION]
+> **Don't cluster by \_extracted_at**
+>
 > Pipeline metadata isn't a consumer filter. Cluster by business columns that appear in downstream WHERE clauses.
 
-## Related Patterns
-
-- [Columnar Destinations](/book/0104-columnar-destinations) -- per-engine storage mechanics
-- [Partition Swap](/book/0202-partition-swap) -- partition-aligned load operations
-- [Merge / Upsert](/book/0403-merge-upsert) -- MERGE cost scales with partitions touched
-- [Pre-Built Views](/book/0703-pre-built-views) -- materialized views as an alternative when partition pruning isn't enough
-- [Cost Monitoring](/book/0603-cost-monitoring) -- partition misalignment shows up as cost spikes
-- [Cost Optimization by Engine](/book/0705-cost-optimization-by-engine) -- partitioning and clustering as two levers among several
+A client wanted to show the current price of an item on a live dashboard. They wrote a query against the full unpartitioned table -- about $0.60 per execution on BigQuery -- and set it to loop every 30 seconds. The query scanned the entire table each time because the filtering happened in the frontend, not in SQL. They woke up to an $800 increase on their BigQuery bill from a single dashboard widget. Partition pruning and a `WHERE` clause on the item would have brought that query down to fractions of a cent per execution.

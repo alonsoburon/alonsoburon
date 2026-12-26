@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import StagingSwapSim from '../../components/StagingSwapSim.astro';
+import { BOOK_PDF, BOOK_REPO, BOOK_TITLE, chapterTitle } from '../../data/book';
 
 export async function getStaticPaths() {
   const chapters = (await getCollection('book')).sort((a, b) => a.data.order - b.data.order);
@@ -24,25 +25,30 @@ const readMin = Math.max(1, Math.round(wordCount / 220));
 ---
 
 <Layout
-  title={`${chapter.data.title} - ECL Patterns - Alonso Burón`}
-  description={chapter.data.description ?? `${chapter.data.title} - from ECL Patterns by Alonso Burón.`}
+  title={`${chapter.data.title} - ${BOOK_TITLE} - Alonso Burón`}
+  description={chapter.data.description ?? `${chapter.data.title} - from ${BOOK_TITLE} by Alonso Burón.`}
   path={`~/book/${chapter.slug}.md`}
   active="book"
   lang="en"
   translated={false}
+  markdown
 >
   <p class="meta">
-    <a href="/book"><- ECL Patterns (TOC)</a>
+    <a href="/book"><- {BOOK_TITLE}</a>
     {' | '}
     {chapter.data.partTitle}
     {' | '}
     {chapter.data.order} / {total}
     {' | '}
-    <a href="/ecl-patterns.pdf">PDF</a>
+    <a href={BOOK_PDF}>PDF</a>
   </p>
 
-  <h1>{chapter.data.title}</h1>
-  <p class="meta">{readMin} min read</p>
+  <h1>{chapterTitle(chapter)}</h1>
+  <p class="meta">
+    {readMin} min read
+    {' | '}
+    <a href={`/book/${chapter.slug}.md`}>raw .md</a>
+  </p>
 
   {chapter.slug === '0203-staging-swap' && <StagingSwapSim />}
 
@@ -54,13 +60,19 @@ const readMin = Math.max(1, Math.round(wordCount / 220));
 
   <nav class="chapter-nav" aria-label="Chapter navigation">
     <span>
-      {prev && <a href={`/book/${prev.slug}`}><- {prev.data.title}</a>}
+      {prev && <a href={`/book/${prev.slug}`} rel="prev"><- {prev.data.title}</a>}
     </span>
     <span>
       <a href="/book">Table of Contents</a>
     </span>
     <span>
-      {next && <a href={`/book/${next.slug}`}>{next.data.title} -></a>}
+      {next && <a href={`/book/${next.slug}`} rel="next">{next.data.title} -></a>}
     </span>
   </nav>
+
+  <p class="meta">
+    Text under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, code
+    examples <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Found a mistake?
+    {' '}<a href={`${BOOK_REPO}/issues`} target="_blank" rel="noopener">Open an issue</a>.
+  </p>
 </Layout>

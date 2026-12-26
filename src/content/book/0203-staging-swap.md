@@ -3,28 +3,21 @@ title: "Staging Swap"
 part: "02-full-replace-patterns"
 partTitle: "Part II - Full Replace Patterns"
 order: 14
+number: "2.3"
 description: "Load into a staging table, validate, then atomically swap to production. Zero downtime, trivial rollback."
 ---
-> **One-liner:** Load into a staging table, validate, then atomically swap to production. Zero downtime, trivial rollback.
 
-## The Problem
+> **One-liner:** Load into a staging table, validate, then atomically swap to production. Zero downtime, trivial rollback.
 
 The naive full replace is `TRUNCATE production; INSERT INTO production SELECT * FROM source`. Simple. And it leaves a window where `production` is empty -- any dashboard or query that runs between the TRUNCATE and the INSERT sees nothing. On a table with live consumers, that's an incident.
 
 The second problem: if the load fails halfway through, you're left with a half-loaded production table and no clean way back. You can't replay the INSERT without truncating again, which means another empty window.
 
-Staging swap eliminates both problems. Consumers see complete data throughout. Rollback is dropping the staging table without touching production.
+Staging swap eliminates both problems: consumers see complete data throughout, and rollback is just dropping the staging table without touching production.
+
+![Staging swap in three steps while consumers query orders the whole time. 1: load the new rows into stg_orders and validate them; orders still serves the old rows, so a failure here never reaches production. 2: swap in one atomic step, so orders now holds the new rows and there is no empty window. 3: drop the old rows, or keep them a while. Snowflake uses SWAP WITH and then re-grants, BigQuery uses bq cp to copy staging over orders, PostgreSQL and Redshift rename both tables in one transaction, ClickHouse uses EXCHANGE TABLES.](/book/0203-staging-swap.svg)
 
 ## The Mechanics
-
-```mermaid
-flowchart TD
-    src["Source table"] --> stg["Load to staging<br>stg_orders / orders_staging.orders"]
-    stg --> validate{"Validate<br>row count | nulls | % change"}
-    validate -->|fail| abort["Abort<br>drop staging | prod untouched"]
-    validate -->|pass| swap["Swap staging -> production"]
-    swap --> tgt["Production: orders<br>complete | no empty window"]
-```
 
 Three steps:
 
@@ -32,18 +25,18 @@ Three steps:
 
 Two conventions for where staging lives, each with real trade-offs:
 
-|                       | Table prefix<br>`public.stg_orders`         | Parallel schema<br>`orders_staging.orders`          |
-| --------------------- | ------------------------------------------- | --------------------------------------------------- |
-| Namespace             | Pollutes production schema                  | Clean separation                                    |
-| Permissions           | Per-table grants                            | Schema-level grant / revoke                         |
-| Cleanup               | Drop tables individually                    | `DROP SCHEMA ... CASCADE`                           |
-| Swap complexity       | Simple -- rename within schema              | Harder -- cross-schema move or copy                 |
-| Snowflake `SWAP WITH` | Works directly                              | Works across schemas                                |
-| PostgreSQL swap       | `RENAME TO` in transaction                  | `SET SCHEMA` + rename -- 3 steps                    |
-| BigQuery              | `bq cp` or DDL rename (within same dataset) | `bq cp` only -- `RENAME TO` doesn't cross datasets. |
-| ClickHouse            | No difference                               | No difference                                       |
+| | Table prefix <br> `public.stg_orders` | Parallel schema <br> `orders_staging.orders` |
+| --- | --- | --- |
+| Namespace | Pollutes production schema | Clean separation |
+| Permissions | Per-table grants | Schema-level grant / revoke |
+| Cleanup | Drop tables individually | `DROP SCHEMA ... CASCADE` |
+| Swap complexity | Simple -- rename within schema | Harder -- cross-schema move or copy |
+| Snowflake `SWAP WITH` | Works directly | Works across schemas |
+| PostgreSQL swap | `RENAME TO` in transaction | `SET SCHEMA` + rename -- 3 steps |
+| BigQuery | `bq cp` or DDL rename (within same dataset) | `bq cp` only -- `RENAME TO` doesn't cross datasets. |
+| ClickHouse | No difference | No difference |
 
-The parallel schema convention is worth it at scale -- permission management alone justifies it when you're running hundreds of tables. But go in with eyes open: the swap step is more involved on PostgreSQL and Redshift, and you'll need to handle it explicitly per engine.
+The parallel schema convention is worth it at scale -- permission management alone justifies it when you're running hundreds of tables. But go in with eyes open: the swap step is more involved on PostgreSQL, Redshift has no way to move a table across schemas without copying it, and you'll need to handle it explicitly per engine.
 
 **2. Validate.** Run checks against `stg_orders` before touching production. At minimum: row count > 0, % change vs. production is within threshold, required columns have no NULLs. See [Data Contracts](/book/0609-data-contracts) for formalizing these as reusable contracts.
 
@@ -61,16 +54,16 @@ The swap must be atomic -- consumers should never see a missing table. Each engi
 ALTER TABLE stg_orders SWAP WITH orders;
 ```
 
-`SWAP WITH` is the cleanest option on any engine: metadata-only, instant, truly atomic. One caveat: grants defined on `orders` do **not** carry over after a SWAP -- they follow the table name, not the data. If consumers have been granted access to `orders`, they now have access to the old staging table (renamed to `orders` after the swap). Re-grant after every swap, or use `FUTURE GRANTS` on the schema.
+`SWAP WITH` is the cleanest option on any engine: metadata-only, instant, truly atomic. One caveat: grants follow the table object, not the name. After the swap, the object that used to be `stg_orders` now carries the name `orders` -- but it has `stg_orders`'s original (empty) grant set. Consumers who had access to the old `orders` object lose access to the name `orders` because that name now points to a different object. Re-grant after every swap, or use `FUTURE GRANTS` on the schema so new objects inherit permissions automatically.
 
 ### BigQuery
 
-BigQuery has no native SWAP. In BigQuery, schema = dataset, so the parallel schema convention means `orders_staging.orders` -> `orders.orders`.
+BigQuery has no native SWAP. In BigQuery, schema = dataset, so the parallel schema convention means `orders_staging.orders` → `orders.orders`.
 
-**Table prefix convention** (`dataset.stg_orders` -> `dataset.orders`):
+**Table prefix convention** (`dataset.stg_orders` → `dataset.orders`):
 
 ```bash
-bq cp --write_disposition=WRITE_TRUNCATE \
+bq cp --force \
   project:dataset.stg_orders \
   project:dataset.orders
 ```
@@ -84,17 +77,19 @@ ALTER TABLE `project.dataset.stg_orders` RENAME TO orders;
 DROP TABLE IF EXISTS `project.dataset.orders_old`;
 ```
 
-**Parallel dataset convention** (`orders_staging.orders` -> `orders.orders`):
+**Parallel dataset convention** (`orders_staging.orders` → `orders.orders`):
 
 ```bash
-bq cp --write_disposition=WRITE_TRUNCATE \
+bq cp --force \
   project:orders_staging.orders \
   project:orders.orders
 ```
 
 `ALTER TABLE RENAME TO` does not cross dataset boundaries -- DDL rename is not an option with parallel datasets. The copy job works in both conventions.
 
+> [!WARNING]
 > **BigQuery copy job performance**
+>
 > Copy jobs are free (no slot consumption, no bytes-scanned charge) for same-region operations. Cross-region copies incur data transfer charges. Google's documentation explicitly notes that copy job duration "might vary significantly across different runs because the underlying storage is managed dynamically" -- there are no guarantees about speed regardless of whether source and destination are in the same dataset or different datasets. Factor this into your schedule window for large tables.
 
 Use the copy job for tables with live consumers. Use DDL rename (same-dataset only) when you control the maintenance window.
@@ -115,10 +110,11 @@ COMMIT;
 **Parallel schema convention** -- move across schemas:
 
 ```sql
--- engine: postgresql / redshift
+-- engine: postgresql (redshift has no SET SCHEMA)
 BEGIN;
 ALTER TABLE orders RENAME TO orders_old;
-ALTER TABLE orders_staging.orders SET SCHEMA public;  -- moves to public schema, keeps name 'orders'
+-- moves to public schema, keeps name 'orders'
+ALTER TABLE orders_staging.orders SET SCHEMA public;
 DROP TABLE orders_old;
 COMMIT;
 ```
@@ -161,29 +157,30 @@ SELECT COUNT(*) AS null_keys FROM stg_orders WHERE order_id IS NULL;
 
 Most orchestrators let you wire these as post-load checks that gate the swap step. If any check fails, the job stops, staging is left intact for inspection, and production is untouched.
 
+> [!TIP]
 > **Keep staging around on failure**
+>
 > Don't drop staging when validation fails. Leave it for debugging -- it's the evidence of what went wrong. Drop it only after the issue is resolved and the next successful run creates a fresh staging table.
 
 ## Rollback
 
-There is no rollback step. If validation fails, you abort before the swap. Production never changed. On the next run, staging is recreated from scratch -- it's a throwaway table, not a state you carry forward.
+There is no rollback step. If validation fails, you abort before the swap, failing fast. On the next run, staging is recreated from scratch -- it's a throwaway table, not a state you carry forward.
 
 If the swap itself fails mid-operation (rare, but possible on non-atomic engines like BigQuery's DDL rename), check which table exists and which doesn't before deciding how to recover. On atomic engines (Snowflake SWAP, ClickHouse EXCHANGE, PostgreSQL transaction), a failure means the swap didn't happen -- production is still the original.
 
+> [!WARNING]
 > **Don't reuse staging across runs**
+>
 > Staging tables are throwaway. Truncate or drop and recreate on every run. A staging table left over from a prior failed run contains stale data -- if your validation only checks row count, it might pass against the wrong rows.
 
 ## By Corridor
 
-> **- Transactional -> Columnar (e.g. PostgreSQL -> BigQuery)**
-> Primary use case for this pattern. Columnar destinations have no cheap in-place UPDATE, so full replace via staging swap is the standard approach for any mutable table that fits the schedule window. On BigQuery, prefer `bq cp` over DDL rename for live tables. On Snowflake, use `SWAP WITH` and re-grant permissions after.
+> [!NOTE]
+> **Transactional to Columnar**
+>
+> Primary use case for this pattern (e.g. PostgreSQL → BigQuery). Columnar destinations have no cheap in-place UPDATE, so full replace via staging swap is the standard approach for any mutable table that fits the schedule window. On BigQuery, prefer `bq cp` over DDL rename for live tables. On Snowflake, use `SWAP WITH` and re-grant permissions after.
 
-> **- Transactional -> Transactional (e.g. PostgreSQL -> PostgreSQL)**
-> Equally valid. The PostgreSQL RENAME-within-transaction approach is clean and atomic. One additional concern: foreign keys referencing the production table. If other tables have FK constraints pointing to `orders`, the rename sequence may fail or temporarily break referential integrity. Disable FK checks or use `CASCADE` options with care before swapping.
-
-## Related Patterns
-
-- [Full Scan Strategies](/book/0201-full-scan-strategies)
-- [Partition Swap](/book/0202-partition-swap)
-- [Data Contracts](/book/0609-data-contracts)
-- [Extraction Status Gates](/book/0610-extraction-status-gates)
+> [!NOTE]
+> **Transactional to Transactional**
+>
+> Equally valid (e.g. PostgreSQL → PostgreSQL). The PostgreSQL RENAME-within-transaction approach is clean and atomic. One additional concern: foreign keys referencing the production table. If other tables have FK constraints pointing to `orders`, the rename sequence may fail or temporarily break referential integrity. Disable FK checks or use `CASCADE` options with care before swapping.

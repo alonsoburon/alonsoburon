@@ -19,7 +19,7 @@ export const GET: APIRoute = () => {
     '',
     '# Plain-text mirrors intended for language-model ingestion:',
     `# ${SITE}/llms.txt       - index and structured Q&A`,
-    `# ${SITE}/llms-full.txt  - full text of every article`,
+    `# ${SITE}/llms-full.txt  - full text of every article and of the book`,
     `# ${SITE}/rss.xml        - article feed`,
     '',
   ];

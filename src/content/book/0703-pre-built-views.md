@@ -3,17 +3,21 @@ title: "Pre-Built Views"
 part: "07-serving-the-destination"
 partTitle: "Part VII - Serving the Destination"
 order: 61
+number: "7.3"
 description: "Materialized views, scheduled queries, and pre-cooked tables -- the serving layer you build on top of landed data to protect consumers from themselves."
 ---
+
 > **One-liner:** Materialized views, scheduled queries, and pre-cooked tables -- the serving layer you build on top of landed data to protect consumers from themselves.
 
-## The Problem
+## Consumer Query Mistakes
 
 The pipeline did its job: the data landed correctly, partitioned, with metadata columns and clean types. The destination is a faithful clone of the source. Now an analyst opens their query editor, writes `SELECT * FROM orders_log`, and gets back 90 million rows -- every version of every order from the append log, duplicates and all. They aggregate on it, get numbers that are 3x what the source shows, and file a bug against your pipeline. The data is correct; the query is wrong.
 
-This is the gap the serving layer fills. The pipeline lands raw data. The serving layer builds clean, queryable surfaces on top of it -- dedup views that expose current state from append logs, flattening views that extract fields from JSON columns, materialized tables that pre-compute expensive aggregations so consumers don't pay for them on every query. None of this is in the pipeline. It's what you build after the data lands, as a service to the people who consume it.
+This is the gap the serving layer fills. The pipeline lands raw data, and that data is read-only from this point forward -- no UPDATEs, no DELETEs, no in-place modifications. The serving layer builds clean, queryable surfaces on top of it through views: dedup views that expose current state from append logs, flattening views that extract fields from JSON columns, aggregation views that pre-compute expensive rollups so consumers don't pay for them on every query. When a view is too expensive to recompute on every read, you materialize it into a separate table -- a cached result, not a modification of the landed data. None of this is in the pipeline. It's what you build after the data lands, as a service to the people who consume it.
 
 The goal is to put a guardrail between the consumer and the raw data. Not because the raw data is wrong -- it's exactly what the source has -- but because raw data in a columnar engine is expensive to misuse, and most consumers don't know how their queries translate into bytes scanned or warehouse time. A well-built view costs you minutes to create and saves consumers thousands of dollars in accidental full scans over the life of the table.
+
+![Four layers: the pipeline writes orders_log (append-only, every version of every order), the view orders keeps the latest row per order_id, orders_with_metrics joins customers and adds running totals, and vw_sales_dashboard filters to 90 days with business names. Consumers query only the top view, so everything below it can change without breaking them.](/book/0703-view-hierarchy.svg)
 
 In practice, the serving layer is smaller than you'd expect. A typical client with 70 base tables needs around 15 views for their entire reporting surface, and many of those are variations on the same core query with different filters or groupings -- maybe 5 distinct view designs that cover the full reporting need. When the client runs multiple companies on the same ERP schema (separate databases, identical structure), the base tables multiply but the views don't -- each view UNIONs the same table across databases with a `_database` column to distinguish the source. The effort is low; the impact on consumer experience and cost control is disproportionately high.
 
@@ -21,7 +25,7 @@ In practice, the serving layer is smaller than you'd expect. A typical client wi
 
 Four tools, from lightest to heaviest. Start at the top and move down only when the lighter option doesn't serve the consumer well enough.
 
-**SQL views.** A saved query, computed fresh on every read. The dedup view from [0404](/book/0404-append-and-materialize) is the most common example: a `ROW_NUMBER()` over the append log that exposes only the latest version of each row. Column-filtering views that hide internal metadata (`_extracted_at`, `_batch_id`) are another. Free to create, not free to consume -- every query against the view scans the underlying table. A well-written view can reduce cost by baking in partition filters and column selection that consumers would otherwise forget, but it doesn't pre-compute anything.
+**SQL views.** A saved query, computed fresh on every read. The dedup view from [Append and Materialize](/book/0404-append-and-materialize) is the most common example: a `ROW_NUMBER()` over the append log that exposes only the latest version of each row. Column-filtering views that hide internal metadata (`_extracted_at`, `_batch_id`) are another. Free to create, not free to consume -- every query against the view scans the underlying table. A well-written view can reduce cost by baking in partition filters and column selection that consumers would otherwise forget, but it doesn't pre-compute anything.
 
 **Materialized views.** Pre-computed and stored. The engine refreshes them on a schedule or on data change, and routes queries to the materialized result instead of recomputing from the base table. The query cost drops to scanning the materialized result (generally smaller than the base table), at the expense of storage and refresh overhead. This is where the cost savings happen -- the consumer queries the pre-built result, not the raw data.
 
@@ -33,15 +37,15 @@ Materialized views work best when the view has a single base table or a fact tab
 
 ## When to Materialize
 
-The dedup view from [0404](/book/0404-append-and-materialize) is a SQL view by default, and during development that's fine -- you're the only one querying it. Once analysts start using it daily, the cost shifts: 50 queries per day against a view that scans 90 days of append log means 50 full scans of that log per day. At that point the materialization cost (one refresh per load) is a fraction of the repeated read cost, and the switch is justified.
+The dedup view from [Append and Materialize](/book/0404-append-and-materialize) is a SQL view by default, and during development that's fine -- you're the only one querying it. Once analysts start using it daily, the cost shifts: 50 queries per day against a view that scans 90 days of append log means 50 full scans of that log per day. At that point the materialization cost (one refresh per load) is a fraction of the repeated read cost, and the switch is justified.
 
 A view over 90 days of append log is an even clearer case -- every query scans 90x the base table volume to find the latest version per key. Materialization is almost always worth it here, even at low query frequency.
 
-The rule: don't materialize speculatively. Wait until the query cost shows up in [0603](/book/0603-cost-monitoring), then materialize the views that actually get hit. A materialized view for a table queried once a week is wasted storage and refresh compute -- and at 15 views across 70 base tables, most of the serving layer stays as simple SQL views that never need materialization.
+The rule: don't materialize speculatively. Wait until the query cost shows up in [Cost Monitoring](/book/0603-cost-monitoring), then materialize the views that actually get hit. A materialized view for a table queried once a week is wasted storage and refresh compute -- and at 15 views across 70 base tables, most of the serving layer stays as simple SQL views that never need materialization.
 
 ## Flattening Views for JSON
 
-JSON and nested data land as-is ([0507](/book/0507-nested-data-and-json)) -- the pipeline doesn't parse or restructure them. Consumers who need tabular access get a flattening view. The syntax depends on how the data landed:
+JSON and nested data land as-is ([Nested Data and JSON](/book/0507-nested-data-and-json)) -- the pipeline doesn't parse or restructure them. Consumers who need tabular access get a flattening view. The syntax depends on how the data landed:
 
 **JSON string columns** (landed as `STRING` or `JSON` type):
 
@@ -52,8 +56,8 @@ SELECT
     order_id,
     customer_id,
     status,
-    JSON_EXTRACT_SCALAR(details, '$.shipping.method') AS shipping_method,
-    JSON_EXTRACT_SCALAR(details, '$.shipping.address.city') AS shipping_city,
+    JSON_VALUE(details, '$.shipping.method') AS shipping_method,
+    JSON_VALUE(details, '$.shipping.address.city') AS shipping_city,
     order_date
 FROM orders;
 ```
@@ -72,17 +76,17 @@ SELECT
 FROM orders o, UNNEST(o.items) AS item;
 ```
 
-`UNNEST` explodes the array into rows -- one row per item per order. This is the BigQuery-native way to flatten repeated fields; `JSON_EXTRACT_SCALAR` only works on string-typed JSON, not on STRUCTs or repeated records.
+`UNNEST` explodes the array into rows -- one row per item per order. This is the BigQuery-native way to flatten repeated fields; `JSON_VALUE` only works on JSON (`STRING` or `JSON` type), not on STRUCTs or repeated records.
 
 Different consumer groups can have different flattening views over the same nested data -- the sales team sees shipping and pricing fields, logistics sees warehouse and carrier fields -- each shaped for their use case without duplicating the underlying data.
 
-When the nested schema mutates -- a new field appears, a field is renamed -- the view definition changes. The pipeline doesn't. This is the same principle as [0701](/book/0701-dont-pre-aggregate): the pipeline lands what the source has, the serving layer adapts it for consumption.
+When the nested schema mutates -- a new field appears, a field is renamed -- the view definition changes. The pipeline doesn't. This is the same principle as [Don't Pre-Aggregate](/book/0701-dont-pre-aggregate): the pipeline lands what the source has, the serving layer adapts it for consumption.
 
 ## Per Engine
 
 **BigQuery.** SQL views are free to create but every query scans the underlying table and bills for bytes read. Materialized views auto-refresh and BigQuery routes queries to the MV when it can -- this is where the cost savings happen, because the query scans the pre-computed result instead of the full base table. Scheduled queries write to destination tables on a cron and are the workhorse for consumer-facing aggregation tables that join multiple sources.
 
-**Snowflake.** SQL views are free to create, same caveat -- every query costs warehouse time against the underlying table. Materialized views refresh automatically on data change, costing warehouse credits for each refresh. Snowflake's `SECURE VIEW` hides the view definition from consumers, useful when the view encodes business logic you don't want exposed.
+**Snowflake.** SQL views are free to create, same caveat -- every query costs warehouse time against the underlying table. Materialized views refresh automatically on data change via a Snowflake-managed background service (serverless compute credits, no user warehouse required), but they can only query a single table -- no joins. Snowflake's `SECURE VIEW` hides the view definition from consumers, useful when the view encodes business logic you don't want exposed.
 
 **PostgreSQL.** `CREATE MATERIALIZED VIEW` with `REFRESH MATERIALIZED VIEW CONCURRENTLY` for zero-downtime refreshes. No auto-refresh -- schedule via cron, orchestrator, or a post-load hook. Standard SQL views are free and fast for simple cases.
 
@@ -90,16 +94,12 @@ When the nested schema mutates -- a new field appears, a field is renamed -- the
 
 ## Anti-Patterns
 
-> **Don't build consumer-specific tables in the ECL layer**
-> A table shaped for one dashboard is transformation. The pipeline lands data generically; the serving layer shapes it for consumption. If the dashboard needs a different shape, change the view, not the pipeline.
+> [!WARNING]
+> **Don't build consumer-specific landed tables**
+>
+> A table shaped for one dashboard is semantic transformation. The pipeline lands data generically; the serving layer shapes it for consumption. If the dashboard needs a different shape, change the view, not the pipeline.
 
+> [!CAUTION]
 > **Don't materialize before you measure**
-> A materialized view for every table "just in case" is wasted storage and refresh compute. Materialize the views that actually get queried, based on observed cost from [0603](/book/0603-cost-monitoring).
-
-## Related Patterns
-
-- [Append and Materialize](/book/0404-append-and-materialize) -- the dedup view that most commonly needs materialization
-- [Append and Materialize](/book/0404-append-and-materialize) -- append logs that benefit most from materialized current-state views
-- [Nested Data and JSON](/book/0507-nested-data-and-json) -- raw JSON landing that needs flattening views
-- [Don't Pre-Aggregate](/book/0701-dont-pre-aggregate) -- the boundary between serving and conforming
-- [Cost Monitoring](/book/0603-cost-monitoring) -- the signal that tells you when to materialize
+>
+> A materialized view for every table "just in case" is wasted storage and refresh compute. Materialize the views that actually get queried, based on observed cost from [Cost Monitoring](/book/0603-cost-monitoring).

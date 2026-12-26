@@ -3,13 +3,15 @@ title: "Stateless Window Extraction"
 part: "03-incremental-patterns"
 partTitle: "Part III - Incremental Extraction Patterns"
 order: 23
-description: "Extract a fixed trailing window on every run. No cursor, no state between runs. This is how we run most of our incremental tables."
+number: "3.3"
+description: "Extract a fixed trailing window on every run. No cursor, no state between runs. This is how I run most of my incremental tables."
 ---
-> **One-liner:** Extract a fixed trailing window on every run. No cursor, no state between runs. This is how we run most of our incremental tables.
 
-See [0301](/book/0301-timestamp-extraction-foundations) for when `updated_at` lies, how to validate it, and when to run a periodic full replace.
+> **One-liner:** Extract a fixed trailing window on every run. No cursor, no state between runs. This is how I run most of my incremental tables.
 
----
+See [Timestamp Extraction Foundations](/book/0301-timestamp-extraction-foundations) for when `updated_at` lies, how to validate it, and when to run a periodic full replace.
+
+![Each daily run extracts a fixed trailing window, 7 days plus today, measured back from now: run N on Mar 1 covers Feb 22 to Mar 1 (rows r1 to r8), run N+1 on Mar 2 covers Feb 23 to Mar 2. Run N+1 re-extracts r2 to r8, which the upsert deduplicates, and picks up the new row r9. No cursor or state is kept; the window slides with the clock, not with load confirmation.](/book/0303-stateless-window.svg)
 
 ## How It Works
 
@@ -22,24 +24,22 @@ FROM orders
 WHERE updated_at >= CURRENT_DATE - INTERVAL '7 days';
 ```
 
-No state to manage, no cursor to advance, no orchestrator metadata. Run it twice and get the same result. A failed run leaves nothing behind -- the next run picks up from the same window.
+No state to manage, no cursor to advance, no orchestrator metadata -- run it twice and get the same result, and a failed run leaves nothing behind because the next run picks up from the same window.
 
 A window measured in days absorbs any clock skew between source and extractor. No buffer needed.
 
----
-
-## Why We Default to This
+## Why I Default to This
 
 A cursor-based pipeline can fail in ways that are hard to debug: partial loads that advance the cursor, destination rebuilds that reset the high-water mark, orchestrator metadata that gets out of sync. All of these produce permanent gaps that are invisible until someone notices the counts are off.
 
-A stateless window can't have any of these problems. There's no state to corrupt. Re-run it, get the same result. Retry after failure -- just run again. Backfill a date range -- change the window bounds. Two runs overlap -- upsert or dedup handles it. Every property we want from a pipeline (stateless, idempotent, safe to retry, safe to parallelize) comes for free.
+A stateless window can't have any of these problems. There's no state to corrupt. Re-run it, get the same result. Retry after failure -- just run again. Backfill a date range -- change the window bounds. Two runs overlap -- upsert or dedup handles it. Every property you want from a pipeline (stateless, idempotent, safe to retry, safe to parallelize) comes for free.
 
 The tradeoff: you always process the full window even when almost nothing changed. For small-to-moderate tables with indexed `updated_at`, that cost is almost always less than the engineering cost of managing cursor state across thousands of tables.
 
-> **Match the window to your correction lag**
+> [!WARNING]
+> **Match window to correction lag**
+>
 > How far back can a correction or late-arriving row realistically land? If support can reopen a 3-day-old order, cover at least 4 days. If the source team runs 2-week backfills, cover that. Query cost comes second.
-
----
 
 ## When a Cursor Earns Its Overhead
 
@@ -50,8 +50,6 @@ Don't use a stateless window when:
 - Mutation rate is high and concentrated in recent rows -- a cursor extracts only the delta, which might be 0.1% of the window.
 
 If you're running daily or less, or the table is small-to-moderate, the stateless window wins on simplicity every time.
-
----
 
 ## Window Size x Run Frequency
 
@@ -71,9 +69,7 @@ For tables where freshness matters AND corrections land late:
 - Wide window (30 days) running nightly -- catches retroactive edits and slow-arriving rows
 - Periodic full replace -- catches everything outside both windows
 
-Three tiers, no cursor state anywhere, each tier sized independently.
-
----
+All three tiers run without cursor state, each sized independently.
 
 ## When There's No Timestamp At All
 
@@ -83,35 +79,28 @@ The extraction is still a stateless window, but scoped by a business date instea
 
 ```sql
 -- source: transactional
+-- engine: postgresql
 SELECT *
 FROM invoices
-WHERE invoice_date >= CURRENT_DATE - 90;
+WHERE invoice_date >= CURRENT_DATE - INTERVAL '90 days';
 ```
 
-Every source that rewrites history has a horizon -- the furthest back a correction can reach. "Sales figures finalize after 60 days." "Invoices can be disputed within 90 days." That horizon defines your window size. If the business says 60 days, extract 90. The stated horizon is a soft rule ([0106](/book/0106-hard-rules-soft-rules)) -- verify it against actual data before trusting it.
+Every source that rewrites history has a horizon -- the furthest back a correction can reach. "Sales figures finalize after 60 days." "Invoices can be disputed within 90 days." That horizon defines your window size. If the business says 60 days, extract 90. The stated horizon is a soft rule ([Hard Rules, Soft Rules](/book/0106-hard-rules-soft-rules)) -- verify it against actual data before trusting it.
 
 Rows outside the mutable window are immutable by definition. They stay in the destination untouched between runs. Only the window gets re-extracted.
 
 The key difference from a timestamp-based window: you're extracting *every* row in the window, not just rows that changed. A 7-day `updated_at` window returns only rows modified in the last 7 days. A 90-day business-date window returns all 90 days of rows regardless of whether they changed. The append volume is higher, but there's no filtering assumption to get wrong -- you're guaranteed to capture every correction within the horizon.
 
-Load with append-and-materialize ([0404](/book/0404-append-and-materialize)) to keep the per-run cost near zero. At intra-day frequency, this is significantly cheaper than a scoped full replace ([0204](/book/0204-scoped-full-replace)) which would require a partition rewrite on every run.
-
----
+Load with append-and-materialize ([Append and Materialize](/book/0404-append-and-materialize)) to keep the per-run cost near zero. At intra-day frequency, this is significantly cheaper than a scoped full replace ([Scoped Full Replace](/book/0204-scoped-full-replace)) which would require a partition rewrite on every run.
 
 ## By Corridor
 
-> **- Transactional -> Columnar (e.g. any source -> BigQuery)**
+> [!NOTE]
+> **Transactional to columnar corridor**
+>
 > The source query is cheap (indexed `updated_at` scan). The load cost is where window size and run frequency multiply -- see [Merge / Upsert](/book/0403-merge-upsert) and [Cost Monitoring](/book/0603-cost-monitoring). MySQL `DATETIME` second-level precision is a non-issue with a window measured in days.
 
-> **- Transactional -> Transactional (e.g. any source -> PostgreSQL)**
+> [!NOTE]
+> **Transactional to transactional corridor**
+>
 > Cheap on both sides. The source query is the same indexed scan. Load cost scales with batch size, not table size -- high-frequency runs are viable here. See [Merge / Upsert](/book/0403-merge-upsert) for the upsert mechanics.
-
----
-
-## Related Patterns
-
-- [Timestamp Extraction Foundations](/book/0301-timestamp-extraction-foundations) -- when `updated_at` lies, validation checklist, periodic full replace
-- [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction) -- stateful alternative; earns its overhead on large, high-frequency tables
-- [Late-Arriving Data](/book/0309-late-arriving-data) -- sizing the overlap for late arrivals
-- [Create vs Update Separation](/book/0310-create-vs-update-separation) -- when the trigger fires on UPDATE only and INSERT rows are invisible
-- [Scoped Full Replace](/book/0204-scoped-full-replace) -- combining a full-replace zone with a stateless window layer

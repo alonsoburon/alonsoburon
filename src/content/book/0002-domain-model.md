@@ -3,86 +3,23 @@ title: "Domain Model"
 part: "00-front-matter"
 partTitle: "Front Matter"
 order: 2
+description: "The fictional schema every SQL example uses, and why each table is hard to extract."
 ---
-Every SQL example in this book uses the same fictional schema. Same tables, same columns, same quirks -- so you can focus on the pattern, not on decoding a new schema every chapter.
 
-The tables were chosen because each one represents a distinct extraction challenge. They're not arbitrary.
+Every SQL example in this book uses the same fictional schema. Same tables, columns, and quirks, so you can focus on the pattern per source.
+
+The tables were chosen because each one represents a distinct extraction challenge.
 
 ## Schema
 
-```mermaid
-erDiagram
-    customers {
-        int id PK
-        string name
-        string email
-        bool is_active
-    }
-    orders {
-        int id PK
-        int customer_id FK
-        string status
-        timestamp created_at
-        timestamp updated_at
-    }
-    order_lines {
-        int id PK
-        int order_id FK
-        int product_id FK
-        decimal quantity
-        decimal unit_price
-    }
-    products {
-        int id PK
-        string name
-        decimal price
-    }
-    invoices {
-        int id PK
-        int order_id FK
-        string status
-        decimal total_amount
-        timestamp created_at
-        timestamp updated_at
-    }
-    invoice_lines {
-        int id PK
-        int invoice_id FK
-        string description
-        decimal amount
-        string status
-    }
+![Entity diagram of the fictional schema used in every example. orders (unreliable updated_at) has many order_lines (no own timestamp), invoices (open/closed, hard deletes) has many invoice_lines (independent hard deletes), both headers reference customers (soft delete via is_active) and both line tables reference products (the item master, whose schema mutates). In the inventory subject area, inventory (sparse, keyed by sku_id and warehouse_id) and inventory_movements (append-only stock log) reference warehouses through warehouse_id and products through sku_id = product_id. events, sessions and metrics_daily stand alone with no foreign keys.](/book/domain-model-er.svg)
 
-    inventory {
-        int sku_id FK
-        int warehouse_id
-        decimal on_hand
-        decimal on_order
-    }
-    inventory_movements {
-        int id PK
-        int sku_id FK
-        int warehouse_id
-        string movement_type
-        decimal quantity
-        timestamp created_at
-    }
-
-    customers ||--o{ orders : "places"
-    orders ||--o{ order_lines : "contains"
-    orders ||--o{ invoices : "generates"
-    invoices ||--o{ invoice_lines : "contains"
-    products ||--o{ order_lines : "appears in"
-    products ||--o{ inventory : "stocked as"
-    products ||--o{ inventory_movements : "moved as"
-```
-
-The three standalone tables -- `events`, `sessions`, and `metrics_daily` -- have no foreign keys into the schema above. `inventory` and `inventory_movements` connect to `products` via `sku_id` but have no `warehouses` table -- `warehouse_id` is a plain integer key. They represent different source archetypes.
+The three standalone tables -- `events`, `sessions`, and `metrics_daily` -- have no foreign keys into the schema above. `inventory` and `inventory_movements` form the inventory subject area: each row keys on `(sku_id, warehouse_id)`, referencing `products` (the item master -- the sku is the product) and `warehouses`. They represent different source archetypes.
 
 ## The Tables and Why They're Here
 
-| Table | ECL challenge |
-|---|---|
+| Table | Pipeline challenge |
+| --- | --- |
 | `orders` | Has `updated_at` but it's unreliable -- trigger only fires on UPDATE, not INSERT. The canonical example of a broken cursor. |
 | `order_lines` | Detail table with no timestamp of its own. Must borrow the header's cursor for incremental extraction. |
 | `customers` | Soft-delete via `is_active`. The flag works for normal application flows; back-office scripts bypass it. |
@@ -100,7 +37,7 @@ The three standalone tables -- `events`, `sessions`, and `metrics_daily` -- have
 The domain model is designed so that every "always true" business rule is, in fact, a soft rule. None of them have a constraint enforcing them:
 
 - `orders` -- "Always has at least one line." Until a UI bug creates an empty order.
-- `orders` -- "Status goes `pending` -> `confirmed` -> `shipped`." Until support resets one manually.
+- `orders` -- "Status goes `pending` → `confirmed` → `shipped`." Until support resets one manually.
 - `order_lines` -- "Quantities are always positive." Until a return is entered as `-1`.
 - `invoices` -- "Only open invoices get deleted." Until a year-end cleanup script runs.
 - `invoice_lines` -- "Line status always matches the header." Until one line is disputed.

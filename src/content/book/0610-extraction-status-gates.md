@@ -3,19 +3,23 @@ title: "Extraction Status Gates"
 part: "06-operating-the-pipeline"
 partTitle: "Part VI - Operating the Pipeline"
 order: 53
+number: "6.10"
 description: "0 rows returned successfully is not the same as a silent failure. Gate the load on extraction status before advancing the cursor."
 ---
+
 > **One-liner:** 0 rows returned successfully is not the same as a silent failure. Gate the load on extraction status before advancing the cursor.
 
-## The Problem
+## Zero-Row Ambiguity
 
 An extraction that returns 0 rows and reports SUCCESS could mean two things: the table genuinely had no changes since the last run, or the source was down, the query timed out silently, or the connection returned an empty result set instead of an error. Without a gate, these two scenarios are indistinguishable -- and the pipeline treats them identically, loading nothing and advancing the cursor past data it never read. For incremental tables, that gap is permanent. For full replace tables, it's worse: the destination gets truncated and replaced with nothing.
 
-This happens more often with APIs than with direct SQL connections, but SQL sources aren't immune. We had a client whose upstream team gave us a "database clone" that periodically truncated its tables before reloading them. If our extraction hit the window between truncate and reload, we'd read 0 rows from a table that should have had hundreds of thousands -- and our full replace would dutifully wipe the destination clean. It happened more than once before we gated it.
+This happens more often with APIs than with direct SQL connections, but SQL sources aren't immune. I had a client whose upstream team gave us a "database clone" that periodically truncated its tables before reloading them. If my extraction hit the window between truncate and reload, I'd read 0 rows from a table that should have had hundreds of thousands -- and my full replace would dutifully wipe the destination clean. It happened more than once before I gated it.
 
 ## Gate Mechanics
 
 The gate sits between extraction and load. After the extraction query returns, before any data reaches the destination, evaluate whether the result is plausible. The evaluation is per-table -- if 3 out of 200 tables return suspect results, block those 3 and let the other 197 proceed. Gating per-run (blocking everything because one table looks wrong) risks your SLA on every other table, and if the blocked table is a heavy one that can only run overnight, you've lost an entire day of data for tables that were fine.
+
+![Decision tree for an extraction that returned 0 rows: if the query did not really run, block as extraction_failure; if it is a known-empty period, pass as expected_empty; if the table's baseline is zero, pass as baseline_zero; otherwise block as zero_rows_suspicious. When the gate blocks, the destination keeps its data, the cursor stays put, an alert fires and the event is logged.](/book/0610-extraction-gates.svg)
 
 ### What Triggers the Gate
 
@@ -30,14 +34,14 @@ The gate sits between extraction and load. After the extraction query returns, b
 When the gate fires:
 
 1. **Blocks the load** -- the extracted data (or lack of it) does not reach the destination. For full replace tables, the destination retains its current data untouched. **For incremental tables, the decision is less clear-cut** -- you may still be getting *some* new data, and a partial update is better than no update at all. Whether to block or load what you got is a case-by-case call based on how wrong the row count looks and how much damage a partial load would cause downstream.
-2. **Triggers an alert** ([0605](/book/0605-alerting-and-notifications)) with the extraction metadata: expected row count, actual row count, query duration, and which table.
-3. **Logs the event** in the health table ([0602](/book/0602-health-table)) so the pattern is visible over time -- a table that gates every Monday morning points to a weekend maintenance window nobody told you about.
+2. **Triggers an alert** ([Alerting and Notifications](/book/0605-alerting-and-notifications)) with the extraction metadata: expected row count, actual row count, query duration, and which table.
+3. **Logs the event** in the health table ([The Health Table](/book/0602-health-table)) so the pattern is visible over time -- a table that gates every Monday morning points to a weekend maintenance window nobody told you about.
 
 ### Cursor Safety and Stateless Windows
 
-If you're using stateless window extraction ([0303](/book/0303-stateless-window-extraction)), cursor advancement is already a non-issue -- the next run re-reads the same window regardless. The gate still matters for preventing a bad load, but the recovery is automatic: you have the width of your lag window for the upstream problem to be resolved before data actually falls out of scope. The alert fires on day one; upstream has until the lag window closes to fix it.
+If you're using stateless window extraction ([Stateless Window Extraction](/book/0303-stateless-window-extraction)), cursor advancement is already a non-issue -- the next run re-reads the same window regardless. The gate still matters for preventing a bad load, but the recovery is automatic: you have the width of your lag window for the upstream problem to be resolved before data actually falls out of scope. The alert fires on day one; upstream has until the lag window closes to fix it.
 
-For cursor-based extraction, a stuck cursor can become a problem if the window between the cursor and "now" grows large enough that re-extraction becomes expensive. A wide enough lag window ([0608](/book/0608-tiered-freshness)) mitigates this -- the warm tier's daily pass catches what the hot tier missed, and the cold tier's full replace resets everything. Stateless windows avoid this problem entirely, which is one more reason they've become my preferred approach for most incremental extraction.
+For cursor-based extraction, a stuck cursor can become a problem if the window between the cursor and "now" grows large enough that re-extraction becomes expensive. A wide enough lag window ([Tiered Freshness](/book/0608-tiered-freshness)) mitigates this -- the warm tier's daily pass catches what the hot tier missed, and the cold tier's full replace resets everything. Stateless windows avoid this problem entirely, which is one more reason they've become my preferred approach for most incremental extraction.
 
 ## Full Replace Gates
 
@@ -51,8 +55,10 @@ The gate's accuracy depends entirely on knowing what "normal" looks like for eac
 
 A rolling window of the last 30 runs gives you a reasonable baseline for most tables. Track the min, max, and average row count per table, and gate when the current extraction falls below the historical minimum by a configurable margin. For tables with predictable seasonality -- month-end spikes on `invoices`, weekend dips on `orders` -- factor the day-of-week or day-of-month into the baseline so the gate doesn't fire every Saturday.
 
-> **Start very loose, tighten over time**
-> A gate that's too tight fires false positives and trains you to ignore it -- the exact same failure mode as over-alerting ([0605](/book/0605-alerting-and-notifications)). Start with a generous threshold (block only on 0 rows or >90% drop), observe for a month, then tighten based on the table's actual variance.
+> [!WARNING]
+> **Start loose, tighten over time**
+>
+> A gate that's too tight fires false positives and trains you to ignore it -- the exact same failure mode as over-alerting ([Alerting and Notifications](/book/0605-alerting-and-notifications)). Start with a generous threshold (block only on 0 rows or >90% drop), observe for a month, then tighten based on the table's actual variance.
 
 ## Validating Against Source
 
@@ -69,27 +75,24 @@ If the source is genuinely empty, you have a harder decision with no universal a
 Neither option is always right. Full replace tables almost always deserve a hold -- the destination wipeout is too destructive to let through. Incremental tables with partial data lean toward loading what you got, since some fresh data is better than none and the gap is bounded. For everything in between, the decision depends on the table, the consumer, and how much pain you're willing to absorb on upstream's behalf.
 
 Whichever you choose, make the decision explicit: log it in the health table, include it in the alert, and document the policy per table. A gate that silently holds data without anyone knowing it held is a judgment call that nobody can audit -- and the next engineer on call will make a different judgment if they don't know yours.
+
 ## Tradeoffs
 
-| Pro                                                                               | Con                                                                                         |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Prevents silent data loss from empty or truncated extractions                     | Adds per-table overhead (baseline tracking, threshold evaluation)                           |
-| Per-table gating protects SLA on unaffected tables                                | Threshold tuning is empirical -- too tight fires constantly, too loose misses real failures |
-| Cursor stays safe on incremental tables, destination stays intact on full replace | Stateless windows already mitigate cursor risk, reducing the gate's incremental value       |
-| Gated events logged in health table surface recurring upstream patterns           | Volatile tables (cleared queues, seasonal) need explicit exemptions                         |
+| Pro | Con |
+| --- | --- |
+| Prevents silent data loss from empty or truncated extractions | Adds per-table overhead (baseline tracking, threshold evaluation) |
+| Per-table gating protects SLA on unaffected tables | Threshold tuning is empirical -- too tight fires constantly, too loose misses real failures |
+| Cursor stays safe on incremental tables, destination stays intact on full replace | Stateless windows already mitigate cursor risk, reducing the gate's incremental value |
+| Gated events logged in health table surface recurring upstream patterns | Volatile tables (cleared queues, seasonal) need explicit exemptions |
 
 ## Anti-Patterns
 
-> **Don't gate per-run when you can gate per-table**
+> [!CAUTION]
+> **Gate per table, not per run**
+>
 > Blocking 200 tables because 1 returned 0 rows means your entire pipeline misses its SLA. Gate individually. If your orchestrator doesn't support per-asset gating, this is worth building -- the alternative is choosing between no gate and an all-or-nothing gate that's too disruptive to enable.
 
+> [!WARNING]
 > **Don't gate without a baseline**
+>
 > A gate that fires on "fewer rows than I expected" without historical data to define "expected" is a guess. Run the pipeline ungated for 30 days, collect baselines, then enable the gate.
-
-## Related Patterns
-
-- [Data Contracts](/book/0609-data-contracts) -- defines enforcement points (when to check); this pattern defines gate mechanics (what to check)
-- [Alerting and Notifications](/book/0605-alerting-and-notifications) -- the gate triggers alerts
-- [Reconciliation Patterns](/book/0614-reconciliation-patterns) -- count reconciliation is a post-load version of the same idea
-- [Reliable Loads](/book/0406-reliable-loads) -- cursor advancement gated on confirmed load success
-- [Stateless Window Extraction](/book/0303-stateless-window-extraction) -- stateless windows reduce cursor risk but still benefit from load gating

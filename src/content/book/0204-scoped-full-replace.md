@@ -3,11 +3,13 @@ title: "Scoped Full Replace"
 part: "02-full-replace-patterns"
 partTitle: "Part II - Full Replace Patterns"
 order: 15
+number: "2.4"
 description: "Declare a scope boundary, apply full-replace semantics inside it, and explicitly freeze everything outside -- so you get idempotent reloads without scanning years of history every run."
 ---
+
 > **One-liner:** Declare a scope boundary, apply full-replace semantics inside it, and explicitly freeze everything outside -- so you get idempotent reloads without scanning years of history every run.
 
-## The Problem
+## Why Not Just Full Replace?
 
 A full table replace is the cleanest option available. It resets state, eliminates drift, and gives you a complete, verifiable destination every run. The problem is cost. An `orders` table with five years of history might have 200 million rows. A nightly full reload takes hours and burns slot quota. At some point the cost of purity exceeds its value.
 
@@ -17,22 +19,13 @@ Scoped full replace is the middle path. Define a boundary and apply full-replace
 
 ## The Mechanics
 
-```mermaid
-flowchart TD
-    param["scope_start parameter<br/>e.g. Jan 1, last year"] --> extract["Extract<br/>WHERE doc_date >= :scope_start"]
-    extract --> stg["Staging: stg_orders"]
-    stg --> validate{"Validate"}
-    validate -->|fail| abort["Abort -- production untouched"]
-    validate -->|pass| swap["Partition swap<br/>scope_start -> today"]
-    swap --> managed["Managed zone replaced<br/>complete | idempotent"]
-    frozen["Frozen zone<br/>doc_date < scope_start<br/>loaded once, never touched"] -.->|left intact| managed
-```
+![A table split at a single boundary, scope_start. Everything before it (2021 to 2024 in the example) is the frozen zone: loaded once and never touched again, and never read by the source query. Everything from scope_start to today is the managed zone: extracted with WHERE created_at >= :scope_start and fully replaced every run via partition swap. Consumers query it as one table, so the boundary has to be documented.](/book/0205-scoped-replace.svg)
 
 **Declare the scope.** `scope_start` is a parameter the pipeline receives at runtime, not a constant baked into SQL. Externalizing it lets you widen the scope for backfills without touching extraction logic.
 
 **Extract within scope.** Pull only rows where the scope field falls inside the declared window. The source query is bounded -- no full-table scan.
 
-**Replace the managed zone.** Use partition swap ([Partition Swap](/book/0202-partition-swap)) to replace every partition in `scope_start -> today`. The frozen zone is never part of the destination operation.
+**Replace the managed zone.** Use partition swap ([Partition Swap](/book/0202-partition-swap)) to replace every partition in `scope_start → today`. The frozen zone is never part of the destination operation.
 
 ## Defining the Scope
 
@@ -47,11 +40,11 @@ WHERE created_at >= :scope_start;
 
 Three ways to anchor `scope_start`:
 
-| Anchor             | Definition                                             | When to use                                                                                                                         |
-| ------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Start of last year | `DATE_TRUNC('year', CURRENT_DATE - INTERVAL '1 year')` | Accounting data with open/closed fiscal years. Year boundaries are natural partition boundaries. Window grows Jan->Dec then resets.  |
-| Fixed date         | `'2025-01-01'`                                         | History before that date is known bad, migrated from another system, or simply not needed. Stable until you change it deliberately. |
-| Rolling offset     | Last N days                                            | Different pattern -- see [Rolling Window Replace](/book/0205-rolling-window-replace).                     |
+| Anchor | Definition | When to use |
+| --- | --- | --- |
+| Start of last year | `DATE_TRUNC('year', CURRENT_DATE - INTERVAL '1 year')` | Accounting data with open/closed fiscal years. Year boundaries are natural partition boundaries. Window grows Jan→Dec then resets. |
+| Fixed date | `'2025-01-01'` | History before that date is known bad, migrated from another system, or simply not needed. Stable until you change it deliberately. |
+| Rolling offset | Last N days | Different pattern -- see [Rolling Window Replace](/book/0205-rolling-window-replace) |
 
 The calendar year anchor is particularly useful for transactional systems with formal year-close processes. Once a fiscal year is closed in the source, no document in that year should change. The year boundary is a business invariant backed by a process -- align your scope to it.
 
@@ -65,15 +58,15 @@ Use whichever date field your source system uses to assign records to fiscal per
 
 Scoped full replace rests on one explicit bet: **records created before `scope_start` will not change in ways consumers care about.**
 
-| Table           | Fits?      | Why                                                                                                                                                                                                                                                                                                                    |
-| --------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `events`        | Yes        | Append-only. Historical events are immutable by definition.                                                                                                                                                                                                                                                            |
-| `metrics_daily` | Yes        | Old dates only change during explicit recalculations. Treat those as one-off backfills.                                                                                                                                                                                                                                |
-| `invoices`      | Yes        | Closed invoices are frozen. Open invoices are recent.<br>If this soft rule is broken, there could be some legal trouble.                                                                                                                                                                                               |
-| `orders`        | Usually    | Most old orders are done. Verify with the source team whether support can reopen them.                                                                                                                                                                                                                                 |
-| `customers`     | No         | A customer created in 2022 can update their email today. Use full scan (see [Full Scan Strategies](/book/0201-full-scan-strategies)).                                                                                                                                                        |
-| `products`      | No         | Price changes and schema mutations affect all rows regardless of age. Use full scan.                                                                                                                                                                                                                                   |
-| `order_lines`   | Indirectly | No reliable own timestamp. Borrow scope from `orders` via cursor from another table (see [Cursor from Another Table](/book/0304-cursor-from-another-table)) -- if you're scoping `orders` by `created_at >= :scope_start`, you can scope `order_lines` the same way by joining to the parent. |
+| Table | Fits? | Why |
+| --- | --- | --- |
+| `events` | Yes | Append-only. Historical events are immutable by definition. |
+| `metrics_daily` | Yes | Old dates only change during explicit recalculations. Treat those as one-off backfills. |
+| `invoices` | Yes | Closed invoices are frozen. Open invoices are recent. If this soft rule is broken, there could be some legal trouble. |
+| `orders` | Usually | Most old orders are done. Verify with the source team whether support can reopen them. |
+| `customers` | No | A customer created in 2022 can update their email today. Use full scan (see [Full Scan Strategies](/book/0201-full-scan-strategies)) |
+| `products` | No | Price changes and schema mutations affect all rows regardless of age. Use full scan. |
+| `order_lines` | Indirectly | No reliable own timestamp. Borrow scope from `orders` via cursor from another table (see [Cursor from Another Table](/book/0304-cursor-from-another-table)) |
 
 Dimension tables (`customers`, `products`) change across their full history. The right answer for them is a cheap full scan, not an ever-growing scope.
 
@@ -83,8 +76,10 @@ Dimension tables (`customers`, `products`) change across their full history. The
 
 **Narrowing the scope** is dangerous. Moving `scope_start` forward freezes data that may still need correction. If those rows were corrupted or incomplete in the destination, they are now permanently frozen as-is. Only move `scope_start` forward once you're confident the data you're freezing is correct.
 
-> **Don't advance the year boundary until Q1 is well underway**
-> Year-end corrections, late-arriving documents, and accounting adjustments routinely arrive in January and February. The fiscal year may be nominally closed, but the data isn't stable yet. A safe rule: don't advance `scope_start` past a year boundary until at least March or April, and only after confirming with the source team that the prior year is closed in the system, with no pending documents or adjustments expected.
+> [!WARNING]
+> **Don't advance the year boundary early**
+>
+> Year-end corrections, late-arriving documents, and accounting adjustments routinely arrive in January and February. The fiscal year may be nominally closed, but the data isn't stable yet. A safe rule: don't advance `scope_start` past a year boundary until Q1 is well underway -- at least March or April -- and only after confirming with the source team that the prior year is closed in the system, with no pending documents or adjustments expected.
 
 ## Validation
 
@@ -98,45 +93,41 @@ SELECT
     COUNT(*)              AS total_rows
 FROM stg_orders;
 -- Fail if total_rows = 0
--- Fail if latest_row < CURRENT_DATE - INTERVAL '1 day'
+-- Fail if latest_row < DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY)
 ```
 
-> **Document the boundary for consumers**
+> [!WARNING]
+> **Document the scope boundary**
+>
 > Every consumer of this table is reading data that may not reflect source state for historical rows. Put `scope_start` in your destination table metadata or documentation. "Complete from 2025-01-01 onwards" is essential information. Leaving it implicit is how you get a silent correctness bug six months later.
 
 ## Getting Creative
 
 Scoped full replace sets a single boundary: managed vs. frozen. Once you see it as a zone concept, the obvious next step is multiple zones with different replacement cadences -- each tuned to how often that slice of data actually changes.
 
-```mermaid
-flowchart LR
-    cold["Cold zone<br/>2+ years ago<br/>weekly replacement"] --- warm["Warm zone<br/>current year<br/>daily replacement"]
-    warm --- hot["Hot zone<br/>last 7 days<br/>incremental intra-day"]
-```
+![One table split into three zones along a time axis. Hot, the last 7 days: an intraday incremental every hour or few, a freshness layer and not the source of truth. Warm, from scope_start through today including those same 7 days: a daily full replace via partition swap that resets purity every night and overwrites whatever the hourly run got wrong. Cold, 2+ years ago: a weekly full replace, cheap because the source query is bounded.](/book/0204-freshness-zones.svg)
 
 **Cold zone** (2+ years ago): Data is almost certainly stable. Replace weekly -- one extraction pass covers the full cold range, partition swap replaces those partitions. Cost is low because the source query is bounded and runs once a week.
 
-**Warm zone** (current year including last 7 days): Daily full replace via partition swap, `scope_start -> today`. The overlap with the hot zone is intentional -- the nightly warm run is the purity reset for the week. Hard deletes, retroactive corrections, and incremental drift all get wiped. Any row the intraday incremental got wrong is corrected by morning.
+**Warm zone** (current year including last 7 days): Daily full replace via partition swap, `scope_start → today`. The overlap with the hot zone is intentional -- the nightly warm run is the purity reset for the week. Hard deletes, retroactive corrections, and incremental drift all get wiped. Any row the intraday incremental got wrong is corrected by morning.
 
 **Hot zone** (last 7 days): Intraday incremental runs every hour or few hours, merging only changed rows. It doesn't need delete detection, no lookback window, no complexity -- because the nightly warm replace corrects everything the incremental missed. The incremental is a freshness layer, not the source of truth.
 
 Three pipelines, one table, each running at the cadence that matches the data's volatility. The cold run is cheap and slow. The warm run is the core and the cleanup. The hot run is fast and disposable.
 
-> **Going further**
-> The building blocks are this pattern, partition swap ([0202](/book/0202-partition-swap)), and incremental merge ([0403](/book/0403-merge-upsert)). The hybrid strategy is introduced in [0108](/book/0108-purity-vs-freshness). For the full architecture -- how to wire the three zones together operationally -- see [Tiered Freshness](/book/0608-tiered-freshness).
+> [!NOTE]
+> **Tiered freshness goes further**
+>
+> The building blocks are this pattern, partition swap ([Partition Swap](/book/0202-partition-swap)), and incremental merge ([Merge / Upsert](/book/0403-merge-upsert)). The hybrid strategy is introduced in [Purity vs. Freshness](/book/0108-purity-vs-freshness). For the full architecture -- how to wire the three zones together operationally -- see [Tiered Freshness](/book/0608-tiered-freshness).
 
 ## By Corridor
 
-> **- Transactional -> Columnar (e.g. PostgreSQL -> BigQuery)**
-> Natural fit. The frozen zone lives in historical partitions that are never touched. Partition swap handles the managed zone. Ensure `scope_start` aligns with a partition date -- splitting a partition between managed and frozen creates a partial-partition edge case on BigQuery.
+> [!NOTE]
+> **Transactional to Columnar**
+>
+> Natural fit (e.g. PostgreSQL → BigQuery). The frozen zone lives in historical partitions that are never touched. Partition swap handles the managed zone. Ensure `scope_start` aligns with a partition date -- splitting a partition between managed and frozen creates a partial-partition edge case on BigQuery.
 
-> **- Transactional -> Transactional (e.g. PostgreSQL -> PostgreSQL)**
-> Same logic, different destination operation: `DELETE FROM orders WHERE created_at >= :scope_start` followed by bulk INSERT from staging, inside a transaction. Rows before `scope_start` are outside the DELETE range and untouched. The same scope documentation requirement applies.
-
-## Related Patterns
-
-- [Partition Swap](/book/0202-partition-swap) -- execution mechanism for the managed zone
-- [Full Scan Strategies](/book/0201-full-scan-strategies) -- for dimension tables that don't fit a scope
-- [Rolling Window Replace](/book/0205-rolling-window-replace) -- rolling offset instead of calendar anchor
-- [Cursor from Another Table](/book/0304-cursor-from-another-table) -- scoping detail tables without their own timestamp
-- [Purity vs. Freshness](/book/0108-purity-vs-freshness)
+> [!NOTE]
+> **Transactional to Transactional**
+>
+> Same logic, different destination operation (e.g. PostgreSQL → PostgreSQL): `DELETE FROM orders WHERE created_at >= :scope_start` followed by bulk INSERT from staging, inside a transaction. Rows before `scope_start` are outside the DELETE range and untouched. The same scope documentation requirement applies.

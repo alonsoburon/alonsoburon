@@ -37,11 +37,11 @@ export const ui = {
       cvPdf: 'CV (PDF)',
       contactLink: 'Contact',
 
-      bookHeading: 'Book: ECL Patterns',
+      bookHeading: 'Book: Battle-Tested Data Pipelines',
       bookDesc:
-        'A free 72-chapter handbook on moving data from transactional systems to analytical warehouses without losing your mind. Covers full replace, incremental extraction, conforming, failure recovery, and cost control.',
+        'A free book of patterns for moving data between systems, in batch and in realtime, and having it arrive correct. Written for people and for AI agents: every pattern is a web page and a markdown file. Covers full replace, incremental extraction, load strategies, types and timezones, failure recovery, and cost control.',
       bookRead: 'Read online',
-      bookPdf: 'PDF (4.2 MB)',
+      bookPdf: 'PDF',
 
       projectsTitle: 'Selected projects',
       projectsAll: 'All projects',
@@ -123,11 +123,11 @@ export const ui = {
       cvPdf: 'CV (PDF)',
       contactLink: 'Contacto',
 
-      bookHeading: 'Libro: ECL Patterns (EN)',
+      bookHeading: 'Libro: Battle-Tested Data Pipelines (EN)',
       bookDesc:
-        'Manual gratuito de 72 capítulos sobre cómo mover datos desde sistemas transaccionales hacia warehouses analíticos sin perder la cabeza. Cubre full replace, extracción incremental, conforming, recuperación ante fallas y control de costos.',
+        'Un libro gratuito de patrones para mover datos entre sistemas, en batch y en tiempo real, y que lleguen correctos. Escrito para personas y para agentes de IA: cada patrón es una página web y un archivo markdown. Cubre full replace, extracción incremental, estrategias de carga, tipos y zonas horarias, recuperación ante fallas y control de costos.',
       bookRead: 'Leer online',
-      bookPdf: 'PDF (4.2 MB)',
+      bookPdf: 'PDF',
 
       projectsTitle: 'Proyectos destacados',
       projectsAll: 'Todos los proyectos',

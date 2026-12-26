@@ -3,86 +3,36 @@ title: "Hybrid Append-Merge"
 part: "04-load-strategies"
 partTitle: "Part IV - Load Strategies"
 order: 35
-description: "Extract once, load to two engines: append-only log in columnar, current-state table in transactional."
----
-> **One-liner:** Extract once, load to two engines: append-only log in columnar, current-state table in transactional.
-
+number: "4.5"
+description: "Extract once, load to two engines: append-only log in columnar, current-state table in transactional. The complexity ceiling of the batch patterns."
 ---
 
-## The Problem
+> **One-liner:** Extract once, load to two engines: append-only log in columnar, current-state table in transactional. The complexity ceiling of the batch patterns.
 
-The previous load strategies each optimize for one consumer type. [0404](/book/0404-append-and-materialize) gives you cheap appends and a full extraction log, but every read pays a `ROW_NUMBER()` dedup scan -- fine for analytical queries that run a few times a day, painful for an API that hits the table hundreds of times per minute. [0403](/book/0403-merge-upsert) gives you a clean current-state table with zero read overhead, but MERGE in columnar engines is expensive per run, which caps your extraction frequency.
+[Append and Materialize](/book/0404-append-and-materialize) gives you cheap appends and a full extraction log, but every read pays a `ROW_NUMBER()` dedup scan -- fine for analytical queries that run a few times a day, painful for an API that hits the table hundreds of times per minute. [Merge / Upsert](/book/0403-merge-upsert) gives you a clean current-state table with zero read overhead, but MERGE in columnar engines is expensive per run, which caps extraction frequency. When you have consumers on both sides -- analysts who want history and operational systems that need low-latency point queries -- neither pattern alone covers both.
 
-If you have consumers on both sides -- analysts who want history and operational systems that need low-latency point queries on current state -- neither pattern alone covers both without a painful tradeoff on the other side.
+The solution is to extract once and load the same batch to two destinations, each playing to its strength:
 
----
+1. **Columnar** (e.g. BigQuery): append-only log table via pure INSERT. History lives here, and the dedup view from [Append and Materialize](/book/0404-append-and-materialize) gives analysts current state when they need it.
+2. **Transactional** (e.g. PostgreSQL): current-state table via `INSERT ... ON CONFLICT DO UPDATE`. Instant point queries for APIs, app backends, and services that validate state before acting.
 
-## The Pattern
+![One extracted batch in _stg_orders (orders 1001, 1002, 1003) is loaded to two destinations. An INSERT appends it to orders_log in BigQuery, which keeps every run, so analysts query a dedup view and have history and replay. An UPSERT writes it to orders in PostgreSQL, which holds one current row per key, so APIs and app backends run instant point queries with no dedup.](/book/0405-hybrid-append-merge.svg)
 
-Extract once. Load the same batch to two destinations in different engines, each playing to its strength:
+## Why Two Engines
 
-1. **Columnar** (e.g. BigQuery): append-only log table. Pure INSERT, near-zero load cost. History lives here -- analysts query it, and the dedup view from [0404](/book/0404-append-and-materialize) gives them current state when they need it. High-volume, low-frequency consumption
+On a single columnar engine, adding a current-state table means running a MERGE alongside the append -- strictly worse than choosing one or the other. On a single transactional engine, the append log doesn't give you anything that `INSERT ... ON CONFLICT` doesn't already handle cheaply.
 
-2. **Transactional** (e.g. PostgreSQL): current-state table via `INSERT ... ON CONFLICT UPDATE`. Cheap upsert, instant point queries. Operational consumers -- APIs, application backends, services that validate state before acting (e.g. stock check before order confirmation) -- read from here without touching the log. Best for high-frequency, low-volume consumption
-
-```mermaid
-flowchart LR
-    src["Source"] -->|"extract once"| batch["Batch"]
-    batch -->|"INSERT"| log["orders_log<br>(columnar:<br>history + analytics)"]
-    batch -->|"INSERT ... ON CONFLICT"| current["orders<br>(transactional:<br>current state)"]
-    log --> analysts["Analysts"]
-    current --> ops["APIs / Apps"]
-```
-
-The log gives you replay and history; the current table gives you low-latency reads without dedup overhead. Neither destination is redundant because each serves a consumer type the other engine handles poorly.
-
----
-
-## Why It Only Makes Sense with Two Destinations
-
-On a single columnar engine, adding a current-state table means running a MERGE alongside the append -- you're paying the exact cost of [0403](/book/0403-merge-upsert) plus the append, which is strictly worse than choosing one or the other. On a single transactional engine, the append log doesn't give you anything that `INSERT ... ON CONFLICT` doesn't already handle cheaply, since transactional engines do upserts and point queries well on the same table.
-
-The pattern earns its complexity only when each destination plays to a different engine's strength. If you don't have two engines in your architecture, use [0404](/book/0404-append-and-materialize) for columnar or [0403](/book/0403-merge-upsert) for transactional and stop there.
-
----
-
-## The Complexity Ceiling
-
-This is the most operationally complex load strategy in this book, and for most pipelines it's the upper bound of what's reasonable. You're maintaining two destinations per table, two sets of failure modes, two retention policies, two schema-evolution policies, and the orchestrator needs to treat the pair as a unit. Every table you add to this pattern doubles the surface area you monitor.
-
-> **Earn this complexity per table, don't apply it as a default**
-> Most tables don't have both analytical and operational consumers. Run [0404](/book/0404-append-and-materialize) or [0403](/book/0403-merge-upsert) as the default and promote individual tables to 0405 only when a real consumer can't be served by the simpler strategy. If you find yourself putting more than a handful of tables through this pattern, reconsider whether the operational consumers truly need a separate engine or whether a compacted [0404](/book/0404-append-and-materialize) with a materialization schedule is good enough.
-
----
+The pattern earns its complexity only when each destination plays to a different engine's strength. If you don't have two engines in your architecture, use [Append and Materialize](/book/0404-append-and-materialize) for columnar or [Merge / Upsert](/book/0403-merge-upsert) for transactional and stop there.
 
 ## Orchestration
 
-The two writes must be treated as a single pipeline unit. If the append to columnar succeeds but the upsert to transactional fails, the log has a batch that the current-state table doesn't reflect -- consumers see different versions of the truth depending on which engine they query.
+The two writes must be treated as a single pipeline unit. If the append to columnar succeeds but the upsert to transactional fails, consumers see different versions of the truth depending on which engine they query.
 
-**Idempotency on both sides.** The append side is naturally idempotent if combined with the dedup view from [0404](/book/0404-append-and-materialize) -- duplicate rows in the log don't corrupt the current state. The upsert side is idempotent by design (`INSERT ... ON CONFLICT UPDATE` with the same data produces the same result). A retry of the full pipeline unit is safe as long as both writes use the same batch.
+**Idempotency on both sides.** The append side is naturally idempotent if combined with the dedup view -- duplicate rows in the log don't corrupt the current state. The upsert side is idempotent by design (`INSERT ... ON CONFLICT DO UPDATE` with the same data produces the same result). A retry of the full pipeline unit is safe as long as both writes use the same batch.
 
-**Failure handling.** If either write fails, the orchestrator should retry the full unit -- not just the failed half. Retrying only the failed side risks the two destinations drifting apart on `_extracted_at` or `_batch_id` if the batch is regenerated between retries.
+**Failure handling.** If either write fails, retry the full unit -- not just the failed half. Retrying only the failed side risks the two destinations drifting apart on `_extracted_at` if the batch is regenerated between retries.
 
----
-
-## When to Use This
-
-- You already have both a columnar and a transactional engine in your architecture
-- Operational consumers need low-latency point queries on current state (APIs, app backends, validation services) that a dedup view can't serve fast enough
-- Analytical consumers need history or replay from the append log
-- Without both consumer types, this pattern is overhead: use [0404](/book/0404-append-and-materialize) for columnar-only, [0403](/book/0403-merge-upsert) for transactional-only
-
----
-
-## By Corridor
-
-This pattern is inherently cross-corridor: columnar for the log side, transactional for the current-state side. It doesn't apply within a single corridor -- that's exactly why the simpler patterns exist.
-
----
-
-## Related Patterns
-
-- [0403](/book/0403-merge-upsert) -- the upsert mechanic used on the transactional side
-- [0404](/book/0404-append-and-materialize) -- the append + dedup view used on the columnar side
-- [0406](/book/0406-reliable-loads) -- checkpointing and partial failure recovery, especially relevant here where two destinations can fail independently
-- [0501](/book/0501-metadata-column-injection) -- `_extracted_at` and `_batch_id` must be consistent across both destinations for the pair to be reconcilable
+> [!WARNING]
+> **Earn this complexity per table**
+>
+> This is the most operationally complex batch load strategy in the book: two destinations, two failure modes, two retention policies, two schema-evolution policies, and the orchestrator treats the pair as a unit. Don't apply it as a default. Most tables don't have both analytical and operational consumers. Promote individual tables to this pattern only when a real consumer can't be served by [Append and Materialize](/book/0404-append-and-materialize) or [Merge / Upsert](/book/0403-merge-upsert) alone.

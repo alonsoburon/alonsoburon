@@ -3,44 +3,39 @@ title: "Hash-Based Change Detection"
 part: "02-full-replace-patterns"
 partTitle: "Part II - Full Replace Patterns"
 order: 19
-description: "No `updated_at`? Hash the row, compare to the last extraction, load only what changed."
+number: "2.8"
+description: "No updated_at? Hash the row, compare to the last extraction, load only what changed."
 ---
+
 > **One-liner:** No `updated_at`? Hash the row, compare to the last extraction, load only what changed.
 
-## The Problem
+## When Cursors Fail
 
-Every incremental pattern in this book assumes the source has a cursor -- an `updated_at`, a sequence, a changelog. When that signal doesn't exist or can't be trusted (see [0105](/book/0105-the-lies-sources-tell)), the standard incremental approach fails silently. You either miss changes or you load everything every run.
+Every incremental pattern in this book assumes the source has a cursor -- an `updated_at`, a sequence, a changelog. When that signal doesn't exist or can't be trusted (see [The Lies Sources Tell](/book/0105-the-lies-sources-tell)), the standard incremental approach fails silently: you either miss changes, or you fall back to loading everything every run.
 
 A full replace every run is correct but expensive when only a small fraction of rows actually change. A 10-million-row products table where 50 rows change per day doesn't need 10 million destination writes nightly. Hash-based change detection threads the needle: read the full source, but write only the rows that are actually different.
+
+The savings depend on the destination. On transactional engines, upsert cost scales with batch size -- writing 50 rows instead of 10 million is a direct win. On columnar engines, it only pays off when the changed rows cluster in a few partitions that you can swap individually (see [Partition Swap](/book/0202-partition-swap)); an unpartitioned MERGE that touches 50 rows still rewrites the entire table, so the hash comparison saves nothing on the write side.
 
 This is a last resort, not a first choice. Reach for it when there is genuinely no cursor and the table is too large or the destination too expensive to justify a full replace on every run.
 
 ## The Mechanics
 
-```mermaid
-flowchart TD
-    src["Source: full scan<br/>(or scoped scan)"] --> hash["Compute hash per row<br/>MD5(col1 ∥ col2 ∥ ...)"]
-    hash --> compare{"Hash matches<br/>stored hash?"}
-    compare -->|match| skip["Skip -- row unchanged"]
-    compare -->|mismatch or new| load["Load to destination<br/>upsert by PK"]
-    compare -->|PK gone| delete["Delete from destination<br/>hard delete detected"]
-    load --> store["Update hash store"]
-    delete --> store
-```
+![Hash-based change detection on products. Every source row is hashed on this run and joined by product_id to the hashes stored last time. Products 1 and 3 have the same hash and are skipped. Product 2 has a different hash (its price changed to 24.50) and is overwritten. Product 4 has a stored hash but no source row, so it is deleted. Product 5 has a source row but no stored hash, so it is inserted. Only three of the five rows touch the destination.](/book/0208-hash-detection.svg)
 
-**Hash every source row.** Concatenate all data columns and compute a hash. The hash is a fingerprint of the row's current state.
+**Hash every source row.** Concatenate all data columns and compute a hash, fingerprinting the row's current state.
 
 ```sql
 -- source: transactional
 -- engine: postgresql
 SELECT
-    id,
+    product_id,
     name,
     price,
     category,
     MD5(
-        COALESCE(name::text,     '') ||
-        COALESCE(price::text,    '') ||
+        COALESCE(name::text,     '') || '|' ||
+        COALESCE(price::text,    '') || '|' ||
         COALESCE(category::text, '')
     ) AS _source_hash
 FROM products;
@@ -54,7 +49,7 @@ FROM products;
 
 The naive implementation reads every source row to compute hashes -- the same cost as a full replace at source. The win is on the destination side: fewer writes, less DML cost, smaller staging loads.
 
-Combined with [0204](/book/0204-scoped-full-replace), the source scan shrinks too. Scope the hash comparison to the managed zone -- rows within `scope_start -> today`. Frozen history is never read or compared. You get the source-side savings of scoped replace and the destination-side savings of hash filtering in one pipeline.
+Combined with [Scoped Full Replace](/book/0204-scoped-full-replace), the source scan shrinks too. Scope the hash comparison to the managed zone -- rows within `scope_start → today`. Frozen history is never read or compared. You get the source-side savings of scoped replace and the destination-side savings of hash filtering in one pipeline.
 
 ## Where Hash State Lives
 
@@ -76,15 +71,15 @@ NULL handling requires care. A naïve `col1 || col2` in SQL returns NULL if any 
 
 ```sql
 -- source: transactional
--- engine: ansi
+-- engine: postgresql
 MD5(
-    COALESCE(col1::text, '') ||
-    COALESCE(col2::text, '') ||
+    COALESCE(col1::text, '') || '|' ||
+    COALESCE(col2::text, '') || '|' ||
     COALESCE(col3::text, '')
 )
 ```
 
-There's a subtle trap: `COALESCE(col, '')` makes NULL and empty string indistinguishable. If your source distinguishes between them (a name that was never set vs. a name explicitly set to blank), use a separator that can't appear in the data, or encode NULLs explicitly (`COALESCE(col, '\x00')`).
+There's a subtle trap: `COALESCE(col, '')` makes NULL and empty string indistinguishable. If your source distinguishes between them (a name that was never set vs. a name explicitly set to blank), encode NULLs explicitly (`COALESCE(col, '__NULL__')`). The `'|'` separator covers the other trap: without it, `'ab' || 'c'` and `'a' || 'bc'` produce the same hash.
 
 ## Hash Function Choice
 
@@ -95,35 +90,32 @@ SHA-256 is more collision-resistant and produces 64 characters. Use it if regula
 ## When to Use It
 
 | Condition | Use hash detection? |
-|---|---|
+| --- | --- |
 | No `updated_at` or unreliable cursor | Yes -- it's the primary use case |
 | < ~1% of rows change per run | Yes -- destination write savings justify the overhead |
-| Destination DML is expensive (columnar) | Yes -- hash filtering reduces the write cost significantly |
+| Destination DML is expensive (columnar) | Yes, if the changed rows cluster in a few partitions |
 | Wide table, narrow change set | Yes -- avoid loading hundreds of columns for a handful of changed rows |
 | > 10% of rows change per run | No -- overhead exceeds the savings, use full replace |
 | Cheap transactional destination | Probably not -- just upsert everything |
 
 ## Combining With Scoped Replace
 
-Hash detection and [0204](/book/0204-scoped-full-replace) compose cleanly. Define `scope_start`, scan only the managed zone at source, compute hashes for those rows, compare against stored hashes, load only changed rows within the scope. Frozen history is never touched.
+Hash detection and [Scoped Full Replace](/book/0204-scoped-full-replace) compose cleanly. Define `scope_start`, scan only the managed zone at source, compute hashes for those rows, compare against stored hashes, load only changed rows within the scope. Frozen history is never touched.
 
 The frozen zone's hashes don't need to be maintained -- those rows are immutable by definition. If you ever widen the scope backwards, treat the newly included historical rows as "new" (no stored hash) on the first run and load them fully.
 
 ## By Corridor
 
-> **- Transactional -> Columnar (e.g. PostgreSQL -> BigQuery)**
-> Hash comparison reduces the set of rows you need to write -- but it does not reduce the cost of writing them. On BigQuery, a MERGE that touches 10 rows still rewrites the entire partition containing those rows. On Snowflake, a MERGE still consumes warehouse time proportional to the scan, not the row count. The win from hash detection in columnar is narrowing **which partitions** you touch, not the cost per partition once you do.
+> [!NOTE]
+> **Transactional to Columnar**
 >
-> The practical approach: after hash comparison, identify which partitions contain changed rows, then use partition swap ([0202](/book/0202-partition-swap)) to replace only those partitions via staging. You avoid the DML concurrency constraints (BigQuery's 2-concurrent MERGE limit) and replace entire partitions cleanly rather than doing in-place mutations. Reach for MERGE only when the changed rows span too many partitions to swap individually, and accept the cost explicitly.
+> E.g. PostgreSQL → BigQuery. Hash comparison reduces the set of rows you need to write -- but it does not reduce the cost of writing them. On BigQuery, a MERGE that touches 10 rows still rewrites the entire partition containing those rows. On Snowflake, a MERGE still consumes warehouse time proportional to the scan, not the row count. The win from hash detection in columnar is narrowing **which partitions** you touch, not the cost per partition once you do.
+>
+> The practical approach: after hash comparison, identify which partitions contain changed rows, then use partition swap ([Partition Swap](/book/0202-partition-swap)) to replace only those partitions via staging. You avoid the DML concurrency constraints (BigQuery's 2-concurrent MERGE limit) and replace entire partitions cleanly rather than doing in-place mutations. Reach for MERGE only when the changed rows span too many partitions to swap individually, and accept the cost explicitly.
 >
 > If using `_source_hash` on the destination for comparison, reading that column on BigQuery costs bytes scanned. For large tables, storing hashes in an orchestrator state store is cheaper.
 
-> **- Transactional -> Transactional (e.g. PostgreSQL -> PostgreSQL)**
-> `_source_hash` on the destination is cheap -- a column scan on a transactional DB with an index is fast. Compare via JOIN, upsert changed rows by PK with `ON CONFLICT DO UPDATE`, delete missing PKs. The destination enforces the PK, so the upsert is safe. Simpler than the columnar case.
-
-## Related Patterns
-
-- [The Lies Sources Tell](/book/0105-the-lies-sources-tell) -- broken cursors that make this necessary
-- [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction) -- the cursor-based alternative when `updated_at` works
-- [Metadata Column Injection](/book/0501-metadata-column-injection) -- `_source_hash` as a standard metadata column
-- [Scoped Full Replace](/book/0204-scoped-full-replace) -- scope the hash comparison to avoid scanning frozen history
+> [!NOTE]
+> **Transactional to Transactional**
+>
+> E.g. PostgreSQL → PostgreSQL. `_source_hash` on the destination is cheap -- a column scan on a transactional DB with an index is fast. Compare via JOIN, upsert changed rows by PK with `ON CONFLICT DO UPDATE`, delete missing PKs. The destination enforces the PK, so the upsert is safe. Simpler than the columnar case.

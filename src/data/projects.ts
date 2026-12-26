@@ -416,17 +416,17 @@ export const projects: Project[] = [
   {
     category: 'fun',
     source: 'foss',
-    title: 'ECL Patterns (libro_el)',
+    title: 'Battle-Tested Data Pipelines',
     period: '2026-03',
     role: 'author',
     description:
-      'Free 72-chapter book on production data pipelines (Extract, Conform, Load), typeset in Typst - readable online or downloadable as PDF.',
+      'Free book of patterns for moving data between systems, in batch and in realtime. Written for people and for AI agents: read it online, as a PDF, or as markdown.',
     periodEs: '2026-03',
     roleEs: 'autor',
     descriptionEs:
-      'Libro gratuito de 72 capítulos sobre pipelines de datos en producción (Extract, Conform, Load), compuesto en Typst - legible online o descargable en PDF.',
-    achievements: ['72 chapters | free online & PDF', '810 cross-linked patterns'],
-    achievementsEs: ['72 capítulos | gratis online y PDF', '810 enlaces cruzados entre patrones'],
+      'Libro gratuito en inglés con patrones para mover datos entre sistemas, en batch y en tiempo real. Escrito para personas y para agentes de IA: se lee online, en PDF o en markdown.',
+    achievements: ['Free to read, share and adapt (CC BY 4.0; code examples CC0)', 'One markdown file per pattern, plus an Agent Skill that routes to the right one'],
+    achievementsEs: ['Gratis para leer, compartir y adaptar (CC BY 4.0; ejemplos de código CC0)', 'Un archivo markdown por patrón, más un Agent Skill que lleva al que corresponde'],
     tech: ['Typst', 'Markdown', 'SQL'],
     githubUrl: 'https://github.com/alonsoburon/libro_el',
     homepage: 'https://alonsoburon.cl/book',

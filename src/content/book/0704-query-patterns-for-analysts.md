@@ -3,19 +3,23 @@ title: "Query Patterns for Analysts"
 part: "07-serving-the-destination"
 partTitle: "Part VII - Serving the Destination"
 order: 62
+number: "7.4"
 description: "Cheat sheet: how to query append-only tables, how to get latest state, how to not blow up costs."
 ---
+
 > **One-liner:** Cheat sheet: how to query append-only tables, how to get latest state, how to not blow up costs.
 
 ## Who This Is For
 
-This is the reference you hand analysts when they get access to the destination. They didn't design the schema, they don't know what append-and-materialize means, and they will `SELECT *` on a 3TB table if nobody tells them not to. The patterns below are the minimum they need to query ECL-landed data correctly and cheaply.
+This is the reference you hand analysts when they get access to the destination. They didn't design the schema, they don't know what append-and-materialize means, and they will `SELECT *` on a 3TB table if nobody tells them not to. The patterns below are the minimum they need to query landed data correctly and cheaply.
 
-One thing to internalize before querying: the destination is not a moment-to-moment replica of the source. Data has to be extracted, conformed, and loaded before it appears -- that takes time, and the freshness depends on the table's schedule ([0604](/book/0604-sla-management)). If you need transactional-level freshness for point lookups ("is this order shipped right now?"), query the source directly. Columnar destinations are for analysis, not real-time lookups.
+One thing to internalize before querying: the destination is not a moment-to-moment replica of the source. Data has to be extracted and loaded before it appears -- that takes time, and the freshness depends on the table's schedule ([SLA Management](/book/0604-sla-management)). If you need transactional-level freshness for point lookups ("is this order shipped right now?"), query the source directly. Columnar destinations are for analysis, not real-time lookups.
 
 ## Current State from Append-Only Tables
 
-Some tables in the destination are append logs -- every extraction appends new rows without overwriting old ones ([0404](/book/0404-append-and-materialize)). The log contains every version of every row your pipeline has ever seen: order 123 with `status = pending`, then order 123 with `status = shipped`, then order 123 with `status = delivered`. All three rows are in the log. The current state is the latest one.
+Some tables in the destination are append logs -- every extraction appends new rows without overwriting old ones ([Append and Materialize](/book/0404-append-and-materialize)). The log contains every version of every row your pipeline has ever seen: order 123 with `status = pending`, then order 123 with `status = shipped`, then order 123 with `status = delivered`. All three rows are in the log. The current state is the latest one.
+
+![The same query for order 42 against two objects. Against orders_log it returns four rows, one per extracted version, so SUM(total) gives 400 for a 100 order. Against orders, the dedup view that keeps the latest _extracted_at per order_id, it returns one delivered row and SUM(total) gives 100.](/book/0704-analyst-queries.svg)
 
 If the table has a dedup view, query the view. The view handles the deduplication logic and returns one row per entity -- the latest version. The view is named after the business object (`orders`), and the log is suffixed (`orders_log` or `orders_raw`). If you're not sure which is which, the one with fewer rows is the view.
 
@@ -30,14 +34,21 @@ If no dedup view exists, dedup manually:
 ```sql
 -- destination: columnar
 SELECT * FROM (
-    SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY _extracted_at DESC) AS rn
+    SELECT *,
+        ROW_NUMBER() OVER (
+            PARTITION BY order_id
+            ORDER BY _extracted_at DESC
+        ) AS rn
     FROM orders_log
-) WHERE rn = 1 AND order_id = 123;
+) AS latest
+WHERE rn = 1 AND order_id = 123;
 ```
 
 The `ROW_NUMBER()` picks the row with the most recent `_extracted_at` for each `order_id`. Everything else is a prior version that's been superseded.
 
+> [!WARNING]
 > **Don't aggregate on the log table**
+>
 > `SELECT SUM(total) FROM orders_log` sums every version of every order -- if an order was extracted 5 times, its total appears 5 times in the sum. Use the dedup view, or wrap the aggregation around a deduped subquery.
 
 ## `_extracted_at` vs `updated_at`
@@ -46,12 +57,12 @@ Two timestamp columns, two different clocks:
 
 **`_extracted_at`** is when the pipeline pulled the row. It's set by the pipeline, not the source, and it's always accurate -- it reflects when this version of the row arrived in the destination.
 
-**`updated_at`** is when the source last modified the row. It's maintained by the source application -- triggers, ORMs, manual updates -- and its reliability varies by table ([0301](/book/0301-timestamp-extraction-foundations)).
+**`updated_at`** is when the source last modified the row. It's maintained by the source application -- triggers, ORMs, manual updates -- and its reliability varies by table ([Timestamp Extraction Foundations](/book/0301-timestamp-extraction-foundations)).
 
 Which one to filter on depends on the question:
 
 | Question | Filter on |
-|---|---|
+| --- | --- |
 | "What changed at the source this week?" | `updated_at` |
 | "What arrived in our warehouse today?" | `_extracted_at` |
 | "Show me the freshest version of each row" | `ORDER BY _extracted_at DESC` (the dedup view does this) |
@@ -81,13 +92,13 @@ The partition filter is a cost filter. `WHERE order_date >= '2026-01-01'` doesn'
 
 ## Querying JSON Columns
 
-Some source tables have JSON or nested data columns that land as-is ([0507](/book/0507-nested-data-and-json)). If a flattening view exists ([0703](/book/0703-pre-built-views)), use it -- the view extracts the fields you need into regular columns. If not, use the engine's JSON path syntax:
+Some source tables have JSON or nested data columns that land as-is ([Nested Data and JSON](/book/0507-nested-data-and-json)). If a flattening view exists ([Pre-Built Views](/book/0703-pre-built-views)), use it -- the view extracts the fields you need into regular columns. If not, use the engine's JSON path syntax:
 
 ```sql
 -- destination: bigquery (JSON string column)
 SELECT
     order_id,
-    JSON_EXTRACT_SCALAR(details, '$.shipping.method') AS shipping_method
+    JSON_VALUE(details, '$.shipping.method') AS shipping_method
 FROM orders
 WHERE order_date = '2026-03-15';
 
@@ -102,14 +113,14 @@ WHERE o.order_date = '2026-03-15';
 -- destination: snowflake
 SELECT
     order_id,
-    details:shipping:method::STRING AS shipping_method
+    details:shipping.method::STRING AS shipping_method
 FROM orders
 WHERE order_date = '2026-03-15';
 ```
 
-`JSON_EXTRACT_SCALAR` works on string-typed JSON. `UNNEST` works on BigQuery's native repeated records and STRUCTs. Snowflake uses `:` path notation on `VARIANT` columns.
+`JSON_VALUE` works on `STRING` and `JSON` columns. `UNNEST` works on BigQuery's native repeated records and STRUCTs. Snowflake uses `:` path notation on `VARIANT` columns.
 
-## JOINs on ECL Tables
+## JOINs on Landed Tables
 
 Header-detail JOINs (`orders` JOIN `order_lines`) work the same as on the source -- the foreign keys are the same, the column names are the same, the relationship is the same.
 
@@ -134,22 +145,18 @@ WHERE o.order_date >= '2026-03-01';
 
 **`COUNT(*)` is free (or nearly free).** BigQuery resolves it from metadata at zero bytes scanned. Snowflake resolves it from micro-partition headers. Use it freely for row counts.
 
-**`LIMIT` does NOT reduce cost on BigQuery.** `SELECT * FROM events LIMIT 10` still scans the full table; the LIMIT only caps the result set, not the bytes read. Filter with WHERE first, then LIMIT.
+**`LIMIT` does NOT reduce cost on BigQuery.** `SELECT * FROM events LIMIT 10` still scans the full table; the LIMIT only caps the result set, not the bytes read (clustered tables can stop early). Filter with WHERE first, then LIMIT.
 
-**Preview modes scan less.** BigQuery's query preview and Snowflake's `SAMPLE` function read a subset of the table for exploration. Use these for "what does the data look like?" instead of `SELECT * LIMIT 100`.
+**Preview modes scan less.** BigQuery's table preview and Snowflake's `SAMPLE` function read a subset of the table for exploration. Use these for "what does the data look like?" instead of `SELECT * LIMIT 100`.
 
 ## Anti-Patterns
 
+> [!CAUTION]
 > **Don't assume LIMIT reduces cost**
+>
 > In BigQuery, `SELECT * FROM events LIMIT 10` scans the full table. Filter by partition first, select only the columns you need, then LIMIT.
 
-> **Don't expect real-time data from a columnar destination**
-> The destination reflects the source as of the last successful extraction, not as of right now. Check `_extracted_at` or the health table ([0602](/book/0602-health-table)) to know how fresh the data is. If you need live data, query the source.
-
-## Related Patterns
-
-- [Append and Materialize](/book/0404-append-and-materialize) -- the dedup view analysts should query
-- [Metadata Column Injection](/book/0501-metadata-column-injection) -- understanding `_extracted_at` and `_batch_id`
-- [Partitioning, Clustering, and Pruning](/book/0702-partitioning-for-consumers) -- why partition filters matter for cost
-- [Pre-Built Views](/book/0703-pre-built-views) -- views built to save consumers from the raw data
-- [SLA Management](/book/0604-sla-management) -- freshness expectations and what "up to date" means
+> [!WARNING]
+> **Don't expect real-time destination data**
+>
+> The destination reflects the source as of the last successful extraction, not as of right now. Check `_extracted_at` or the health table ([The Health Table](/book/0602-health-table)) to know how fresh the data is. If you need live data, query the source.

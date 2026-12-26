@@ -1,27 +1,25 @@
 ---
 title: "Synthetic Keys"
-part: "05-conforming-playbook"
-partTitle: "Part V - The Conforming Playbook"
+part: "05-syntactic-transformation"
+partTitle: "Part V - The Syntactic Transformation Playbook"
 order: 38
+number: "5.2"
 description: "No PK, composite PK, unstable PK -- when the source doesn't give you a reliable key for MERGE, build one from immutable business characteristics."
 ---
-> **One-liner:** No PK, composite PK, unstable PK -- when the source doesn't give you a reliable key for MERGE, build one from immutable business characteristics.
 
----
+> **One-liner:** No PK, composite PK, unstable PK -- when the source doesn't give you a reliable key for MERGE, build one from immutable business characteristics.
 
 ## When You Need One
 
-A [MERGE](/book/0403-merge-upsert) needs a key to match source rows against destination rows. If the source gives you a clean, stable, single-column PK, use it and move on. The problems start when the source doesn't cooperate:
+A MERGE needs a key to match source rows against destination rows. If the source gives you a clean, stable, single-column PK, use it and move on. The problems start when the source doesn't cooperate:
 
 **No PK at all.** Some tables genuinely have no primary key -- log tables, staging tables, tables where the DBA forgot. Without a key, MERGE has nothing to match on and you're stuck with full replace or append-only.
 
 **Composite PK of 5+ columns.** The table technically has a key, but it's `(company_code, fiscal_year, document_type, document_number, line_number)`. A MERGE matching on 5 columns works but is unwieldy, slow on some engines, and painful to debug when something doesn't match.
 
-**Recycled auto-increment.** The PK is an `id` that looks stable, but when rows are deleted the ids get reused. Row 42 today is a different entity than row 42 last week. Your MERGE overwrites the new row with the old row's data because the key matches on the wrong entity.
+**Recycled auto-increment.** The PK is an `id` that looks stable, but when rows are deleted the ids get reused. Row 42 today is a different entity than row 42 last week. Your MERGE overwrites the old entity with the new row's data because the key matches on the wrong entity.
 
 **NULLs in key columns.** `NULL != NULL` in every SQL engine. A MERGE with NULL in the key column silently misses the row on every run -- the match condition never evaluates to true, so the row gets re-inserted as a "new" row every time. You end up with duplicates that accumulate run after run.
-
----
 
 ## Building the Key
 
@@ -45,21 +43,21 @@ SELECT
 FROM invoice_lines;
 ```
 
+![The same invoice line in two runs: company_code, document_type, document_number and line_number (ACME, INV, 4521, 1) are immutable, so their MD5 hash gives the same _source_key both times, while total changes from 350.00 to 380.00 and status from open to posted. A MERGE on _source_key therefore updates the existing row. If total were part of the hash, the corrected row would get a different key and be inserted as a duplicate.](/book/0502-synthetic-key.svg)
+
 ### Concatenation vs Hash
 
 Two approaches, with a clear winner for most cases:
 
-**Concatenation.** `CONCAT(order_id, '-', line_number)` -> `'1001-3'`. Readable and debuggable -- you can look at the key and know which entity it represents. The problem is fragility: if the delimiter (`-`) appears in the data, `CONCAT('100', '-', '13')` and `CONCAT('1001', '-', '3')` are distinguishable, but `CONCAT('10-0', '-', '13')` isn't what you expected. Column ordering matters too -- reversing the concat order produces different keys for the same entity across pipeline versions.
+**Concatenation.** `CONCAT(order_id, '-', line_number)` → `'1001-3'`. Readable and debuggable -- you can look at the key and know which entity it represents. The problem is fragility: if the delimiter (`-`) appears in the data, `CONCAT('100', '-', '13')` and `CONCAT('1001', '-', '3')` are distinguishable, but `CONCAT('10-0', '-', '13')` and `CONCAT('10', '-', '0-13')` both give `'10-0-13'`. Column ordering matters too -- reversing the concat order produces different keys for the same entity across pipeline versions.
 
-**Hash.** `MD5(CONCAT(col1, '|', col2, '|', col3))` -> `'a3f2b8c1...'`. Opaque but safe. The output is always the same length, the delimiter problem effectively disappears (collisions from delimiter confusion are astronomically unlikely in the hash space), and column ordering is consistent as long as the pipeline code doesn't change. The downside is that you can't read the key and know which entity it represents -- debugging requires recomputing the hash from the source columns.
+**Hash.** `MD5(CONCAT(col1, '|', col2, '|', col3))` → `'a3f2b8c1...'`. Opaque but safe. The output is always the same length, and column ordering is consistent as long as the pipeline code doesn't change. The delimiter still matters -- two inputs that concatenate to the same string get the same hash -- so use one that can't appear in the key columns. The downside is that you can't read the key and know which entity it represents -- debugging requires recomputing the hash from the source columns.
 
 For most pipelines, hash wins. You look at the key rarely; the pipeline matches on it constantly.
 
----
-
 ## NULL in Key Columns
 
-Most hash functions return NULL if any input is NULL. A row with `company_code = 'ACME'` and `document_number = NULL` produces `MD5(CONCAT('ACME', '|', NULL))` -> NULL. Every row with a NULL in the same position produces the same NULL hash, and the MERGE treats them all as the same entity -- or worse, misses them entirely because `NULL != NULL` in the match condition.
+Most hash functions return NULL if any input is NULL. But whether NULL reaches the hash depends on the engine's `CONCAT` behavior: BigQuery, Snowflake, and MySQL propagate NULL through `CONCAT` (so `MD5(CONCAT('ACME', '|', NULL))` → NULL), while PostgreSQL and SQL Server silently treat NULL as empty string in `CONCAT()` (so `MD5(CONCAT('ACME', '|', NULL))` → a valid hash of `'ACME|'`). The PostgreSQL/SQL Server behavior is arguably worse: a row with NULL in a key column and a row with an empty string there produce the same hash instead of failing loudly, and the MERGE silently collapses them into one entity.
 
 COALESCE every column to a sentinel before hashing:
 
@@ -71,11 +69,9 @@ MD5(CONCAT(
 ))
 ```
 
-The sentinel (`'__NULL__'`) must be something that can't appear in real data. `'__NULL__'` works because no business column will contain that literal string. A shorter sentinel like `''` (empty string) is dangerous because empty strings *do* appear in real data and you'd be conflating NULL with empty -- the exact problem [0504](/book/0504-null-handling) warns against.
+The sentinel (`'__NULL__'`) must be something that can't appear in real data. `'__NULL__'` works because no business column will contain that literal string. A shorter sentinel like `''` (empty string) is dangerous because empty strings *do* appear in real data and you'd be conflating NULL with empty -- the exact problem [Null Handling](/book/0504-null-handling) warns against.
 
 Document which columns participate in the key. Downstream consumers, reconciliation queries, and future pipeline maintainers need to know how `_source_key` is built so they can recompute it when debugging.
-
----
 
 ## Hash Function Choice
 
@@ -85,25 +81,18 @@ Document which columns participate in the key. Downstream consumers, reconciliat
 
 ### When 128 Bits Isn't Enough
 
-The birthday paradox determines collision probability: with a 128-bit hash, you'd need roughly $2^{64}$ (~18 quintillion) rows before a 50% chance of any two rows colliding. At 1 billion rows, the probability of a single collision is approximately $\frac{1}{3.4 \times 10^{20}}$ -- for practical purposes, zero. You'll hit every other failure mode in your pipeline long before you hit an MD5 collision on a synthetic key.
+The birthday paradox determines collision probability: with a 128-bit hash, you'd need roughly 2^64 (\~18 quintillion) rows before a 50% chance of any two rows colliding. At 1 billion rows, the probability of a single collision is approximately 1 / (6.8 × 10^20) -- for practical purposes, zero. You'll hit every other failure mode in your pipeline long before you hit an MD5 collision on a synthetic key.
 
 If you're hashing across multiple tables and worry about cross-table collisions, include the table name in the hash input: `MD5(CONCAT('invoice_lines', '|', col1, '|', col2))`. This is more about hygiene than probability.
 
----
-
 ## By Corridor
 
-> **- Transactional -> Columnar**
+> [!NOTE]
+> **Transactional to columnar**
+>
 > Columnar destinations don't enforce UNIQUE, so a bad synthetic key doesn't produce an error -- it produces silent duplicates. A key built from mutable columns, or a key that doesn't COALESCE NULLs, will generate multiple rows for the same entity with no warning from the engine. The dedup is entirely your responsibility, and the only way to catch it is to monitor for duplicate `_source_key` values after load.
 
-> **- Transactional -> Transactional**
+> [!NOTE]
+> **Transactional to transactional**
+>
 > Transactional destinations can enforce UNIQUE on `_source_key`. Add a unique index or constraint on the column, and a collision or a badly constructed key gets rejected at the database level with an explicit error. This is a genuine safety net that columnar destinations can't offer -- use it.
-
----
-
-## Related Patterns
-
-- [0403](/book/0403-merge-upsert) -- the MERGE that needs a reliable key to match on
-- [0208](/book/0208-hash-based-change-detection) -- hash-based change detection uses similar mechanics but hashes all columns (mutable included) to detect changes, while synthetic keys hash only immutable columns to identify entities
-- [0106](/book/0106-hard-rules-soft-rules) -- "PKs are unique and stable" is often a soft rule
-- [0501](/book/0501-metadata-column-injection) -- `_source_hash` hashes the full row for change detection; `_source_key` hashes immutable columns for identity. Different purpose, similar mechanics

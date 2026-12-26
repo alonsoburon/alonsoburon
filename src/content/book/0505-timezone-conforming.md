@@ -1,21 +1,21 @@
 ---
-title: "Timezone Conforming"
-part: "05-conforming-playbook"
-partTitle: "Part V - The Conforming Playbook"
+title: "Timezone Handling"
+part: "05-syntactic-transformation"
+partTitle: "Part V - The Syntactic Transformation Playbook"
 order: 41
+number: "5.5"
 description: "TZ stays TZ, naive stays naive. Don't make timezone decisions that aren't in the source data -- but know what you're landing."
 ---
-> **One-liner:** TZ stays TZ, naive stays naive. Don't make timezone decisions that aren't in the source data -- but know what you're landing.
 
----
+> **One-liner:** TZ stays TZ, naive stays naive. Don't make timezone decisions that aren't in the source data -- but know what you're landing.
 
 ## The Playbook
 
-The rule follows the same principle as [0504](/book/0504-null-handling): reflect the source. If the source stores timezone-aware timestamps, land timezone-aware. If the source stores naive timestamps, land them as datetime -- not as timestamp with a timezone you guessed. Converting naive to UTC without being certain of the source timezone is worse than landing naive, because a wrong UTC conversion looks correct in the destination and silently shifts every row by however many hours you got wrong.
+The rule follows the same principle as [Null Handling](/book/0504-null-handling): reflect the source. If the source stores timezone-aware timestamps, land timezone-aware. If the source stores naive timestamps, land them as datetime -- not as timestamp with a timezone you guessed. Converting naive to UTC without being certain of the source timezone is worse than landing naive, because a wrong UTC conversion looks correct in the destination and silently shifts every row by however many hours you got wrong.
 
 Most transactional sources store naive timestamps. The application knows what timezone it means, but the column doesn't say -- and often nobody at the source team documented it either. That's the source's data quality problem. Your job is to land what the source gives you, not to retroactively assign timezone semantics that weren't there.
 
----
+![A naive source timestamp, orders.created_at = 2026-03-31 23:30:00 written by a server in America/Santiago (UTC-3), takes two paths. Landed as a naive BigQuery DATETIME it keeps its value, groups into March and matches the source system's reports. Converted to UTC as a BigQuery TIMESTAMP it becomes 2026-04-01 02:30:00 UTC and groups into April, so March is short and April is inflated, with no error or warning.](/book/0505-timezone-handling.svg)
 
 ## Naive vs Aware
 
@@ -25,18 +25,18 @@ Two fundamentally different types that look similar in query results but behave 
 
 **Aware** (`TIMESTAMP WITH TIME ZONE`, `TIMESTAMPTZ`): the value `2026-03-15 14:30:00+00:00` with an explicit offset or stored as UTC internally. The timezone is part of the data. PostgreSQL's `TIMESTAMPTZ` stores everything as UTC and converts to the session timezone on display; BigQuery's `TIMESTAMP` is always UTC.
 
-The conforming decision:
+The mapping:
 
 | Source has | Land as | Why |
-|---|---|---|
+| --- | --- | --- |
 | Aware (TIMESTAMPTZ) | Aware (TIMESTAMP / TIMESTAMPTZ) | The timezone is part of the data -- preserve it |
 | Naive (DATETIME) | Datetime / naive equivalent | Don't add timezone info that isn't there |
 | Naive, but you know the timezone with certainty | Convert to aware, document it | Only if the source team confirms and it won't change |
 
+> [!WARNING]
 > **Not every destination supports naive timestamps**
+>
 > BigQuery's `TIMESTAMP` is always UTC -- there's no naive mode. If you land a naive `14:30:00` as a BigQuery `TIMESTAMP`, the engine treats it as `14:30:00 UTC`, which may be wrong. Use BigQuery `DATETIME` (no timezone) for naive values. Snowflake has both `TIMESTAMP_NTZ` (naive) and `TIMESTAMP_TZ` (aware). Know which one you're targeting.
-
----
 
 ## Discovering the Source Timezone
 
@@ -48,9 +48,7 @@ When you need to know what timezone a naive timestamp represents -- for document
 
 **Look at timestamps around DST transitions.** If you see a gap at 2:00-3:00 AM on the spring-forward date, the source writes in a timezone that observes DST. If you see two clusters of timestamps at 1:00-2:00 AM on the fall-back date, same conclusion. If timestamps flow smoothly across both transitions, the source writes in UTC or a non-DST timezone.
 
-**Multinational ERPs.** Each company or branch may write in its own local timezone -- same column, different timezone per row, no indicator column. This is genuinely bad source data quality. If the source doesn't provide a timezone indicator per row, avoid assigning timezones in the ECL layer. Land naive and let downstream handle it with whatever business context they have about which company operates in which timezone.
-
----
+**Multinational ERPs.** Each company or branch may write in its own local timezone -- same column, different timezone per row, no indicator column. This is genuinely bad source data quality. If the source doesn't provide a timezone indicator per row, avoid assigning timezones in the pipeline. Land naive and let downstream handle it with whatever business context they have about which company operates in which timezone.
 
 ## DST Traps
 
@@ -60,37 +58,31 @@ Daylight saving transitions create two specific hazards for timestamp data:
 
 **Fall back (the hour that repeats).** Clocks fall from 2:00 AM back to 1:00 AM. A timestamp like `2026-11-01 01:30:00 America/New_York` could refer to two different instants -- the first 1:30 AM or the second 1:30 AM. Without an offset, there's no way to distinguish them.
 
-Both of these are reasons to prefer landing naive timestamps as naive rather than converting to UTC at extraction time. A conversion during the ambiguous fall-back hour has a 50% chance of being wrong, and you won't know which rows are affected. A stateless extraction window ([0303](/book/0303-stateless-window-extraction)) helps here -- the overlap naturally re-extracts the ambiguous rows on the next run, and if the source eventually clarifies (some applications write a second-pass correction), the later extraction picks it up.
-
----
+Both of these are reasons to prefer landing naive timestamps as naive rather than converting to UTC at extraction time. A conversion during the ambiguous fall-back hour has a 50% chance of being wrong, and you won't know which rows are affected. A stateless extraction window ([Stateless Window Extraction](/book/0303-stateless-window-extraction)) helps here -- the overlap naturally re-extracts the ambiguous rows on the next run, and if the source eventually clarifies (some applications write a second-pass correction), the later extraction picks it up.
 
 ## Downstream Boundary Effects
 
-The most visible consequence of timezone handling isn't in the pipeline -- it's in the business reports that consume the data.
+The most visible consequence of timezone handling shows up in the business reports that consume the data, well downstream of the pipeline itself.
 
-When someone downstream writes `SUM(amount) GROUP BY TRUNC(sale_date, MONTH)`, sales near the month boundary can land in the wrong bucket depending on how the timestamp is interpreted. A sale at `2026-03-31 23:30:00` in the source's local timezone is `2026-04-01 02:30:00 UTC`. If the analyst's report truncates a UTC timestamp, March's revenue is short and April's is inflated. Multiply this across every month boundary and the numbers never match the source system's own reports.
+When someone downstream writes `SUM(amount) GROUP BY DATE_TRUNC(sale_date, MONTH)`, sales near the month boundary can land in the wrong bucket depending on how the timestamp is interpreted. A sale at `2026-03-31 23:30:00` in the source's local timezone is `2026-04-01 02:30:00 UTC`. If the analyst's report truncates a UTC timestamp, March's revenue is short and April's is inflated. Multiply this across every month boundary and the numbers never match the source system's own reports.
 
 This matters more than partition alignment. A row in the wrong partition is an internal cost issue -- a query scans one extra partition. A row in the wrong month in a revenue report gets escalated to the CFO. Document the timezone assumption clearly so downstream teams can adjust their queries accordingly.
 
+> [!TIP]
 > **Document the timezone assumption per table**
+>
 > Add a comment to the destination DDL or a row in a metadata table: "`orders.created_at` is naive, assumed `America/Santiago` based on source team confirmation (2026-03-14)." When the assumption is wrong -- and eventually it will be, because someone changes the server timezone or adds a branch in a different country -- at least you'll know what was assumed and when.
 
----
+A retail client converted UTC to local time inside their own database before we ever saw it, so the column already held local time with no marker saying so. We then landed that local value as if it were UTC and translated it back to local for display, applying an eight-hour offset that had already been applied, so every timestamp ended up shifted twice. On Cyber Monday -- the one day where hour-by-hour sales matter most -- the curve was visibly wrong, with revenue attributed to the wrong hours by a wide margin, because each layer had assumed the other did no conversion. The recovery was clean precisely because the error was consistent: when an entire column is wrong by the same offset, you can build a corrected copy, verify it against the source's own reports, and swap it in ([Table Swap](/book/0901-sql-dialect-reference#table-swap)) rather than patching rows in place.
 
 ## By Corridor
 
-> **- Transactional -> Columnar**
+> [!NOTE]
+> **Transactional to columnar**
+>
 > BigQuery and Snowflake handle timezone-aware timestamps well, but only if you give them the right data. BigQuery `TIMESTAMP` = always UTC; use `DATETIME` for naive values. Snowflake has `TIMESTAMP_NTZ` (naive), `TIMESTAMP_LTZ` (session-local), and `TIMESTAMP_TZ` (explicit offset) -- pick the one that matches what the source actually stores. Landing a naive value as an aware type silently assigns a wrong timezone with no error and no warning.
 
-> **- Transactional -> Transactional**
-> If source is naive PostgreSQL and destination is naive PostgreSQL, no conversion needed -- the naive value transfers as-is. Document the assumption but don't add complexity. If the destination is a different engine (PostgreSQL -> MySQL), check whether the naive type behavior differs -- PostgreSQL's `TIMESTAMP WITHOUT TIME ZONE` and MySQL's `DATETIME` are equivalent in practice, but SQL Server's `DATETIME2` has different precision (see [0503](/book/0503-type-casting-normalization)).
-
----
-
-## Related Patterns
-
-- [0503](/book/0503-type-casting-normalization) -- DATETIME2 -> TIMESTAMP casting and precision truncation
-- [0504](/book/0504-null-handling) -- same principle: reflect the source, don't add information that isn't there
-- [0202](/book/0202-partition-swap) -- partition boundaries and timezone alignment
-- [0105](/book/0105-the-lies-sources-tell) -- "timestamps have timezones" as a common lie
-- [0303](/book/0303-stateless-window-extraction) -- overlap windows help with DST ambiguity
+> [!NOTE]
+> **Transactional to transactional**
+>
+> If source is naive PostgreSQL and destination is naive PostgreSQL, no conversion needed -- the naive value transfers as-is. Document the assumption but don't add complexity. If the destination is a different engine (PostgreSQL to MySQL), check whether the naive type behavior differs -- PostgreSQL's `TIMESTAMP WITHOUT TIME ZONE` and MySQL's `DATETIME` are equivalent in practice, but SQL Server's `DATETIME2` has different precision (see [Type Casting and Normalization](/book/0503-type-casting-normalization)).

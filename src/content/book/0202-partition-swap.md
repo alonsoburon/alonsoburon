@@ -3,13 +3,17 @@ title: "Partition Swap"
 part: "02-full-replace-patterns"
 partTitle: "Part II - Full Replace Patterns"
 order: 13
+number: "2.2"
 description: "Replace data at partition granularity -- one partition or thirty, one extraction pass, without touching the rest of the table."
 ---
+
 > **One-liner:** Replace data at partition granularity -- one partition or thirty, one extraction pass, without touching the rest of the table.
 
 A full table replace is the cleanest option when the table fits the window. When it doesn't -- years of historical events, a `metrics_daily` table going back a decade -- partition swap is the next cleanest. You still extract everything in the target range in one pass, still load to staging, still validate before touching production. The only difference is the destination operation: instead of replacing the entire table, you replace only the partitions that changed.
 
-Rows outside the target range are never touched. The rest of the table stays exactly as it was.
+Rows outside the target range are never touched; the rest of the table stays exactly as it was.
+
+![Partition swap on the events table, declared range 2026-03-06 to 2026-03-07. Before, Friday the 6th has 120 rows and Saturday the 7th has 10. The source moved those 10 rows back to Friday, so staging holds 130 rows for Friday and none for Saturday. After the swap both partitions are replaced, 130 rows and 0 rows, because the declared range drives the swap and not the dates found in staging. Every other partition is untouched. Snowflake and Redshift do it with DELETE + INSERT in one transaction, BigQuery with one bq cp partition copy per date, ClickHouse with REPLACE PARTITION per date.](/book/0202-partition-swap.svg)
 
 ## When to Use It
 
@@ -18,7 +22,7 @@ Rows outside the target range are never touched. The rest of the table stays exa
 - Full table replace is too expensive -- years of history sit in partitions you have no reason to touch
 - `metrics_daily`, `events`, `sessions` -- any table where each partition is a self-contained, replaceable unit
 
-The partition boundary must be meaningful. If your `events` table has rows for `2026-03-07` scattered across multiple partitions because of a timezone mismatch, partition swap will produce incorrect results. See [Timezone Conforming](/book/0505-timezone-conforming).
+The partition boundary must be meaningful. If your `events` table has rows for `2026-03-07` scattered across multiple partitions because of a timezone mismatch, partition swap will produce incorrect results. See [Timezone Handling](/book/0505-timezone-conforming).
 
 ## The Mechanics
 
@@ -35,16 +39,7 @@ WHERE event_date BETWEEN :start_date AND :end_date;
 
 Load everything to a staging table on the destination. Validate. Then replace the affected partitions -- all of them, in the same job.
 
-```mermaid
-flowchart TD
-    src_events["Source: events<br/>start_date -> end_date"] -->|one extraction pass| gate{"Extraction<br/>succeeded?"}
-    gate -->|error| abort1["Abort -- staging never touched"]
-    gate -->|success| stg["Staging: stg_events"]
-    stg -->|validate| checks{"Row count<br/>Null checks"}
-    checks -->|pass| replace["Replace affected partitions"]
-    checks -->|fail| abort2["Abort -- destination untouched"]
-    replace --> tgt["Destination: events<br/>only target partitions replaced"]
-```
+![Partition swap as a gated flow. Extract the whole declared range in one pass. Did the extraction succeed? Zero rows is a valid yes; an error aborts the run before staging is touched. Load everything to stg_events. Is staging valid, with no NULL dates? If not, abort with the destination untouched. If it is, replace every partition in the declared range.](/book/0202-partition-swap-flow.svg)
 
 ### Extraction Status as the First Gate
 
@@ -53,15 +48,17 @@ Before anything touches staging, the extraction must have completed successfully
 ```python
 # orchestrator: python
 try:
-    rows = extract_events(start_date, end_date)  # raises on connection error, timeout, etc.
-    load_to_staging(rows)                         # 0 rows is a valid result here
+    rows = extract_events(start_date, end_date)  # raises on error or timeout
+    load_to_staging(rows)                        # 0 rows is a valid result here
 except Exception as e:
     raise  # propagate -- do not proceed to partition operations
 ```
 
-If the extraction raised an error, the job fails. Staging is never loaded. No partition is replaced. The data in production stays exactly as it was.
+If the extraction raised an error, the job fails and every other process for that job stops. Failing fast is a very good practice to avoid overwriting production partitions with NULLs.
 
-> **The failure to catch is a silent one**
+> [!WARNING]
+> **Silent failures return empty results**
+>
 > The dangerous case is an extraction layer that swallows exceptions and returns an empty result set instead of raising. Check your database driver and connection wrapper -- make sure a dropped connection or a query timeout surfaces as an error, not as an empty iterator. If your extraction layer can return 0 rows on failure, you've lost the signal that makes this safe. See [Extraction Status Gates](/book/0610-extraction-status-gates).
 
 ## Atomicity Per Engine
@@ -76,32 +73,35 @@ Load to staging, then DELETE + INSERT in a transaction. Delete the full target r
 -- engine: snowflake / redshift
 BEGIN;
 DELETE FROM events
-WHERE partition_date BETWEEN :start_date AND :end_date;
+WHERE event_date BETWEEN :start_date AND :end_date;
 INSERT INTO events SELECT * FROM stg_events;
 COMMIT;
 ```
 
-Atomic: if the INSERT fails, the DELETE rolls back. Safe to retry.
+Atomic: if the INSERT fails, the DELETE rolls back, so it's safe to retry.
 
-The DELETE must cover the full target range, not `IN (SELECT DISTINCT partition_date FROM stg)`. If Saturday had 10 rows last run and the source corrected them to Friday, staging has no Saturday rows -- and a DELETE driven by staging would leave the old Saturday data in place. Delete by the declared range; insert whatever staging holds, including nothing for days with no activity.
+The DELETE must cover the full target range, not `IN (SELECT DISTINCT event_date FROM stg)`. If Saturday had 10 rows last run and the source corrected them to Friday, staging has no Saturday rows -- and a DELETE driven by staging would leave the old Saturday data in place. Delete by the declared range; insert whatever staging holds, including nothing for days with no activity.
 
 ### BigQuery
 
-MERGE is the wrong answer here. It scans both tables in full and is the slowest, most expensive DML option BigQuery has. Real-world cases of MERGE consuming hours of slot time on large tables are documented. DELETE + INSERT has no transaction wrapper and leaves an empty-partition window between the two statements.
+MERGE is the wrong answer here. It scans both tables in full and is the slowest, most expensive DML option BigQuery has. I've seen MERGE consume hours of slot time on tables with hundreds of millions of rows. DELETE + INSERT leaves an empty-partition window between the two statements unless you wrap both in a multi-statement transaction, which locks the whole table while it runs.
 
 The right approach: load all data to a staging table partitioned by the same column as the destination, then use **partition copy** per partition -- a near-metadata operation that is orders of magnitude faster than any DML:
 
 ```bash
 # staging must be partitioned by the same column as destination
 # then: copy each staging partition to destination
-bq cp --write_disposition=WRITE_TRUNCATE \
-  project:dataset.stg_events$20260307 \
-  project:dataset.events$20260307
+# (single quotes: the shell would expand the $ in the partition decorator)
+bq cp --force \
+  'project:dataset.stg_events$20260307' \
+  'project:dataset.events$20260307'
 ```
 
 N partition copies for N partitions, but each copy is fast. The staging load is one job. The partition copies are the loop -- and in BigQuery, copy jobs are near-free in both time and cost compared to DML.
 
-> **Staging must match destination partition spec**
+> [!WARNING]
+> **Staging must match partition spec**
+>
 > `bq cp` with a partition decorator requires the source table to be partitioned by the same column and type as the destination. Create staging with `PARTITION BY event_date` -- same as the destination -- before loading.
 
 ### ClickHouse
@@ -110,6 +110,7 @@ DELETE is an async mutation -- queued, not inline. `ALTER TABLE ... REPLACE PART
 
 ```sql
 -- engine: clickhouse
+-- events and stg_events share the same structure and PARTITION BY event_date
 -- For each partition in the target range:
 ALTER TABLE events REPLACE PARTITION '2026-03-07' FROM stg_events;
 ALTER TABLE events REPLACE PARTITION '2026-03-08' FROM stg_events;
@@ -154,23 +155,18 @@ For Snowflake and Redshift, the DELETE + INSERT is a single transaction -- it ei
 
 The engine partitions by whatever value is in the partition key column. If that value is wrong -- because of a timezone mismatch, a bulk load that used server time instead of event time, a late-arriving batch processed with today's date -- the row lands in the wrong partition and partition swap will replace the wrong thing.
 
-Conform timezone before determining the partition key, not after. See [Timezone Conforming](/book/0505-timezone-conforming).
+Handle timezone before determining the partition key, not after. See [Timezone Handling](/book/0505-timezone-conforming).
 
 Late-arriving data adds another dimension: rows for prior dates arriving today belong in their original partition, not today's. Your extraction range must account for this. If yesterday's data is still arriving today, your target range should include yesterday -- and your overlap window should be wide enough to catch stragglers. See [Late-Arriving Data](/book/0309-late-arriving-data).
 
 ## By Corridor
 
-> **- Transactional -> Columnar (e.g. PostgreSQL -> BigQuery)**
-> Primary use case. Columnar destinations are built for partitioned loads. One staging load + N partition operations per job. BigQuery partition copy is near-free compared to any DML option.
+> [!NOTE]
+> **Transactional to Columnar**
+>
+> Primary use case (e.g. PostgreSQL → BigQuery). Columnar destinations are built for partitioned loads. One staging load + N partition operations per job. BigQuery partition copy is near-free compared to any DML option.
 
-> **- Transactional -> Transactional (e.g. PostgreSQL -> PostgreSQL)**
-> Transactional destinations have no columnar partition concept. Equivalent: `DELETE WHERE partition_key BETWEEN :start AND :end` then bulk INSERT from staging, inside a transaction. Less elegant but achieves the same scoped replace with the same atomicity guarantee.
-
-## Related Patterns
-
-- [Full Scan Strategies](/book/0201-full-scan-strategies)
-- [Staging Swap](/book/0203-staging-swap)
-- [Late-Arriving Data](/book/0309-late-arriving-data)
-- [Timezone Conforming](/book/0505-timezone-conforming)
-- [Columnar Destinations](/book/0104-columnar-destinations)
-- [Extraction Status Gates](/book/0610-extraction-status-gates)
+> [!NOTE]
+> **Transactional to Transactional**
+>
+> E.g. PostgreSQL → PostgreSQL. Transactional destinations have no columnar partition concept. Equivalent: `DELETE WHERE partition_key BETWEEN :start AND :end` then bulk INSERT from staging, inside a transaction. Less elegant but achieves the same scoped replace with the same atomicity guarantee.

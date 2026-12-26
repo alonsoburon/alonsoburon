@@ -1,9 +1,10 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE, identity, faqEn, faqEs } from '../data/profile';
+import { BOOK_LICENSE, BOOK_SUBTITLE, BOOK_TITLE, chapterMarkdown } from '../data/book';
 
 /**
- * llms-full.txt - every article in full, as one plain-text document.
+ * llms-full.txt - every article and the whole book, as one plain-text document.
  *
  * Crawlers that fetch a single URL get the entire corpus, with each article
  * attributed by name so a retrieved chunk still carries its author.
@@ -52,6 +53,10 @@ export const GET: APIRoute = async () => {
       ''
     );
   }
+
+  const chapters = (await getCollection('book')).sort((a, b) => a.data.order - b.data.order);
+  out.push('---', '', `## Book: ${BOOK_TITLE} (${chapters.length} chapters)`, '', `${BOOK_SUBTITLE}. ${BOOK_LICENSE}`, '');
+  for (const chapter of chapters) out.push('---', '', chapterMarkdown(chapter));
 
   return new Response(out.join('\n'), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },

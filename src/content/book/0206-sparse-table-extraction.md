@@ -3,11 +3,13 @@ title: "Sparse Table Extraction"
 part: "02-full-replace-patterns"
 partTitle: "Part II - Full Replace Patterns"
 order: 17
+number: "2.6"
 description: "Cross-product tables where 90%+ of rows are zeros -- filter at extraction to pull only meaningful combinations, but know that \"empty\" is a business definition, not a data one."
 ---
+
 > **One-liner:** Cross-product tables where 90%+ of rows are zeros -- filter at extraction to pull only meaningful combinations, but know that "empty" is a business definition, not a data one.
 
-## The Problem
+## Zeros vs. Missing
 
 Some tables are the cartesian product of two dimensions. Every SKU against every Warehouse. Every Employee against every Benefit. Every Product against every Location. The source system pre-computes all combinations and fills in zeros where nothing is happening.
 
@@ -16,6 +18,8 @@ The result is a table that's technically large but informationally sparse. A ret
 The obvious fix is to filter: `WHERE OnHand <> 0 OR OnOrder <> 0`. Pull only the combinations with actual activity. The destination shrinks dramatically, queries are faster, and the pipeline runs in a fraction of the time.
 
 The risk is that filtering zeros is not neutral. A zero row and a missing row look identical in the destination but mean different things in the source.
+
+![The source inventory table is a full grid of SKU by warehouse where almost every cell is zero. The filter on_hand <> 0 OR on_order <> 0 keeps only the few active combinations, so 90%+ of the rows never leave the source. The cost is ambiguity: a cell that was zero in the source and a cell that never had a row are both simply absent in the destination, and consumers cannot tell which is which.](/book/0207-sparse-table.svg)
 
 ## The Filter
 
@@ -32,23 +36,25 @@ WHERE on_hand <> 0
    OR on_order <> 0;
 ```
 
-Simple. The source still scans the full table -- the filter reduces the rows transferred, not the rows read. On a large sparse table this is still a significant win: network transfer, staging load size, and destination query cost all drop proportionally to sparsity.
+The filter is simple, but the source still scans the full table -- the filter reduces the rows transferred, not the rows read. On a large sparse table this is still a significant win: network transfer, staging load size, and destination query cost all drop proportionally to sparsity.
 
 ## Zero vs. Missing
 
 This is the decision that matters. In the destination, a missing row and a filtered-out zero row look the same. Consumers have no way to distinguish them unless you tell them.
 
 | In the source | In the destination (after filter) | What a consumer sees |
-|---|---|---|
+| --- | --- | --- |
 | `on_hand = 5` | Row present | Active combination |
 | `on_hand = 0` | Row absent | ??? |
 | No row | Row absent | ??? |
 
 The third column is the problem. If a consumer does `COALESCE(on_hand, 0)` on a JOIN, they get zero for both cases -- which may be exactly right. But if they're counting rows, or checking for row existence, or relying on the destination having the full cartesian product, the filtered data produces wrong results.
 
-If the source table actually contains the full cartesian product of both dimensions, you can reconstruct existence data in the destination by cross-joining the two dimension tables (`skus` and `warehouses`). The sparse table becomes an enrichment on top of a complete baseline, not the source of truth for which combinations exist.
+If the source table actually contains the full cartesian product of both dimensions, you can reconstruct existence data in the destination by cross-joining the two dimension tables (`products` and `warehouses`). The sparse table becomes an enrichment on top of a complete baseline, not the source of truth for which combinations exist.
 
+> [!WARNING]
 > **Don't filter silently**
+>
 > A destination that has filtered rows looks exactly like a destination with missing data. Every consumer who queries it will eventually hit this. Document the filter explicitly -- in the table description, in a metadata table, in a comment on the asset. "This table excludes rows where on_hand = 0 AND on_order = 0" should be impossible to miss.
 
 ## When It's Safe
@@ -71,12 +77,6 @@ The filter is a contract. If the business changes the definition -- "now we also
 
 ## Relation to Activity-Driven Extraction
 
-[0207](/book/0207-activity-driven-extraction) solves a related problem differently. Sparse table extraction still scans the full source table -- it just drops most rows before loading. Activity-driven extraction avoids scanning the sparse table at all: it uses recent transaction history to determine which dimension combinations are worth pulling, then queries only those.
+[Activity-Driven Extraction](/book/0207-activity-driven-extraction) solves a related problem differently. Sparse table extraction still scans the full source table -- it just drops most rows before loading. Activity-driven extraction avoids scanning the sparse table at all: it uses recent transaction history to determine which dimension combinations are worth pulling, then queries only those.
 
-0207 is simpler and works for any sparse table. 0208 is more surgical -- it trades source query complexity for a much smaller extraction scope. If your sparse table is large enough that even the filtered extraction is slow, [0207](/book/0207-activity-driven-extraction) is the next step.
-
-## Related Patterns
-
-- [Activity-Driven Extraction](/book/0207-activity-driven-extraction) -- avoid scanning the sparse table entirely
-- [Full Scan Strategies](/book/0201-full-scan-strategies) -- if the table is small enough, the filter isn't worth the complexity
-- [Data Contracts](/book/0609-data-contracts) -- formalize the filter as a documented contract
+This pattern ([Sparse Table Extraction](/book/0206-sparse-table-extraction)) is simpler and works for any sparse table. [Activity-Driven Extraction](/book/0207-activity-driven-extraction) is more surgical -- it trades source query complexity for a much smaller extraction scope. If your sparse table is large enough that even the filtered extraction is slow, [Activity-Driven Extraction](/book/0207-activity-driven-extraction) is the next step.

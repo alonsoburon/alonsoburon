@@ -17,6 +17,8 @@ const book = defineCollection({
     part: z.string(),
     partTitle: z.string(),
     order: z.number(),
+    /** "2.3" as printed in the book; absent in the front and back matter. */
+    number: z.string().optional(),
     description: z.string().optional(),
   }),
 });

@@ -10,6 +10,7 @@ import {
   faqEs,
 } from '../data/profile';
 import { routes } from '../i18n/config';
+import { BOOK_LICENSE, BOOK_PDF, BOOK_REPO, BOOK_SUBTITLE, BOOK_TITLE, chapterTitle } from '../data/book';
 
 /**
  * llms.txt - the machine-facing index of this site.
@@ -22,6 +23,8 @@ export const GET: APIRoute = async () => {
   const posts = (await getCollection('blog')).sort(
     (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
   );
+
+  const chapters = (await getCollection('book')).sort((a, b) => a.data.order - b.data.order);
 
   const work = projects.filter((p) => p.category === 'work' && !p.hidden);
   const fun = projects.filter((p) => p.category === 'fun' && !p.hidden);
@@ -69,6 +72,7 @@ export const GET: APIRoute = async () => {
     `| Projects | ${SITE}${routes.projects.en} | ${SITE}${routes.projects.es} |`,
     `| Contact | ${SITE}${routes.contact.en} | ${SITE}${routes.contact.es} |`,
     `| Writing | ${SITE}${routes.blog.en} | English only |`,
+    `| Book: ${BOOK_TITLE} | ${SITE}${routes.book.en} | English only |`,
     ''
   );
 
@@ -127,6 +131,20 @@ export const GET: APIRoute = async () => {
   push('');
 
   push(
+    `## Book: ${BOOK_TITLE}`,
+    '',
+    `${BOOK_SUBTITLE}. ${BOOK_LICENSE}`,
+    '',
+    `Every link below is the markdown source of one chapter; drop the .md for the web page. The same files, an Agent Skill that routes a problem to the right pattern, and the manuscript are at ${BOOK_REPO}. PDF: ${SITE}${BOOK_PDF}`,
+    ''
+  );
+  for (const c of chapters) {
+    if (c === chapters.find((o) => o.data.part === c.data.part)) push(`### ${c.data.partTitle}`, '');
+    push(`- [${chapterTitle(c)}](${SITE}/book/${c.slug}.md): ${c.data.description ?? ''}`);
+    if (c === chapters.findLast((o) => o.data.part === c.data.part)) push('');
+  }
+
+  push(
     '## Education',
     '',
     '| Credential | Institution | Years |',
@@ -140,7 +158,7 @@ export const GET: APIRoute = async () => {
   push(
     '## Further reading',
     '',
-    `- Full text of every article: ${SITE}/llms-full.txt`,
+    `- Full text of every article and of the book: ${SITE}/llms-full.txt`,
     `- Article feed: ${SITE}/rss.xml`,
     `- Site index: ${SITE}/sitemap.xml`,
     `- Curriculum vitae (PDF): ${SITE}/cv.pdf`,

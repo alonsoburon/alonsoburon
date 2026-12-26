@@ -3,8 +3,10 @@ title: "Transactional Sources"
 part: "01-foundations-and-archetypes"
 partTitle: "Part I - Foundations & Source Archetypes"
 order: 5
+number: "1.3"
 description: "Row-oriented, mutable, ACID. The terrain you're extracting from most of the time."
 ---
+
 > **One-liner:** Row-oriented, mutable, ACID. The terrain you're extracting from most of the time.
 
 ## What Makes a Source Transactional
@@ -25,16 +27,16 @@ You'll run into a handful of these in the wild. They all speak SQL, but they all
 
 **SQL Server.** The enterprise standard. You'll see it behind most .NET applications and a lot of corporate ERPs. `DATETIME2` gives you up to 100-nanosecond precision, which sounds great until you try to land it in BigQuery's microsecond `TIMESTAMP` and realize you're truncating. Licensing and access are the real pain: getting read access to a production SQL Server often involves procurement, security reviews, VPN configs, and a DBA who has 47 other priorities before your extraction project.
 
-**SAP HANA.** Column-oriented under the hood, but the applications on top of it (SBO, S/4HANA) treat it transactionally. Proprietary SQL dialect with its own quirks. Limited tooling for extraction compared to the others. Often sits behind thousands of auto-generated tables you're not supposed to query directly -- and in the case of S/4HANA, legally might not be allowed to. If you're extracting from SAP, you're already in a special kind of hell and you know it.
+**SAP HANA.** Column-oriented under the hood, but the applications on top of it (SAP B1, S/4HANA) treat it transactionally. Proprietary SQL dialect with its own quirks. Limited tooling for extraction compared to the others. Often sits behind thousands of auto-generated tables you're not supposed to query directly -- and in the case of S/4HANA, legally might not be allowed to. If you're extracting from SAP, you're already in a special kind of hell and you know it.
 
-| Engine     | Timezone trap                    | Encoding trap              | Key gotcha                               |
-| ---------- | -------------------------------- | -------------------------- | ---------------------------------------- |
-| PostgreSQL | `TIMESTAMP` vs `TIMESTAMPTZ`     | Usually UTF-8, but check   | TOAST on large columns                   |
-| MySQL      | `DATETIME` has no TZ at all      | `utf8` != real UTF-8       | `utf8mb4` migration state                |
-| SQL Server | `DATETIME2` nanosecond precision | Latin-1 legacy common      | Access/licensing friction                |
-| SAP HANA   | Varies by SAP module             | Depends on client codepage | Legally restricted access to some tables |
+| Engine | Timezone trap | Encoding trap | Key gotcha |
+| --- | --- | --- | --- |
+| PostgreSQL | `TIMESTAMP` vs `TIMESTAMPTZ` | Usually UTF-8, but check | TOAST on large columns |
+| MySQL | `DATETIME` has no TZ at all | `utf8` != real UTF-8 | `utf8mb4` migration state |
+| SQL Server | `DATETIME2` 100 ns precision | Latin-1 legacy common | Access/licensing friction |
+| SAP HANA | Varies by SAP module | Depends on client codepage | Legally restricted access to some tables |
 
-## What They All Share (That Matters for ECL)
+## What They All Share (That Matters for the Pipeline)
 
 Despite the differences, the fundamentals are the same from an extraction perspective:
 
@@ -56,16 +58,19 @@ SELECT product_id, name, price, category FROM products;
 
 Your pipeline needs to handle this gracefully or it *will* break on a Friday night.
 
-> **`SELECT *` is valid for extraction**
-> Contrary to what every SQL best practices guide tells you, `SELECT *` is a good default for ECL. You're cloning the table, not building a report. New column added? It lands automatically. Type changed? Your type dictionary handles it. But renames and deletes **must** fail your pipeline. If `category` becomes `product_category`, your destination still has `category` receiving no new data, and that's unacceptable. Schema relaxing means: always allow additions, handle type changes, never silently accept renames or deletions. More on this in [The Lies Sources Tell](/book/0105-the-lies-sources-tell).
+> [!WARNING]
+> **SELECT * is valid for extraction**
+>
+> Contrary to what every SQL best practices guide tells you, `SELECT *` is a good default when you're cloning a table. You're cloning, not building a report. New column added? It lands automatically. Type changed? Your type dictionary handles it. But renames and deletes **must** fail your pipeline. If `category` becomes `product_category`, your destination still has `category` receiving no new data, and that's unacceptable. Schema relaxing means: always allow additions, handle type changes, never silently accept renames or deletions. More on this in [The Lies Sources Tell](/book/0105-the-lies-sources-tell).
 
-And they all have data quality issues that the application layer "handles" but the database doesn't enforce. These are the [soft rules](/book/0106-hard-rules-soft-rules) -- the things a stakeholder tells you are "always" true, but the schema doesn't guarantee.
+And they all have data quality issues that the application layer "handles" but the database doesn't enforce. These are the soft rules -- the things a stakeholder tells you are "always" true, but the schema doesn't guarantee.
 
 ## What Will Bite You
 
 **Locks during extraction.** Your `SELECT` could be reading millions of rows while some poor bastard is trying to create a new invoice. In SQL Server you can use `NOLOCK` to avoid blocking, but now you're reading dirty data -- rows mid-transaction, half-updated. To be clear, I **don't** recommend using NOLOCK.
 
 **NOLOCK (dirty reads, no blocking)**
+
 ```sql
 -- engine: sqlserver
 SELECT order_id, status, updated_at
@@ -74,28 +79,31 @@ WHERE updated_at >= @last_extraction
 ```
 
 **Default (clean reads, blocks writers)**
+
 ```sql
 -- engine: sqlserver
 SELECT order_id, status, updated_at
 FROM orders
 WHERE updated_at >= @last_extraction
--- writers wait until this finishes
+-- writers wait on the rows and pages this is reading
 ```
 
 Use a read replica? Now you have replication lag and you might miss rows that were committed seconds before your query ran. There's no free lunch here; you pick your trade-off and document it. (Also, do you really trust the people making the replica at source?)
 
-**No reliable `updated_at`.** Some tables don't have one. Some have one that only fires on UPDATE, not INSERT. Some have one that the application sets manually and sometimes forgets. It may work 99.9% of the time, that still gets you chewed out when it doesn't.
+**No reliable `updated_at`.** Some tables don't have one. Some have one that only fires on UPDATE, not INSERT. Some have one that the application sets manually and sometimes forgets. It may work 99.9% of the time -- that still gets you chewed out when it doesn't.
 
 ```sql
 -- engine: postgresql
 -- what you expect:
-SELECT order_id, created_at, updated_at FROM orders WHERE order_id IN (1001, 1002);
+SELECT order_id, created_at, updated_at
+FROM orders
+WHERE order_id IN (1001, 1002);
 ```
 
-| order_id | created_at          | updated_at          |
-| -------- | ------------------- | ------------------- |
-| 1001     | 2026-01-15 09:00:00 | 2026-02-20 14:30:00 |
-| 1002     | 2026-03-01 11:00:00 | NULL                |
+| order_id | created_at | updated_at |
+| --- | --- | --- |
+| 1001 | 2026-01-15 09:00:00 | 2026-02-20 14:30:00 |
+| 1002 | 2026-03-01 11:00:00 | NULL |
 
 Order 1002 was just created. The trigger only fires on UPDATE, so `updated_at` is NULL. Your pipeline with `WHERE updated_at >= @last_run` will never see it.
 
@@ -105,11 +113,11 @@ You'll build your pipeline trusting `updated_at`, and three months later discove
 
 ```sql
 -- yesterday's extraction got 4 invoices:
-SELECT invoice_id FROM invoices WHERE status = 'open';
+SELECT invoice_id FROM invoices;
 ```
 
 | invoice_id |
-|---|
+| --- |
 | 5001 |
 | 5002 |
 | 5003 |
@@ -117,22 +125,22 @@ SELECT invoice_id FROM invoices WHERE status = 'open';
 
 ```sql
 -- today's extraction gets 3:
-SELECT invoice_id FROM invoices WHERE status = 'open';
+SELECT invoice_id FROM invoices;
 ```
 
 | invoice_id |
-|---|
+| --- |
 | 5001 |
 | 5002 |
 | 5004 |
 
-Where's 5003? Deleted. No tombstone, no audit log, no `deleted_at` flag. Your destination still has it. Now your data says there are 4 open invoices when there are 3. Detecting hard deletes in batch extraction is one of the hardest problems in this book. See [Hard Delete Detection](/book/0306-hard-delete-detection).
+Where's 5003? Deleted. No tombstone, no audit log, no `deleted_at` flag. Your destination still has it. Now your data says there are 4 open invoices when there are 3. Detecting hard deletes in batch extraction is one of the hardest problems in this book. See [Hard Delete Detection](/book/0306-hard-delete-detection), or [Change Capture](/book/0802-change-capture) if you can read the source's transaction log.
 
 **Connection limits and DBA etiquette.** You're a guest on someone else's production system. Open too many connections, run queries during peak hours, or full-scan their biggest table while the month-end close is running, and the DBA will shut you down. Rightfully.
 
 ```sql
 -- your "quick extraction" at 10am:
-SELECT * FROM order_lines
+SELECT * FROM orders
 WHERE updated_at >= '2026-01-01'
 -- 12 million rows, no index on updated_at
 -- full table scan, 4 minutes, 100% CPU
@@ -150,7 +158,7 @@ SELECT customer_id, name FROM customers WHERE customer_id = 42;
 ```
 
 | customer_id | name |
-|---|---|
+| --- | --- |
 | 42 | José Muñoz |
 
 ```sql
@@ -159,7 +167,7 @@ SELECT customer_id, name FROM customers WHERE customer_id = 42;
 ```
 
 | customer_id | name |
-|---|---|
+| --- | --- |
 | 42 | Jos? Mu?oz |
 
 Every `ñ`, `ü`, `é` silently replaced with `?`. Or worse, the load fails entirely and you don't know why until you dig into the byte encoding. Especially common with older ERP systems and legacy OLTP sources. See [Charset and Encoding](/book/0506-charset-encoding).

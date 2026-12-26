@@ -3,11 +3,13 @@ title: "Full Scan Strategies"
 part: "02-full-replace-patterns"
 partTitle: "Part II - Full Replace Patterns"
 order: 12
+number: "2.1"
 description: "When incremental isn't worth it -- or isn't possible -- extract everything and replace the destination completely."
 ---
+
 > **One-liner:** When incremental isn't worth it -- or isn't possible -- extract everything and replace the destination completely.
 
-Full scan is the simplest pipeline that exists. Extract every row, replace the destination, done. No cursor state to maintain, no missed deletes, no drift accumulation. It resets the world on every run. The engineering community has overcomplicated data pipelines by defaulting to incremental when most tables don't need it. This chapter is about when full scan is the right answer (Which hopefully is all times) -- and how to do it without killing your source database or leaving a window of empty data in production.
+Full scan is the simplest pipeline that exists: you extract every row and replace the destination table. Getting to avoid cursor states, hard-deletions and drift is its greatest superpower. Most pipelines reach for incremental when the table doesn't need it. This chapter is about when full scan is the right answer (which hopefully is all the time) -- and how to do it without killing your source database or leaving a window of empty data in production.
 
 ## When Full Scan Wins
 
@@ -21,14 +23,16 @@ The decision comes down to one comparison: **full scan cost vs. incremental comp
 
 **The source rewrites history.** Some applications correct past records in bulk. A pricing table where last quarter's prices get retroactively adjusted. An ERP where a journal entry gets reversed and reposted to a prior period. A more problematic DBA who runs UPDATE scripts directly. A cursor on `updated_at` misses rows that were corrected without bumping the timestamp. Full scan doesn't care -- you get the current state of every row, always.
 
-> **Earn incremental complexity, don't assume it**
-> Full scan is the default. Incremental is a performance optimization with a cost in complexity, drift risk, and maintenance. Build full scan first. Switch to incremental only when the scan is genuinely too slow or too expensive for your schedule window. See [Purity vs. Freshness](/book/0108-purity-vs-freshness).
+> [!WARNING]
+> **Earn incremental complexity**
+>
+> Full scan is the default -- don't assume incremental is needed. Incremental is a performance optimization with a cost in complexity, drift risk, and maintenance. Build full scan first. Switch to incremental only when the scan is genuinely too slow or too expensive for your schedule window. See [Purity vs. Freshness](/book/0108-purity-vs-freshness).
 
 ## The Two Shapes of Full Scan
 
 **Full table, every run.** Extract all rows, replace the destination completely on every execution. The simplest pipeline that exists and the most reliable. No state, no checkpoints, no drift. This should be your default for any table that fits the window.
 
-**Full table, periodic + incremental between.** Run a full scan nightly or weekly to reset state, run incremental extractions intraday to get freshness. The full scan is the safety net that catches everything the incremental misses -- soft rule violations, missed timestamps, retroactive corrections. The incremental is the performance optimization that gives you sub-daily freshness without scanning the whole table every hour. See [0301](/book/0301-timestamp-extraction-foundations) for how to design the incremental so it plays well with the periodic full reset.
+**Full table, periodic + incremental between.** Run a full scan nightly or weekly to reset state, run incremental extractions intraday to get freshness. The full scan is the safety net that catches everything the incremental misses -- soft rule violations, missed timestamps, retroactive corrections. The incremental is the performance optimization that gives you sub-daily freshness without scanning the whole table every hour. See [Timestamp Extraction Foundations](/book/0301-timestamp-extraction-foundations) for how to design the incremental so it plays well with the periodic full reset.
 
 ## Source Load and Extraction Etiquette
 
@@ -47,13 +51,13 @@ Full scans hit the source harder than incremental extractions. A few rules:
 -- engine: postgresql
 -- Chunk 1: rows 1 -- 100000
 SELECT * FROM order_lines
-WHERE id BETWEEN 1 AND 100000
-ORDER BY id;
+WHERE line_id BETWEEN 1 AND 100000
+ORDER BY line_id;
 
 -- Chunk 2: rows 100001 -- 200000
 SELECT * FROM order_lines
-WHERE id BETWEEN 100001 AND 200000
-ORDER BY id;
+WHERE line_id BETWEEN 100001 AND 200000
+ORDER BY line_id;
 ```
 
 The chunk size is a tunable parameter -- start at 100k rows and adjust based on query time and memory pressure. Most orchestrators let you parameterize this per asset or per source.
@@ -65,31 +69,24 @@ Most database drivers support streaming modes that yield rows incrementally with
 # SQLAlchemy yield_per: stream results without loading full result set into memory
 with engine.connect() as conn:
     result = conn.execution_options(yield_per=10_000).execute(
-        text("SELECT * FROM order_lines ORDER BY id")
+        text("SELECT * FROM order_lines ORDER BY line_id")
     )
     for chunk in result.partitions():
         stage_chunk(chunk)  # append to staging, not to final table
 ```
 
-> **Extract everything before replacing at the destination**
-> If you chunk the extraction and write each chunk directly to the final table, chunk N replaces chunk N-1. You'll end up with only the last chunk in the destination. Extract all chunks to a staging area first, validate, then swap. Always.
+> [!WARNING]
+> **Stage all chunks before replacing**
+>
+> If you chunk the extraction and write each chunk directly to the final destination table, chunk N replaces chunk N-1. You'll end up with only the last chunk in the destination. Extract all chunks to a staging area first, validate, then swap. Always.
 
 See [Source System Etiquette](/book/0607-source-system-etiquette) for connection limits, timeout coordination, and DBA communication.
 
 ## At the Destination: Replace Strategies
 
-Full replace is not "DELETE everything, INSERT everything." That approach leaves a window where the table is empty, and it's more expensive than necessary on most engines.
+Full replace should be a staging swap or a partition-level replace. A bare "DELETE everything, INSERT everything" leaves a window where the table is empty, and it's more expensive than necessary on most engines.
 
-```mermaid
-flowchart TD
-    src["Source table"] -->|"chunked SELECT *"| stg["Staging area<br>(all chunks assembled)"]
-    stg --> validate{"Row count OK?<br>Null checks<br>% change vs prod"}
-    validate -->|fail| abort["Abort<br>prod untouched"]
-    validate -->|pass| method{"Replace<br>method"}
-    method --> swap["Staging swap<br>live consumers"]
-    method --> truncate["Truncate + reload<br>no live consumers"]
-    method --> partition["Partition replace<br>date range only"]
-```
+![Three ways to replace data at the destination. Staging swap, the default for tables with live consumers: load aside, validate, swap the whole table; consumers see the old data until the swap, and a failure just means dropping staging. Partition-level replace, when only a date range changed: the same steps but only the partitions in the range are rewritten. Truncate + reload, only when nobody is querying: consumers see an empty table while it reloads, and a failure leaves a half-loaded table with no way back.](/book/0201-replace-strategies.svg)
 
 **Staging swap.** Load into a staging table, validate, then atomically swap staging to production. Zero downtime -- consumers query the production table and see complete data throughout. Rollback is dropping the staging table without touching prod. This is the recommended approach for any table with live consumers. See [Staging Swap](/book/0203-staging-swap).
 
@@ -97,7 +94,9 @@ flowchart TD
 
 **Truncate + reload.** `TRUNCATE` the table and insert fresh. Simple, but it has a window where the table is empty. Acceptable for overnight runs where no dashboards or queries are running against the table. Never acceptable for tables with intraday consumers.
 
-> **Use bulk load jobs, not row-by-row inserts**
+> [!WARNING]
+> **Use bulk loads, not row-by-row inserts**
+>
 > On every columnar engine, a `LOAD DATA` job or `COPY INTO` from a file is significantly cheaper than a set of `INSERT` statements. BigQuery charges for DML operations; Snowflake burns warehouse time per statement. Load your staging data from Parquet or Avro files, not from repeated inserts. This is especially important at scale -- 10M rows via `LOAD DATA` is one job; 10M rows via `INSERT` is 10M jobs.
 
 ## Data Quality Before the Swap
@@ -111,26 +110,16 @@ Never swap staging to production without validating first. The full replace patt
 -- engine: bigquery
 -- Run these against the staging table before swapping to production
 
--- 1. Table is not empty
+-- 1. Table is not empty (fail if row_count = 0)
 SELECT COUNT(*) AS row_count FROM stg_order_lines;
--- Fail if row_count = 0
 
--- 2. Row count is within 10% of yesterday's production count
-SELECT
-    ABS(staging_count - prod_count) * 1.0 / prod_count AS pct_change
-FROM (
-    SELECT COUNT(*) AS staging_count FROM stg_order_lines
-) s,
-(
-    SELECT COUNT(*) AS prod_count FROM order_lines
-) p;
--- Fail if pct_change > 0.10
+-- 2. Within 10% of yesterday's production count (fail if pct_change > 0.10)
+SELECT ABS(s.cnt - p.cnt) * 1.0 / p.cnt AS pct_change
+FROM (SELECT COUNT(*) AS cnt FROM stg_order_lines) s,
+     (SELECT COUNT(*) AS cnt FROM order_lines) p;
 
--- 3. No NULLs on required columns
-SELECT COUNT(*) AS null_order_ids
-FROM stg_order_lines
-WHERE order_id IS NULL;
--- Fail if null_order_ids > 0
+-- 3. No NULLs on required columns (fail if null_order_ids > 0)
+SELECT COUNT(*) AS null_order_ids FROM stg_order_lines WHERE order_id IS NULL;
 ```
 
 A full replace that lands zero rows because of a source connection failure is a production disaster. The table goes empty. Every dashboard shows nothing. Every downstream query breaks. The check `row_count > 0` is the single most important gate in a full replace pipeline.
@@ -141,18 +130,8 @@ See [Data Contracts](/book/0609-data-contracts) for formalizing these checks int
 
 ## What Full Scan Doesn't Solve
 
-**Tables too large to scan entirely.** When the full scan takes longer than your schedule window, or when the source can't handle the load at any hour, full scan isn't viable. Options: scope the scan to the current + previous period ([Scoped Full Replace](/book/0204-scoped-full-replace)), or switch to a rolling window ([Rolling Window Replace](/book/0205-rolling-window-replace)).
+**Tables too large to scan entirely.** When the full scan takes longer than your schedule window, or when the source can't handle the load at any hour, full scan isn't viable. Your options are to scope the scan to the current + previous period ([Scoped Full Replace](/book/0204-scoped-full-replace)) or to switch to a rolling window ([Rolling Window Replace](/book/0205-rolling-window-replace)).
 
 **Freshness tighter than scan frequency.** If the business needs data every 15 minutes and a full scan takes 2 hours, you need incremental. Part III covers cursor-based extraction, merge patterns, and append strategies for tables that need sub-hourly freshness.
 
 **Source that can't absorb the load.** Some sources are so sensitive that even an off-hours full scan causes problems. Shared multi-tenant SaaS databases, under-resourced ERPs, systems with hard connection limits. In these cases, extract incrementally and accept the complexity cost. It's cheaper than a production incident.
-
-## Related Patterns
-
-- [Partition Swap](/book/0202-partition-swap)
-- [Staging Swap](/book/0203-staging-swap)
-- [Scoped Full Replace](/book/0204-scoped-full-replace)
-- [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction)
-- [Source System Etiquette](/book/0607-source-system-etiquette)
-- [Data Contracts](/book/0609-data-contracts)
-- [Purity vs. Freshness](/book/0108-purity-vs-freshness)
