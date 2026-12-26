@@ -84,7 +84,7 @@ Every row older than N days is either immutable or stale-by-design. The frozen z
 > [!WARNING]
 > **Document the window for consumers**
 >
-> Consumers querying this table should know that data older than N days may not reflect current source state. The destination is not a complete mirror -- it's a rolling-correct-within-window, frozen-outside table. Treat this the same as [Scoped Full Replace](/book/0204-scoped-full-replace)'s scope boundary documentation.
+> Consumers querying this table should know that data older than N days may not reflect current source state. The destination is correct within the window and frozen outside it. Treat this the same as [Scoped Full Replace](/book/0204-scoped-full-replace)'s scope boundary documentation.
 
 ## Validation
 

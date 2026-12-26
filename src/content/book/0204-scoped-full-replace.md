@@ -105,11 +105,11 @@ FROM stg_orders;
 
 Scoped full replace sets a single boundary: managed vs. frozen. Once you see it as a zone concept, the obvious next step is multiple zones with different replacement cadences -- each tuned to how often that slice of data actually changes.
 
-![One table split into three zones along a time axis. Hot, the last 7 days: an intraday incremental every hour or few, a freshness layer and not the source of truth. Warm, from scope_start through today including those same 7 days: a daily full replace via partition swap that resets purity every night and overwrites whatever the hourly run got wrong. Cold, 2+ years ago: a weekly full replace, cheap because the source query is bounded.](/book/0204-freshness-zones.svg)
+![One table split into three zones along a time axis. Hot, the last 7 days: an intraday incremental every hour or few, a freshness layer and not the source of truth. Warm, from scope_start through today including those same 7 days: a daily full replace via partition swap that resets purity every night and overwrites whatever the hourly run got wrong. Cold, everything before scope_start: a weekly full replace, cheap because the source query is bounded.](/book/0204-freshness-zones.svg)
 
-**Cold zone** (2+ years ago): Data is almost certainly stable. Replace weekly -- one extraction pass covers the full cold range, partition swap replaces those partitions. Cost is low because the source query is bounded and runs once a week.
+**Cold zone** (everything before `scope_start`): Data is almost certainly stable. Replace weekly -- one extraction pass covers the full cold range, partition swap replaces those partitions. Cost is low because the source query is bounded and runs once a week.
 
-**Warm zone** (current year including last 7 days): Daily full replace via partition swap, `scope_start → today`. The overlap with the hot zone is intentional -- the nightly warm run is the purity reset for the week. Hard deletes, retroactive corrections, and incremental drift all get wiped. Any row the intraday incremental got wrong is corrected by morning.
+**Warm zone** (`scope_start → today`, including the last 7 days): Daily full replace via partition swap. The overlap with the hot zone is intentional -- the nightly warm run is the purity reset for the week. Hard deletes, retroactive corrections, and incremental drift all get wiped. Any row the intraday incremental got wrong is corrected by morning.
 
 **Hot zone** (last 7 days): Intraday incremental runs every hour or few hours, merging only changed rows. It doesn't need delete detection, no lookback window, no complexity -- because the nightly warm replace corrects everything the incremental missed. The incremental is a freshness layer, not the source of truth.
 

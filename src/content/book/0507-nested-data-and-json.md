@@ -62,7 +62,7 @@ Not all BI tools handle nested data the same way, and that's worth understanding
 
 **Tools that struggle with JSON.** Power BI's handling of nested fields is limited -- it can expand JSON into columns, but the experience is clunky and the performance degrades with deeply nested structures. Some reporting tools expect flat tabular data and have no JSON path support at all.
 
-But here's the thing: the same consumers who can't handle JSON often can't handle joins either. Normalizing the JSON into 5 relational tables and expecting a business analyst to JOIN `order` → `order__details` → `order__details__items` correctly is optimistic. You've traded one problem (they can't query JSON) for another (they can't join tables), and the second problem is arguably worse because wrong joins produce silently incorrect results while failing to query JSON produces an error.
+But the same consumers who can't handle JSON often can't handle joins either. Normalizing the JSON into 5 relational tables and expecting a business analyst to JOIN `order` → `order__details` → `order__details__items` correctly is optimistic. You've traded one problem (they can't query JSON) for another (they can't join tables), and the second problem is arguably worse because wrong joins produce silently incorrect results while failing to query JSON produces an error.
 
 If the consumer truly can't work with JSON, the answer is a downstream semantic transformation -- a view or materialized table that flattens the JSON into the shape the consumer needs. That's a serving concern ([Query Patterns for Analysts](/book/0704-query-patterns-for-analysts)). The pipeline lands the data; the serving layer shapes it for consumption.
 

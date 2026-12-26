@@ -51,7 +51,7 @@ NULLs don't need fixing in the pipeline, but they do need *awareness* -- three p
 
 These are real, and you should document them -- but they're not your problem to fix in the pipeline.
 
-**`GROUP BY` groups NULLs together.** The SQL standard treats NULLs as "not distinct" for grouping, and every major engine follows this -- BigQuery, Snowflake, PostgreSQL, MySQL, SQL Server, ClickHouse, Redshift. An analyst who writes `GROUP BY status` and gets a NULL group isn't looking at a bug -- they're looking at data that has NULLs in the status column, which is what the source has.
+**`GROUP BY` groups NULLs together.** The SQL standard treats NULLs as "not distinct" for grouping, and every major engine follows this -- BigQuery, Snowflake, PostgreSQL, MySQL, SQL Server, ClickHouse, Redshift. An analyst who writes `GROUP BY status` and gets a NULL group is looking at data that has NULLs in the status column, which is what the source has.
 
 **`COUNT(column)` vs `COUNT(*)`.** `COUNT(*)` counts all rows. `COUNT(status)` excludes rows where `status IS NULL`. Analysts who don't know this will report incorrect counts and blame the data. Document the NULL rate per column if it's significant, but don't COALESCE to inflate the count.
 

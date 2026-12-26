@@ -11,9 +11,9 @@ description: "Make the batch faster first. If a decision still can't wait for th
 
 ## How Much Freshness Is Left in the Batch
 
-[The SLA Conversation](/book/0108-purity-vs-freshness#the-sla-conversation) ends with a concrete number: how stale the data can be before the decision it informs is wrong. This part of the book starts where that number is lower than anything a scheduled run can deliver, and a batch can go lower than people expect. If a run takes 40 seconds and the schedule is hourly, there are 59 minutes of freshness available by editing a cron.
+[The SLA Conversation](/book/0108-purity-vs-freshness#the-sla-conversation) ends with a concrete number: how stale the data can be before the decision it informs is wrong. This part is for when that number is lower than anything a scheduled run can deliver. Check that it really is -- if a run takes 40 seconds and the schedule is hourly, you can win 59 minutes by editing a cron.
 
-In the worst case a consumer sees data as old as the interval between runs plus the duration of one run, and the health table ([The Health Table](/book/0602-health-table)) already has the second number:
+Worst case, a consumer sees data as old as the interval between runs plus the duration of one run. The health table ([The Health Table](/book/0602-health-table)) already has the second number:
 
 ```sql
 -- destination: bigquery
@@ -30,11 +30,11 @@ WHERE table_id = 'orders'
 GROUP BY extraction_strategy;
 ```
 
-When the p95 is far below the interval, the schedule is what limits freshness and a shorter interval fixes it. When the two are close, the run itself is the limit and has to get cheaper before it can get more frequent.
+If the p95 is far below the interval, the schedule is the limit -- shorten it. If the two are close, the run itself is the limit, and it has to get cheaper before it can run more often.
 
 ## Faster Batch First
 
-Each of these steps gives you fresher data, and each one costs more than the previous. Stop at the first one that covers the SLA:
+Each step gets you fresher data and costs more than the one before. Stop at the first one that covers the SLA:
 
 | Step | Freshness | What you pay |
 | --- | --- | --- |
@@ -44,19 +44,19 @@ Each of these steps gives you fresher data, and each one costs more than the pre
 | Extract only what can still change ([Open/Closed Documents](/book/0307-open-closed-documents)) | Minutes | A second extraction path for the closed documents |
 | **Add a change stream** | Seconds | A process that never finishes, access to the source's log, and more to reconcile |
 
-Everything above the last row is still batch: it starts, it ends, and the fix for a failure is to run it again. The last row gives that up, which is why it goes last.
+Everything above the last row is still batch: it starts, it ends, and when it fails you run it again. A change stream gives that up.
 
 ## What No Batch Gives You
 
 Some requirements stay out of reach no matter how short the interval is:
 
-- **Deletes, at the moment they happen.** A cursor never sees a deleted row, so a hard-deleted invoice stays in the destination until the next detection pass or full replace ([Hard Delete Detection](/book/0306-hard-delete-detection)).
-- **Intermediate states.** An order that goes from `pending` to `confirmed` to `shipped` between two runs lands as `shipped`. If the question is how long orders wait in `confirmed`, the batch never had the answer.
-- **Latency below a minute.** Every run pays to connect, query, load and close before it delivers a single row, and that fixed cost doesn't shrink with the batch.
+- **Deletes, at the moment they happen.** A cursor never sees a deleted row -- a hard-deleted invoice stays in the destination until the next detection pass or full replace ([Hard Delete Detection](/book/0306-hard-delete-detection)).
+- **Intermediate states.** An order that goes from `pending` to `confirmed` to `shipped` between two runs lands as `shipped`. If someone asks how long orders wait in `confirmed`, the batch can't tell them.
+- **Latency below a minute.** Every run pays to connect, query, load and close before it delivers a single row -- a fixed cost that doesn't shrink with the batch.
 
 ## Realtime Is Additive
 
-The batch stays exactly as it was, with the same tables, the same schedule and the same periodic full replace. The change stream is a separate process with its own credential and its own table, and a view puts its changes on top of the batch. That makes three objects, each with a single writer:
+The batch doesn't change: same tables, same schedule, same periodic full replace. The change stream is a separate process with its own credential and its own table, and a view puts its changes on top of the batch. That's three objects, and no table has two writers:
 
 - `orders` -- loaded by the batch, as in Part IV. The stream never writes here.
 - `orders_changes` -- the change log, appended only by the stream ([Landing a Change Stream](/book/0804-landing-a-change-stream)).
@@ -64,9 +64,11 @@ The batch stays exactly as it was, with the same tables, the same schedule and t
 
 ![Two paths from the source to the consumers. The batch path runs scheduled extractions into the orders table. The change stream reads the transaction log into the orders_changes table, and the orders_live view combines both. Switching the stream off removes only its own path and leaves orders intact.](/book/0801-realtime-on-batch.svg)
 
-Letting both write to one table looks simpler, and it breaks the batch in two ways. A cursor that reads `MAX(updated_at)` from the destination ([Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction)) jumps ahead as soon as the stream lands a newer row, and every change the batch hadn't extracted yet is skipped. And a batch run that read an order before it changed, but loads after the stream wrote the change, puts the older version back on top of the newer one.
+Letting both write to one table looks simpler, but it breaks the batch in two ways. A cursor that reads `MAX(updated_at)` from the destination ([Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction)) jumps ahead as soon as the stream lands a newer row, and every change the batch hadn't extracted yet gets skipped. And if a batch run reads an order, the stream lands a newer version, and then the batch loads, the old version ends up on top.
 
-The test for this design is to switch the stream off and run the batch. If anything fails, or if any number in `orders` changes, the stream was doing a job that belongs to the batch. Consumers who need seconds query `orders_live` and everyone else keeps querying `orders`, so the off switch is one statement:
+To test it, switch the stream off and run the batch. If anything fails, or any number in `orders` changes, the stream was doing a job that belongs to the batch.
+
+Consumers who need seconds query `orders_live`; everyone else stays on `orders`. The off switch is one statement:
 
 ```sql
 -- destination: columnar
@@ -106,9 +108,9 @@ Decide table by table, starting from the question the consumer asks:
 > [!CAUTION]
 > **Don't retire the batch once the stream works**
 >
-> The stream only knows what changed since it started, so it can't rebuild a table by itself. The day it loses its position, the full replace is what brings the destination back, and it has to be a job that has been running all along.
+> The stream only knows what changed since it started -- it can't rebuild a table. The day it loses its position you need the full replace, and it had better be a job that still runs.
 
 > [!CAUTION]
 > **Don't stream a table because the stream already exists**
 >
-> Adding one more table to a running log reader is a line of configuration. What follows is another change log to compact, another view that pays for a dedup on every read, and another table to reconcile.
+> Adding one more table to a running log reader is one line of configuration. Then you have another change log to compact, another view that dedups on every read, and another table to reconcile.

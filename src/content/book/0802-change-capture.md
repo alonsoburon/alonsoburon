@@ -11,7 +11,7 @@ description: "There are four ways to find out what changed: read the transaction
 
 ## Asking for Changes Instead of Rows
 
-Batch extraction asks the source for rows and works out what changed. Change capture asks for the changes themselves, and the methods differ in where they get them:
+Batch extraction asks the source for rows and works out what changed. Change capture asks for the changes, and there are four places to get them:
 
 | Method | Deletes | Intermediate states | Cost on the source | Who approves |
 | --- | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Batch extraction asks the source for rows and works out what changed. Change cap
 
 ## Transaction Log
 
-PostgreSQL writes every change to its WAL and MySQL writes them to the binlog. Reading that log gives you every committed insert, update and delete in commit order, without running a query against the table. PostgreSQL hands it over through a *replication slot*, a named position that the server remembers for you, and MySQL lets you connect as if you were one more replica.
+PostgreSQL writes every change to its WAL, MySQL to its binlog. Read that log and you get every committed insert, update and delete in commit order, without running a query against the table. On PostgreSQL you read it through a *replication slot* -- a named position that the server remembers for you. On MySQL you connect as if you were one more replica.
 
 The permissions are the hard part. On PostgreSQL you need the log level, a role with `REPLICATION`, an entry in `pg_hba.conf` for it, and a publication that only the owner of the tables can create:
 
@@ -44,7 +44,7 @@ From PostgreSQL 19 the restart is no longer needed: with `wal_level = replica`, 
 > [!CAUTION]
 > **Don't publish a table without a primary key**
 >
-> PostgreSQL identifies the changed row by its replica identity, which is the primary key by default. On a published table that has none, every `UPDATE` and `DELETE` fails with an error, and the one who gets the error is the application. Check every table for a primary key before adding it to the publication, or set `REPLICA IDENTITY FULL` on it first.
+> PostgreSQL identifies the changed row by its replica identity, which is the primary key by default. If a published table has none, every `UPDATE` and `DELETE` on it fails, and the application is the one that gets the error. Check for a primary key before adding a table to the publication, or set `REPLICA IDENTITY FULL` on it first.
 
 ## Change Tables
 
@@ -61,11 +61,13 @@ EXEC sys.sp_cdc_enable_table      -- once per table, needs db_owner
   @role_name     = N'stream_reader';
 ```
 
-By default the job waits five seconds between scans and a cleanup job deletes changes older than three days. The lighter option is Change Tracking, which records the primary key and the type of operation inside the same transaction, with no values. You join back to the table to get the row, so you see deletes and lose intermediate states, and the default retention is two days. Both are read with plain SQL, so the extraction tools you already have can use them on a short schedule.
+By default the job waits five seconds between scans, and a cleanup job deletes changes older than three days.
+
+The lighter option is Change Tracking. It records the primary key and the type of operation inside the same transaction, without the values, and keeps them for two days by default. You join back to the table to get the row, which means you see deletes but lose intermediate states. Both are read with plain SQL -- the extraction tools you already have can poll them on a short schedule.
 
 ## Triggers
 
-When there's no log you can read, or nobody will grant access to it, the remaining way to catch a delete is a trigger that writes to a journal table. SAP HANA is where you'll run into this: SAP's own replication tools (SLT and the HANA adapter of Smart Data Integration) create triggers on the source tables, and Debezium has no HANA connector.
+When there's no log you can read, or nobody will give you access to it, what's left is a trigger that writes to a journal table. SAP HANA is where you'll run into this: SAP's own replication tools (SLT and the HANA adapter of Smart Data Integration) create triggers on the source tables, and Debezium has no HANA connector.
 
 ```sql
 -- source: transactional
@@ -77,7 +79,7 @@ CREATE TABLE orders_journal (
 );
 ```
 
-Keep the journal to the key and the operation, and read the current row back from `orders` by key. The trigger runs inside the user's transaction, so they wait for it, and if it fails their save fails too. That's why the application owner has to approve it along with the DBA.
+Journal only the key and the operation, and read the current row back from `orders`. The trigger runs inside the user's transaction -- they wait for it, and if it fails, their save fails too. That's why the application owner has to approve it along with the DBA.
 
 ```sql
 -- source: transactional
@@ -94,11 +96,11 @@ AFTER INSERT OR UPDATE OR DELETE ON orders
 FOR EACH ROW EXECUTE FUNCTION journal_orders();
 ```
 
-The journal also inherits a problem from [Sequential ID Cursor](/book/0305-sequential-id-cursor): ids are assigned at insert time and transactions commit in a different order, so a reader that only asks for `journal_id > :last_id` skips the ones that commit late. Read with an overlap, and purge the rows you've already read or the journal will outgrow the table it watches.
+The journal also inherits a problem from [Sequential ID Cursor](/book/0305-sequential-id-cursor): ids are assigned at insert time but transactions commit in a different order, and a reader that only asks for `journal_id > :last_id` skips the ones that commit late. Read with an overlap. Purge the rows you've already read, or the journal ends up bigger than the table it watches.
 
 ## Cursor Polling
 
-Running the cursor from [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction) every minute is also change capture. It misses deletes, intermediate states, and every row whose `updated_at` lies ([Timestamp Extraction Foundations](/book/0301-timestamp-extraction-foundations)). It's also the only method that needs no new permissions on the source, so it's the first one to try, and for a table like `events`, which only receives inserts, it may be the last.
+Running the cursor from [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction) every minute is change capture too. It misses deletes, intermediate states, and every row whose `updated_at` lies ([Timestamp Extraction Foundations](/book/0301-timestamp-extraction-foundations)). But it's the only method that needs no new permissions on the source, so try it first. For a table like `events`, which only receives inserts, you may not need anything else.
 
 ## What Each Engine Asks For
 
@@ -112,11 +114,11 @@ Running the cursor from [Cursor-Based Timestamp Extraction](/book/0302-cursor-ba
 > [!WARNING]
 > **Cascaded deletes on MySQL**
 >
-> When `invoice_lines` has an `ON DELETE CASCADE` foreign key to `invoices`, InnoDB deletes the lines internally. Before MySQL 9.6 those deletes are missing from the binlog and don't fire triggers either, so the stream delivers the deleted invoice and keeps its lines. Treat the deleted header as a delete of all its lines, and leave [Hard Delete Detection](/book/0306-hard-delete-detection) running in the batch to catch the rest.
+> When `invoice_lines` has an `ON DELETE CASCADE` foreign key to `invoices`, InnoDB deletes the lines internally. Before MySQL 9.6 those deletes are missing from the binlog and don't fire triggers either -- the invoice disappears from the destination and its lines stay. Treat the deleted header as a delete of all its lines, and leave [Hard Delete Detection](/book/0306-hard-delete-detection) running in the batch for the rest.
 
 ## Before You Ask for Access
 
-On PostgreSQL and SQL Server, change capture can fill the source's disk, because the server can't recycle its transaction log until the capture process has read it ([Reconciling Realtime With Batch](/book/0805-reconciling-realtime-with-batch) explains how that ends). The DBA is accepting that risk on your behalf, so agree on these points in writing before you create anything:
+On PostgreSQL and SQL Server, change capture can fill the source's disk: the server can't recycle its transaction log until the capture process has read it ([Reconciling Realtime With Batch](/book/0805-reconciling-realtime-with-batch) explains how that ends). The DBA is the one taking that risk for you. Agree on this in writing before you create anything:
 
 - Which tables, and what each one is for.
 - How much disk the retained log may use before the server is allowed to cut you off.
@@ -126,4 +128,4 @@ On PostgreSQL and SQL Server, change capture can fill the source's disk, because
 > [!TIP]
 > **Use a separate credential**
 >
-> Give the stream its own database user, distinct from the one the batch uses. The DBA can revoke it without breaking the nightly load, and [Source System Etiquette](/book/0607-source-system-etiquette) gets easier to enforce when each process has a name on the server.
+> Give the stream its own database user, different from the batch's. The DBA can revoke it without breaking the nightly load, and when something is slowing the server down everyone can see which process it is ([Source System Etiquette](/book/0607-source-system-etiquette)).

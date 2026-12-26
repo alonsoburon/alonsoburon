@@ -88,7 +88,7 @@ SELECT order_id, status, total
 FROM orders;
 ```
 
-The partition filter is a cost filter. `WHERE order_date >= '2026-01-01'` doesn't just narrow your business results -- it tells the engine to skip every partition before January 2026. Always include it.
+The partition filter is a cost filter. `WHERE order_date >= '2026-01-01'` narrows your business results and tells the engine to skip every partition before January 2026. Always include it.
 
 ## Querying JSON Columns
 

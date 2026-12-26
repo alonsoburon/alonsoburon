@@ -84,7 +84,7 @@ The monthly full scan is the safety net. It's expensive but infrequent. The dail
 > [!NOTE]
 > **Transactional to Columnar**
 >
-> E.g. any source → BigQuery. Columnar destinations don't enforce PKs or maintain useful indexes for point lookups. MERGE is expensive without them. Inventory tables also rarely have a natural partition key -- a stock snapshot has no obvious business date to partition by. If the filtered set is small enough after activity-driven extraction, the cleanest option is a full staging swap ([Staging Swap](/book/0203-staging-swap)): replace the entire destination table, which is now small. The monthly full scan runs the same way. The destination stays small because the extraction is always activity-filtered -- the staging swap cost scales with active rows, not total rows.
+> E.g. any source → BigQuery. Columnar destinations don't enforce PKs or maintain useful indexes for point lookups. MERGE is expensive without them. Inventory tables also rarely have a natural partition key -- a stock snapshot has no obvious business date to partition by. Don't replace the whole destination with the active rows either: the daily run would delete every slow mover the weekly and monthly runs brought in. Append the active rows and dedup by `(sku_id, warehouse_id)` on read ([Append and Materialize](/book/0404-append-and-materialize)), so the load cost scales with active rows, not total rows. The monthly full scan does replace the whole table, with a staging swap ([Staging Swap](/book/0203-staging-swap)).
 
 > [!NOTE]
 > **Transactional to Transactional**

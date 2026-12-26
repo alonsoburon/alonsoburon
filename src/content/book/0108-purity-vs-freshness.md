@@ -89,7 +89,7 @@ See [Cursor-Based Timestamp Extraction](/book/0302-cursor-based-extraction) for 
 
 Have this conversation before you build anything.
 
-"We need the data in real time" is a starting position, not a requirement. When someone says "real time," they usually mean "faster than it is now." The real question is: what decision does this data inform, and how stale can it be before that decision is wrong? A sales dashboard reviewed at 9am every morning is not harmed by a nightly full replace that completes at 6am. A fraud detection system that needs to act on transactions within minutes is a genuinely different animal -- and also not a batch problem (see [When Batch Is Not Enough](/book/0801-when-batch-is-not-enough)).
+"We need the data in real time" is a starting position, not a requirement. When someone says "real time," they usually mean "faster than it is now." Ask what decision this data informs, and how stale it can be before that decision is wrong. A sales dashboard reviewed at 9am every morning is not harmed by a nightly full replace that completes at 6am. A fraud detection system that needs to act on transactions within minutes is a genuinely different animal -- and also not a batch problem (see [When Batch Is Not Enough](/book/0801-when-batch-is-not-enough)).
 
 Most business SLAs, when pressed to a concrete number, land somewhere between 30 minutes and daily. And most of the time the actual need is "no more than X delay" rather than "updated every X minutes" -- the distinction matters because on-demand extraction (a sensor or manual trigger in your orchestrator) can satisfy the former without the cost of continuous scheduling.
 

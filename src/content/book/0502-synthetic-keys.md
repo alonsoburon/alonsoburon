@@ -90,7 +90,7 @@ If you're hashing across multiple tables and worry about cross-table collisions,
 > [!NOTE]
 > **Transactional to columnar**
 >
-> Columnar destinations don't enforce UNIQUE, so a bad synthetic key doesn't produce an error -- it produces silent duplicates. A key built from mutable columns, or a key that doesn't COALESCE NULLs, will generate multiple rows for the same entity with no warning from the engine. The dedup is entirely your responsibility, and the only way to catch it is to monitor for duplicate `_source_key` values after load.
+> Columnar destinations don't enforce UNIQUE, so a bad synthetic key produces silent duplicates instead of an error. A key built from mutable columns, or a key that doesn't COALESCE NULLs, will generate multiple rows for the same entity with no warning from the engine. The dedup is entirely your responsibility, and the only way to catch it is to monitor for duplicate `_source_key` values after load.
 
 > [!NOTE]
 > **Transactional to transactional**

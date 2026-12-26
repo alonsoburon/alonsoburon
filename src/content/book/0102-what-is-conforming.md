@@ -23,7 +23,7 @@ None of these change the business meaning of the data. They just make it survive
 
 These belong in the serving layer.
 
-But here's where it gets interesting. `order_lines` has no `updated_at`. If you want to extract incrementally, you *need* to join with `orders` to borrow its timestamp as your cursor. That join doesn't add business meaning -- it adds extraction metadata. You're not enriching `order_lines` with order data; you're giving yourself a `_cursor_at` so you know what to pull. That's syntactic.
+But `order_lines` has no `updated_at`. If you want to extract incrementally, you *need* to join with `orders` to borrow its timestamp as your cursor. That join adds extraction metadata without adding business meaning -- you're giving yourself a `_cursor_at` so you know what to pull. That's syntactic.
 
 > [!TIP]
 > **The join test**

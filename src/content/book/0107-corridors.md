@@ -34,7 +34,7 @@ The corridor determines your constraints. Getting this wrong means building a pi
 
 **Constraint enforcement at the destination.** A transactional destination can enforce `PRIMARY KEY`, `UNIQUE`, and `FOREIGN KEY`. If you try to load a duplicate, the database rejects it. You can rely on this as a safety net. A columnar destination won't. Snowflake accepts PK/UNIQUE in DDL and BigQuery accepts PK, but they don't enforce them. ClickHouse has no unique constraint outside of `ReplacingMergeTree`'s eventual deduplication. In T→C, deduplication is always your problem. In T→T, you can configure the destination to enforce it.
 
-**Cost model.** Transactional destinations cost CPU and IO -- roughly proportional to the rows you touch. Columnar destinations cost bytes scanned (BigQuery) or compute time (Snowflake, Redshift). A badly written syntactic step in BigQuery that forces a full table scan on every run doesn't just waste time -- it charges you for it, repeatedly, for the lifetime of the pipeline.
+**Cost model.** Transactional destinations cost CPU and IO -- roughly proportional to the rows you touch. Columnar destinations cost bytes scanned (BigQuery) or compute time (Snowflake, Redshift). A badly written syntactic step in BigQuery that forces a full table scan on every run wastes time and charges you for it, repeatedly, for the lifetime of the pipeline.
 
 **Type system gap.** The wider the gap between source and destination type systems, the more syntactic work the pipeline has to do. T→T with the same engine (PostgreSQL → PostgreSQL) has almost no type gap. T→C (PostgreSQL → BigQuery) means navigating timezone coercion, decimal precision, JSON handling, and format compatibility. See [Columnar Destinations](/book/0104-columnar-destinations) for the full type mapping.
 
@@ -72,7 +72,7 @@ Free if the source can handle it and you're running at 2am. Dangerous if you're 
 > [!WARNING]
 > **Push work to whoever's idle**
 >
-> Source at 2am? Let it do the work. Production ERP at 10am? Extract raw, process downstream. "Cheapest" isn't just infrastructure cost -- it factors in system load and how much the source team will hate you. In T→C, prefer doing the syntactic work at the source or orchestrator to avoid expensive destination compute. In T→T, the destination is often the cheapest place to process.
+> Source at 2am? Let it do the work. Production ERP at 10am? Extract raw, process downstream. "Cheapest" includes system load and how much the source team will hate you. In T→C, prefer doing the syntactic work at the source or orchestrator to avoid expensive destination compute. In T→T, the destination is often the cheapest place to process.
 
 ## Transactional → Columnar
 

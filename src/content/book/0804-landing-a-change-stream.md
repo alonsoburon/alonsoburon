@@ -11,7 +11,7 @@ description: "Append every change to a log table, order the log by commit positi
 
 ## The Change Log
 
-A change stream delivers inserts, updates and deletes one after another, and the first instinct is to apply each one to the destination table. On a columnar engine that means a MERGE every few seconds, which is the most expensive way to run the most expensive load strategy ([Merge / Upsert](/book/0403-merge-upsert)). Append the changes instead, with enough metadata to put them in order later:
+The first instinct is to apply each insert, update and delete to the destination table as it arrives. On a columnar engine that's a MERGE every few seconds, and MERGE is already the most expensive load strategy ([Merge / Upsert](/book/0403-merge-upsert)). Append the changes instead, with enough metadata to put them in order later:
 
 ```sql
 -- destination: columnar
@@ -39,11 +39,11 @@ This is what the stream delivered for two orders:
 | 2 | NULL | 150 | 1 | TRUE | 14:00:06 |
 | 1 | pending | 100 | 1 | FALSE | 14:02:30 |
 
-The last row is a repeat, delivered again after the stream restarted, and it has the most recent `_extracted_at` of the five. Any logic that trusts arrival order puts order 1 back to `pending`.
+The last row is a repeat -- the stream restarted and delivered it again -- and it has the most recent `_extracted_at` of the five. Trust arrival order and order 1 goes back to `pending`.
 
 ## Order by Log Position
 
-Two updates to the same order can carry the same `updated_at`, a trigger or a back-office script can leave it untouched, and arrival order breaks on the first retry. The commit position in the source's log has none of those problems, because the database assigns it and it only goes forward.
+Arrival order breaks on the first retry. `updated_at` isn't much better: two updates to the same order can carry the same value, and a trigger or a back-office script can leave it untouched. Use the commit position in the source's log -- the database assigns it, and it only goes forward.
 
 | Source | `_log_position` | `_change_seq` |
 | --- | --- | --- |
@@ -55,13 +55,13 @@ Two updates to the same order can carry the same `updated_at`, a trigger or a ba
 > [!WARNING]
 > **Use the position of the commit**
 >
-> In PostgreSQL each change also has its own LSN, assigned when the row was written. A long transaction can write a row before your snapshot and commit after it, so the change's own LSN is lower than P0 while the snapshot never saw the row. Comparing by that LSN discards a change you don't have. The commit LSN is higher than P0 and keeps it.
+> In PostgreSQL each change also has its own LSN, assigned when the row was written. A long transaction can write a row before your snapshot and commit after it: the change's own LSN is lower than P0, but the snapshot never saw the row. Compare by that LSN and you discard a change you don't have. The commit LSN is higher than P0 and keeps it.
 
 Land the position in a type that sorts. PostgreSQL prints an LSN as two hexadecimal numbers, and as text `9/A0000000` sorts after `10/00000000` even though it's older. An LSN is a 64-bit integer, so store the integer. For SQL Server, whose LSN is a `binary(10)`, land fixed-width hexadecimal text.
 
 ## The View
 
-Log readers deliver *at least once*: the PostgreSQL documentation makes the client responsible for the changes a slot sends again after a crash, and Debezium says the same about its own recovery. A view absorbs the repeats and puts the changes on top of the batch, comparing both by position:
+Log readers deliver *at least once*. After a crash, a PostgreSQL slot or Debezium can send you the same changes again, and both document that handling the repeats is your job. A view absorbs them and puts the changes on top of the batch, comparing both by position:
 
 ```sql
 -- destination: columnar
@@ -90,29 +90,29 @@ The batch rows carry the position stamped in [Backfill Then Stream](/book/0803-b
 
 ## Deletes
 
-A delete arrives as an event with the key and very little else, and it lands as a *tombstone*: one more row in the change log, with `_is_deleted = TRUE` and its own position. The tombstone has to win the comparison first and be filtered out afterwards.
+A delete arrives with the key and very little else. Land it as a *tombstone*: one more row in the change log, with `_is_deleted = TRUE` and its own position. The tombstone has to win the comparison first and get filtered out afterwards.
 
 > [!CAUTION]
 > **Don't filter deletes in the WHERE**
 >
 > `WHERE NOT _is_deleted` runs before the window function, so it removes the tombstone and the previous version of the row becomes the latest one. Every deleted order comes back. Keep the filter in the `QUALIFY`, or in an outer query on engines without it.
 
-Compaction works as in [Compaction](/book/0404-append-and-materialize#compaction), with `ORDER BY _log_position DESC, _change_seq DESC` in the window. The tombstone survives because it's the latest version of its key, and without it a repeated insert of the same order would bring the row back. The full replace is what retires tombstones ([Reconciling Realtime With Batch](/book/0805-reconciling-realtime-with-batch)).
+Compaction works as in [Compaction](/book/0404-append-and-materialize#compaction), with `ORDER BY _log_position DESC, _change_seq DESC` in the window. The tombstone survives because it's the latest version of its key, and you need it to -- without it, a repeated insert of the same order brings the row back. Tombstones only go away with the full replace ([Reconciling Realtime With Batch](/book/0805-reconciling-realtime-with-batch)).
 
 ## Columns That Didn't Arrive
 
-An update event doesn't always bring the whole row. PostgreSQL stores large values out of line (TOAST), and when an update doesn't touch one of them, the log says "unchanged" and leaves the value out. An update to the `price` of a product arrives without its `description` if the description is long enough. MySQL does something similar with any column when `binlog_row_image` is `MINIMAL`.
+An update event doesn't always bring the whole row. PostgreSQL stores large values out of line (TOAST), and when an update doesn't touch one of them, the log says "unchanged" and leaves the value out. Change the `price` of a product and it arrives without its `description`, if the description is long enough. MySQL does something similar with any column when `binlog_row_image` is `MINIMAL`.
 
-The mistake is to land the missing value as NULL, because then nobody can tell it apart from a description that someone erased. There are two ways out:
+Don't land the missing value as NULL -- you won't be able to tell it apart from a description that someone erased. There are two ways out:
 
-**Ask the source for the full row.** `ALTER TABLE products REPLICA IDENTITY FULL` makes PostgreSQL log the complete old row with every update, so the missing value is in the old half of the event, and MySQL has `binlog_row_image = FULL`, which is the default. The source writes more log, so it's a request for the DBA.
+**Ask the source for the full row.** `ALTER TABLE products REPLICA IDENTITY FULL` makes PostgreSQL log the complete old row with every update, so the missing value is in the old half of the event. On MySQL it's `binlog_row_image = FULL`, which is the default. The source writes more log, so ask the DBA first.
 
 **Land a flag, and look for the last value that did arrive.** Debezium marks these columns with the text `__debezium_unavailable_value`; turn that into a boolean column on landing, and resolve it with its own dedup:
 
 ```sql
 -- destination: columnar
 -- Latest description among the versions that carried one
-SELECT product_id, description
+SELECT product_id, description, _log_position
 FROM products_changes
 WHERE NOT _description_unchanged
 QUALIFY ROW_NUMBER() OVER (
@@ -121,11 +121,11 @@ QUALIFY ROW_NUMBER() OVER (
 ) = 1;
 ```
 
-Join it to the live view by `product_id`, and fall back to the batch table when the change log has none. Compaction has to do the same, or it deletes the only version that has the value.
+Join it to the live view by `product_id`, and use the batch table's description when the change log has none or when the batch row has a higher position. Compaction has to keep that version too, or it deletes the only one that has the value.
 
 ## Micro-Batches
 
-Writing each change as it arrives is the wrong unit for a columnar engine. Buffer the changes and flush them when the buffer reaches a number of rows or a number of seconds, whichever comes first. The number of seconds is your freshness, and each engine has its own limit on how small it can be:
+Don't write each change to a columnar engine as it arrives. Buffer them and flush every N rows or every N seconds, whichever comes first. The seconds are your freshness, and each engine has its own limit on how low they can go:
 
 | Engine | What limits the flush interval |
 | --- | --- |
@@ -136,16 +136,31 @@ Writing each change as it arrives is the wrong unit for a columnar engine. Buffe
 > [!NOTE]
 > **Engines that apply the changes for you**
 >
-> BigQuery merges rows marked `UPSERT` or `DELETE` by primary key, in arrival order unless you fill `_CHANGE_SEQUENCE_NUMBER` from the log position. ClickHouse has `ReplacingMergeTree(_log_position, _is_deleted)`, which deduplicates when it merges parts, so the query still needs `FINAL`. Both save you the view and the compaction, and both give up the change log, with its intermediate states and the evidence of what went wrong.
+> BigQuery merges rows marked `UPSERT` or `DELETE` by primary key, in arrival order unless you fill `_CHANGE_SEQUENCE_NUMBER` from the log position. ClickHouse has `ReplacingMergeTree(_log_position, _is_deleted)`, which deduplicates when it merges parts, so the query still needs `FINAL`. Both save you the view and the compaction. Both also give up the change log: no intermediate states, and nothing to look at when a row comes out wrong.
 
 ## By Corridor
 
 > [!NOTE]
 > **Transactional to columnar**
 >
-> Cluster `orders_changes` by `order_id` and compact it on a schedule. The window also reads the whole batch table, so if `orders` is large, filter both sides of the view by a recent `created_at`. That's safe if `created_at` never changes for a key and tombstones, which don't have one, pass the filter.
+> Cluster `orders_changes` by `order_id` and compact it on a schedule. The window also reads the whole batch table, so if `orders` is large, filter both sides of the view by a recent `created_at`. That's only safe if `created_at` never changes for a key, and the filter has to let tombstones through because they don't have one.
 
 > [!NOTE]
 > **Transactional to transactional**
 >
-> An upsert per change is cheap here, so `orders_live` can be a table. In the `ON CONFLICT` update, add `WHERE orders_live._log_position < EXCLUDED._log_position` so a repeated old change can't overwrite a newer one, and keep deleted rows, marked with `_is_deleted`.
+> An upsert per change is cheap here, so `orders_changes` can hold one row per order and never need compaction. Guard the `ON CONFLICT` update so a repeated old change can't overwrite a newer one, and keep deleted rows, marked with `_is_deleted`:
+>
+> ```sql
+> -- engine: postgresql
+> INSERT INTO orders_changes
+> SELECT * FROM stg_orders_changes  -- one row per order_id
+> ON CONFLICT (order_id) DO UPDATE SET
+>     status        = EXCLUDED.status,  -- and the rest of the columns
+>     _log_position = EXCLUDED._log_position,
+>     _change_seq   = EXCLUDED._change_seq,
+>     _is_deleted   = EXCLUDED._is_deleted
+> WHERE (orders_changes._log_position, orders_changes._change_seq)
+>     < (EXCLUDED._log_position, EXCLUDED._change_seq);
+> ```
+>
+> The view is the same, with a subquery in place of `QUALIFY`. If you need the intermediate states, append here too.
