@@ -50,7 +50,9 @@ Arrival order breaks on the first retry. `updated_at` isn't much better: two upd
 | PostgreSQL | Commit LSN of the transaction | Order in which the changes arrive inside it |
 | MySQL | Binlog file number and offset, combined | Order in which the changes arrive inside it |
 | SQL Server, CDC | `__$start_lsn` | `__$command_id` |
+| SQL Server, Change Tracking | `SYS_CHANGE_VERSION` | Not needed, one row per key |
 | Trigger journal | `journal_id` | Not needed |
+| SAP HANA, no triggers | The server's clock, read before the query | Not needed |
 
 > [!WARNING]
 > **Use the position of the commit**

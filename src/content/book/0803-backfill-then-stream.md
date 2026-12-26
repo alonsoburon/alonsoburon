@@ -52,6 +52,9 @@ The other engines have an equivalent for the first step:
 | SQL Server, CDC | `sys.fn_cdc_get_max_lsn()` |
 | SQL Server, Change Tracking | `CHANGE_TRACKING_CURRENT_VERSION()` |
 | Trigger journal | `MAX(journal_id)`, minus the overlap you read with |
+| SAP HANA, no triggers | `CURRENT_UTCTIMESTAMP`, read before the query |
+
+HANA without triggers is the odd one, because it has no log position at all. Read the server's clock right before each query, in the batch and in the stream, and use it as the position: whoever read the row last wins. A transaction that stays open for longer than your overlap gets missed, and the next batch picks it up.
 
 If you use Debezium, its default snapshot mode follows this same order: it reads the log position, scans the tables, and then streams from the position it read.
 

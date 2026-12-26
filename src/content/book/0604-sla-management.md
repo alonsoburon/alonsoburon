@@ -13,7 +13,7 @@ description: "\"The data must be fresh by 8am\" -- how to define, measure, and e
 
 Stakeholders care about one thing: is the data fresh when they need it? Without an explicit SLA, freshness expectations are implicit -- discovered only when violated, usually via an angry email or an angry call from your boss. A pipeline that finishes at 8:15 AM is fine until someone builds a report that refreshes at 8:00 AM, and now you have an SLA you didn't know about.
 
-I had a client who I *told* -- but didn't write down -- that data updated once daily. They built automated collection emails that fired before midday, but most of their customers had already paid by then, and the pipeline got the blame for the stale receivables. The fix was documenting the SLA in the contract so both sides agreed on what "once daily" actually meant: data reflects the previous night's extraction, available by 9 AM, not refreshed throughout the day. **Everything that isn't written down can be reinterpreted against you.** Document the SLA.
+I had a client who I *told* that data updated once daily, but it wasn't in the contract. They built automated collection emails that fired before midday, but most of their customers had already paid by then, and the pipeline got the blame for the stale receivables. The fix was documenting the SLA in the contract so both sides agreed on what "once daily" actually meant: data reflects the previous night's extraction, available by 9 AM, not refreshed throughout the day. **Everything that isn't in the contract can be reinterpreted against you.** Document the SLA.
 
 ## Defining an SLA
 

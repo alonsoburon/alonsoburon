@@ -58,7 +58,7 @@ idle_replication_slot_timeout = 2d     # PostgreSQL 18+, default 0: disabled
 
 Set it above the WAL your source writes during the longest outage you want to survive, and below the free disk. When a slot goes over the limit, PostgreSQL drops the log it was protecting and the slot is lost, which costs you a full replace. Take that trade -- a full replace is cheaper than taking down production. Alert on `retained_bytes` well before the limit.
 
-SQL Server has the same exposure through CDC: if the capture job stops, the transaction log can't be truncated, not even in simple recovery. MySQL does the opposite: it purges the binlog when it expires, so the source is safe but you lose your position.
+SQL Server has the same exposure through CDC: if the capture job stops, the transaction log can't be truncated, not even in simple recovery. MySQL does the opposite: it purges the binlog when it expires, so the source is safe but you lose your position. Change Tracking behaves like MySQL here.
 
 > [!CAUTION]
 > **Don't leave the slot behind**
@@ -72,8 +72,9 @@ The source team deploys a migration at 11 AM, with the stream running. What you 
 - **PostgreSQL** doesn't send the `ALTER TABLE`. The next change simply arrives with a different set of columns.
 - **MySQL** writes the DDL to the binlog as a statement, so the reader has to parse it.
 - **SQL Server CDC** ignores a new column until you create a second capture instance, and fills a dropped one with NULL.
+- **Change Tracking, key journals and HANA without triggers** read the row back from the table, so the new column is there the next time you read it.
 
-In all three, rows that nobody touches after the migration never go through the stream. If the new column has a default, you only get it for the rows that change later. Apply the policy you already have for the batch ([Schema Evolution Policies](/book/0609-data-contracts#schema-evolution-policies)): let new columns through, and for anything else stop that table's stream and let consumers read the batch. The next full replace brings the new schema with every row filled, and the stream resumes from its position.
+In all of them, rows that nobody touches after the migration never go through the stream. If the new column has a default, you only get it for the rows that change later. Apply the policy you already have for the batch ([Schema Evolution Policies](/book/0609-data-contracts#schema-evolution-policies)): let new columns through, and for anything else stop that table's stream and let consumers read the batch. The next full replace brings the new schema with every row filled, and the stream resumes from its position.
 
 ## Comparing Both
 
@@ -128,7 +129,7 @@ What to do depends on whether the position is still in the source's log:
 | What happened | How you see it | What to do |
 | --- | --- | --- |
 | The process stopped and its position is still in the log | `active` is false, `retained_bytes` grows | Restart it. It resumes from its position and the view absorbs the repeats |
-| The position is gone | `wal_status` is `lost`, or the binlog or CDC cleanup passed it | New position, full replace, stream from it ([Backfill Then Stream](/book/0803-backfill-then-stream)). The intermediate states of the gap are lost |
+| The position is gone | `wal_status` is `lost`, the binlog or CDC cleanup passed it, or `:last_version` is below `min_valid` | New position, full replace, stream from it ([Backfill Then Stream](/book/0803-backfill-then-stream)). The intermediate states of the gap are lost |
 | The stream lands wrong values | The comparison isn't zero | Point `orders_live` at the batch, fix the cause, full replace, prune, resume |
 | The source is in trouble | The DBA calls | Drop the slot first, investigate afterwards |
 
